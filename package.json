@@ -1,0 +1,7 @@
+{
+ "name":"culture-clash-xi",
+ "version":"11.0.0",
+ "private":true,
+ "engines":{"node":">=20"},
+ "scripts":{"start":"node server.cjs","build":"node build.cjs","test":"node tests.cjs && node network.cjs"}
+}
