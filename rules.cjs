@@ -1,0 +1,376 @@
+const deck=`Quel surnom revient dans les titres de projets de Jwles ?|Le Zin|Le Duc|Le S|Le Rat
+Avec quel producteur Jwles a-t-il sorti Le Zin dans la Maison ?|Mad Rey|Myth Syzer|Kosei|Ikaz Boi
+Quel label est associé à 8ruki ?|33Recordz|Don Dada|92i|Ed Banger
+Quel projet de 8ruki prolonge LOBBY ?|Lobby2Luxe|ERRR|Ipséité|Trinity
+Quel courant est particulièrement associé aux débuts de 8ruki ?|La plugg|Le grime|La G-funk|Le crunk
+Quel pianiste a invité Jwles sur le Grünt #63 ?|Chilly Gonzales|Sofiane Pamart|Riopy|Yaron Herman
+Qui a sorti la mixtape ERRR ?|La Fève|J9ueve|Khali|Zamdane
+Qui sont Djadja & Dinaz ?|Deux rappeurs de Meaux|Deux frères de Lille|Deux cousins de Lyon|Deux DJ de Nice
+Quel rappeur a fondé le label Don Dada ?|Alpha Wann|Népal|Lomepal|Jazzy Bazz
+Qui formait le duo 2Fingz avec Doums ?|Népal|Georgio|Laylow|H JeuneCrack
+Quel rappeur a signé L’Étrange Histoire de Mr. Anderson ?|Laylow|Josman|Hamza|Green Montana
+Quel artiste belge a sorti le projet Paradise en 2019 ?|Hamza|Damso|Scylla|Caballero
+Quel groupe réunit Akhenaton et Shurik’n ?|IAM|NTM|113|Fonky Family
+Qui produit les instrus de Madvillainy aux côtés de MF DOOM au micro ?|Madlib|J Dilla|The Alchemist|DJ Premier
+Dans quelle ville est née la scène drill américaine ?|Chicago|Atlanta|Memphis|Detroit
+Quel artiste a sorti le projet Adios Bahamas ?|Népal|Dinos|Luidji|Zola
+Quel album est signé Alpha Wann ?|Une main lave l’autre|Cyborg|Lithopédion|Flip
+Qui a sorti Mauvais Ordre ?|Lomepal|Disiz|PLK|Kerchak
+De quel département vient le duo PNL ?|91|93|94|77
+Quel producteur a composé l’essentiel de The Infamous avec son duo Mobb Deep ?|Havoc|RZA|Q-Tip|Dr. Dre
+
+Qui a réalisé La Haine ?|Mathieu Kassovitz|Jacques Audiard|Luc Besson|Ladj Ly
+Dans quel film un batteur affronte-t-il un prof tyrannique ?|Whiplash|Birdman|Sound of Metal|Drive
+Quelle ville sert de décor principal à Lost in Translation ?|Tokyo|Séoul|Hong Kong|Osaka
+Qui a réalisé Parasite ?|Bong Joon-ho|Park Chan-wook|Hirokazu Kore-eda|Wong Kar-wai
+Quelle couleur de pilule permet de quitter la Matrice ?|Rouge|Bleue|Verte|Jaune
+Quelle actrice joue Amélie Poulain ?|Audrey Tautou|Marion Cotillard|Léa Seydoux|Virginie Efira
+Quel film commence par un braquage de banque à Gotham avec des masques de clown ?|The Dark Knight|Joker|Heat|The Batman
+Quel studio a produit Le Voyage de Chihiro ?|Ghibli|Toei|Madhouse|Pixar
+Quel réalisateur signe In the Mood for Love ?|Wong Kar-wai|Ang Lee|John Woo|Zhang Yimou
+Quel objet tourne dans le dernier plan d’Inception ?|Une toupie|Un dé|Une bague|Une montre
+Dans quel film entend-on « Pas de bras, pas de chocolat » avec Omar Sy ?|Intouchables|Samba|Le Dîner de cons|La Tour Montparnasse infernale
+Qui joue le rôle principal dans Taxi Driver de Scorsese ?|Robert De Niro|Al Pacino|Jack Nicholson|Dustin Hoffman
+Quelle famille règne sur le crime dans Le Parrain ?|Corleone|Soprano|Montana|Shelby
+Qui a composé la musique d’Interstellar ?|Hans Zimmer|John Williams|Ennio Morricone|Alexandre Desplat
+Quel film français a reçu la Palme d’or en 2023 ?|Anatomie d’une chute|Titane|La Vie d’Adèle|Dheepan
+Quel film de Kubrick se déroule à l’hôtel Overlook ?|Shining|Orange mécanique|Eyes Wide Shut|Full Metal Jacket
+Quelle actrice réalise Lady Bird ?|Greta Gerwig|Sofia Coppola|Jodie Foster|Olivia Wilde
+Dans quel film suit-on les rêves de Mia et Sebastian ?|La La Land|Babylon|Her|The Artist
+Quel cinéaste a réalisé Old Boy en 2003 ?|Park Chan-wook|Spike Lee|Bong Joon-ho|Takeshi Kitano
+Quel film de 1994 entrelace les histoires de Vincent Vega et Butch ?|Pulp Fiction|Reservoir Dogs|Jackie Brown|Casino
+
+Qui a peint Guernica ?|Pablo Picasso|Joan Miró|Salvador Dalí|Francisco de Goya
+Qui signe La Grande Vague de Kanagawa ?|Hokusai|Hiroshige|Kusama|Utamaro
+Quel artiste a une couronne à trois pointes comme motif récurrent ?|Basquiat|Keith Haring|Andy Warhol|JR
+Quelle ville abrite le musée du Prado ?|Madrid|Barcelone|Bilbao|Lisbonne
+Qui a sculpté Le Penseur ?|Rodin|Camille Claudel|Donatello|Michel-Ange
+De quel pays venait Frida Kahlo ?|Mexique|Pérou|Espagne|Chili
+Quel artiste a transformé un urinoir en Fontaine en 1917 ?|Marcel Duchamp|René Magritte|Man Ray|Yves Klein
+Qui a peint les Nymphéas ?|Monet|Manet|Degas|Renoir
+Quel architecte est associé à la Sagrada Família ?|Gaudí|Le Corbusier|Niemeyer|Gehry
+Quel peintre a représenté des montres molles ?|Dalí|Magritte|Munch|Klimt
+Quel mouvement a popularisé les boîtes de soupe Campbell en peinture ?|Pop art|Bauhaus|Fauvisme|Dada
+Qui a écrit L’Étranger ?|Camus|Sartre|Zola|Proust
+Qui a composé les Quatre Saisons pour violon ?|Vivaldi|Mozart|Bach|Chopin
+Quel terme désigne une peinture sur enduit frais ?|Fresque|Gouache|Gravure|Tempera
+Quel peintre a signé Le Cri ?|Munch|Klimt|Van Gogh|Schiele
+De quelle ville italienne vient la famille de mécènes Médicis ?|Florence|Rome|Naples|Milan
+Qui a créé les mobiles suspendus colorés emblématiques du XXe siècle ?|Alexander Calder|Jeff Koons|César|Auguste Rodin
+Quelle danse est née dans la région du Río de la Plata ?|Tango|Samba|Salsa|Flamenco
+Quel artiste est connu pour ses pochoirs et sa Fille au ballon ?|Banksy|Invader|JR|Kaws
+Quel roman commence par « Longtemps, je me suis couché de bonne heure » ?|Du côté de chez Swann|Germinal|Bel-Ami|Madame Bovary
+
+En quelle année tombe le mur de Berlin ?|1989|1987|1991|1993
+Qui était le premier empereur romain ?|Auguste|Jules César|Néron|Trajan
+Dans quel pays actuel se trouve l’antique Carthage ?|Tunisie|Maroc|Algérie|Libye
+En quelle année a eu lieu la prise de la Bastille ?|1789|1792|1815|1776
+Quel souverain français était surnommé le Roi-Soleil ?|Louis XIV|Louis XVI|François Ier|Henri IV
+Quelle civilisation a bâti le Machu Picchu ?|Inca|Aztèque|Maya|Olmèque
+Quelle bataille marque la dernière défaite de Napoléon Ier ?|Waterloo|Austerlitz|Iéna|Marengo
+Quel empire avait Tenochtitlan pour capitale ?|Aztèque|Inca|Romain|Mongol
+Qui est devenu président de l’Afrique du Sud en 1994 ?|Nelson Mandela|Desmond Tutu|Thabo Mbeki|Jacob Zuma
+Quelle ville a été ensevelie par le Vésuve en 79 ?|Pompéi|Athènes|Palerme|Turin
+Quel traité de 1919 règle la paix avec l’Allemagne ?|Versailles|Rome|Maastricht|Vienne
+Qui déchiffre les hiéroglyphes égyptiens en 1822 ?|Champollion|Pasteur|Gutenberg|Darwin
+Quel pays a offert la statue de la Liberté aux États-Unis ?|France|Italie|Angleterre|Espagne
+Quelle guerre oppose principalement les royaumes de France et d’Angleterre de 1337 à 1453 ?|Guerre de Cent Ans|Guerre de Sept Ans|Guerre des Deux-Roses|Guerre de Trente Ans
+En quelle année les Françaises obtiennent-elles le droit de vote ?|1944|1936|1945|1958
+Qui était la dernière reine de France avant l’abolition de la monarchie en 1792 ?|Marie-Antoinette|Catherine de Médicis|Aliénor d’Aquitaine|Anne de Bretagne
+Quelle ville tombe aux mains des Ottomans en 1453 ?|Constantinople|Alexandrie|Sparte|Venise
+Quel explorateur portugais rejoint l’Inde par mer en 1498 ?|Vasco de Gama|Magellan|Colomb|Cabral
+Quelle mission a posé les premiers humains sur la Lune ?|Apollo 11|Apollo 13|Gemini 4|Sputnik 1
+Dans quelle ville Jeanne d’Arc a-t-elle été exécutée ?|Rouen|Orléans|Reims|Paris
+
+Quelle est la capitale de l’Australie ?|Canberra|Sydney|Melbourne|Perth
+Quel pays a un drapeau national non quadrilatère ?|Népal|Bhoutan|Laos|Sri Lanka
+Quelle est la capitale du Canada ?|Ottawa|Montréal|Toronto|Québec
+Quel détroit sépare l’Espagne du Maroc ?|Gibraltar|Bosphore|Béring|Malacca
+Quel est le plus grand désert chaud du monde ?|Sahara|Gobi|Kalahari|Atacama
+Quelle monnaie utilise la Corée du Sud ?|Won|Yen|Yuan|Baht
+Quel pays accueille le parc du Serengeti ?|Tanzanie|Kenya|Namibie|Ghana
+Dans quelle ville se trouve le quartier de Shibuya ?|Tokyo|Kyoto|Séoul|Shanghai
+Quel fleuve traverse Budapest ?|Danube|Rhin|Elbe|Volga
+Quel est le plus petit État du monde par superficie ?|Vatican|Monaco|Malte|Saint-Marin
+À quelle cuisine le kimchi est-il associé ?|Corée|Japon|Inde|Vietnam
+Quelle ville est surnommée la Grosse Pomme ?|New York|Boston|Chicago|Miami
+Quelle île est partagée entre Haïti et la République dominicaine ?|Hispaniola|Cuba|Jamaïque|Porto Rico
+Quel pays est bordé par le Pacifique et la mer des Caraïbes ?|Colombie|Brésil|Pérou|Argentine
+Quel est le nom de la capitale du Sénégal ?|Dakar|Bamako|Abidjan|Conakry
+Quel pays a remporté la Coupe du monde masculine de foot 2010 ?|Espagne|Pays-Bas|Allemagne|Italie
+Dans quel sport parle-t-on de birdie sur un parcours ?|Golf|Tennis|Cricket|Baseball
+Quel océan borde la côte ouest de Madagascar ?|Indien|Atlantique|Pacifique|Arctique
+Quelle ville abrite le siège principal de l’ONU ?|New York|Genève|Bruxelles|La Haye
+Quel pays a pour capitale Ljubljana ?|Slovénie|Slovaquie|Croatie|Estonie
+
+Quel métal est liquide à 20 °C à pression normale ?|Mercure|Gallium|Cuivre|Étain
+Combien de cœurs possède une pieuvre ?|3|1|2|4
+Quel est le symbole chimique de l’or ?|Au|Ag|Or|Fe
+Quelle planète tourne sur elle-même en plus de temps qu’elle ne fait le tour du Soleil ?|Vénus|Mars|Jupiter|Saturne
+Quel est le plus grand organe du corps humain en surface externe ?|La peau|Le foie|Le cœur|Le cerveau
+À quelle vitesse approximative la lumière voyage-t-elle dans le vide en km/s ?|300 000|30 000|3 000|3 millions
+Quel gaz domine dans l’atmosphère terrestre ?|Diazote|Dioxygène|CO₂|Argon
+Que mesure une année-lumière ?|Une distance|Une durée|Une masse|Une vitesse
+Quel animal est un mammifère qui pond des œufs ?|Ornithorynque|Koala|Paresseux|Loutre
+Quelle est la racine carrée de 169 ?|13|12|14|17
+Quel est le plus petit nombre premier ?|2|0|1|3
+Quel élément a pour symbole K ?|Potassium|Krypton|Calcium|Carbone
+Quel scientifique a formulé les lois du mouvement des planètes au XVIIe siècle qui portent son nom ?|Kepler|Einstein|Galilée|Copernic
+Quelle planète possède la Grande Tache rouge ?|Jupiter|Mars|Neptune|Vénus
+Quel astre est en rotation synchrone autour de la Terre ?|La Lune|Titan|Europe|Io
+Combien de bits contient un octet ?|8|4|16|32
+En informatique, que signifie le H de HTML ?|HyperText|Host|Home|High
+Quelle partie de la cellule humaine contient la majorité de son ADN ?|Noyau|Membrane|Mitochondrie|Ribosome
+Quel est l’os le plus long du corps humain ?|Fémur|Tibia|Humérus|Radius
+Quel est le nom de notre galaxie ?|Voie lactée|Andromède|Sombrero|Triangle`.split('\n\n').map(s=>s.split('\n'))
+const tasks=`Freestyle de 4 mesures avec les mots balcon, ticket et minuit.
+Cite 5 rappeurs français sans utiliser la lettre A dans leurs noms.
+Mime un métier au choix. Le groupe doit le trouver sans que tu parles.
+Invente une pub pour une chaussette seule. Place « luxe », « Paris » et « édition limitée ».
+Cite 6 films dont le titre ne contient aucun chiffre.
+Trouve 6 rimes différentes en « é » sans verbe à l’infinitif.
+Fais deviner un film en le mimant sans parler ni montrer d’objet.
+Cite un artiste musical pour chacune des lettres P, R, S, M et J.
+Raconte ta journée comme un commentateur sportif pendant 20 secondes sans t’arrêter.
+Fais deviner une chanson en fredonnant, sans prononcer de mot.
+Nomme 5 capitales européennes et leurs pays.
+Invente 3 titres d’albums contenant chacun un prénom du groupe et un aliment.
+Cite 5 marques de vêtements en moins de 15 secondes.
+Fais deviner « musée » sans dire art, tableau, peinture, visite ou Louvre.
+Compte à rebours de 30 à 0 de 3 en 3, sans erreur.
+Cite 5 personnages historiques et donne un fait juste pour chacun.
+Invente une punchline avec chacun des mots ascenseur, kiwi et dimanche.
+Fais deviner « concert » sans dire musique, scène, artiste, micro ou public.
+Cite 7 pays qui n’ont pas de frontière avec la France.
+Fais deviner un animal avec les mains uniquement.
+Donne 5 duos film et acteur qui y joue.
+Cite 4 projets de rap et leur interprète.
+Épelle à l’envers les mots RAP, FILM et CULTURE.
+Fais deviner une ville en donnant trois indices sans citer son pays.`.split('\n')
+const underground=[deck[0][0],deck[0][4],deck[0][6],deck[0][9],deck[0][15],'Qui rejoint Jwles sur ADIBOU ?|8ruki|Mairo|BU$HI|Irko','Quel titre réunit gapman et 8ruki ?|22|ADIBOU|YOLO|Manège','Qui signe BALAFRES ?|Khali|Jeune Morty|Mairo|Teklam','Qui rejoint Green Montana sur SUPERMOTOR ?|SDM|Hamza|63OG|Luther','Qui a signé le Freestyle 3ème Mouvement ?|H JeuneCrack|Mairo|Luther|La Fève','Qui a signé boredom anthem - hein ?|Luther|NeS|Ajna|GAL',
+'Quel groupe de rap français compte Nekfeu, Alpha Wann et Sneazzy ?|1995|113|IAM|NTM',
+'Quel collectif de rap new-yorkais a un logo en forme de W ?|Wu-Tang Clan|Mobb Deep|A Tribe Called Quest|The Roots',
+'Quel rappeur se cachait derrière le masque de métal de Madvillain ?|MF DOOM|Nas|Method Man|Mos Def',
+'Quel duo réunissait Booba et Ali ?|Lunatic|Tandem|La Rumeur|Arsenik']
+deck[0]=[...deck[0].filter((_,j)=>[8,10,11,12,13,14,16,17,18,19].includes(j)),...`Quel duo est composé des frères Ademo et N.O.S ?|PNL|Djadja & Dinaz|Bigflo & Oli|Lunatic
+Qui est surnommé le Duc de Boulogne ?|Booba|Kaaris|Rohff|Niska
+Quel rappeur marseillais est associé au signe en forme de J avec les mains ?|Jul|SCH|Soprano|Alonzo
+Qui a sorti l’album Civilisation ?|Orelsan|Nekfeu|Damso|Lomepal
+Quel groupe réunit JoeyStarr et Kool Shen ?|Suprême NTM|IAM|113|La Fonky Family
+Quel rappeur a joué le personnage de Jimmy dans 8 Mile ?|Eminem|50 Cent|Drake|Ice Cube
+De quelle ville vient le rappeur Drake ?|Toronto|Atlanta|New York|Montréal
+Qui a sorti l’album DAMN. ?|Kendrick Lamar|Travis Scott|J. Cole|Drake
+Dans quel quartier de New York la culture hip-hop est-elle née dans les années 1970 ?|Le Bronx|Queens|Brooklyn|Staten Island
+Quelle artiste interprète le tube Bodak Yellow ?|Cardi B|Nicki Minaj|Doja Cat|Missy Elliott
+Quel rappeur a créé le festival Astroworld ?|Travis Scott|Kanye West|Jay-Z|Future
+Dans quel pays européen Damso a-t-il grandi ?|Belge|Suisse|Canadienne|Britannique
+Qui a sorti l’album Les Étoiles vagabondes ?|Nekfeu|Ninho|Vald|Soprano
+Quel collectif marseillais est derrière le morceau Bande organisée ?|13’Organisé|1995|Sexion d’Assaut|L’Entourage
+Qui chante le refrain de Love the Way You Lie avec Eminem ?|Rihanna|Beyoncé|Alicia Keys|Sia
+Qui a sorti le morceau In Da Club ?|50 Cent|Snoop Dogg|Nas|Jay-Z
+Quel mot désigne la partie d’un morceau qui revient plusieurs fois entre les couplets ?|Le refrain|Le pont|L’intro|L’outro
+Que fait un beatmaker ?|Il compose des instrumentales|Il organise les tournées|Il dessine les pochettes|Il réalise les clips
+Que signifie « feat. » sur un morceau ?|Un artiste invité|Une version live|Un titre inédit|Un extrait instrumental
+Qu’appelle-t-on un sample en musique ?|Un extrait sonore réutilisé|Un concert improvisé|Un morceau sans paroles|Un duo à distance
+En rap, qu’est-ce que le flow ?|La façon de poser sa voix en rythme|Le volume des basses|Le nombre de ventes|La durée du couplet
+Qu’est-ce qu’un morceau a cappella ?|Du chant ou du rap sans accompagnement instrumental|Un remix accéléré|Une version pour orchestre|Une piste de batterie
+Quel artiste français a sorti le titre Basique ?|Orelsan|Nekfeu|Soprano|Ninho
+De quelle ville viennent Bigflo et Oli ?|Toulouse|Nantes|Lyon|Nice
+Quel duo réunit Orelsan et Gringe ?|Casseurs Flowters|Lunatic|Tandem|Djadja & Dinaz
+Quel rappeur est aussi connu sous le nom de Slim Shady ?|Eminem|Dr. Dre|Snoop Dogg|Lil Wayne
+Quelle ville est associée au groupe N.W.A ?|Compton|Miami|Houston|Detroit
+Quel rappeur est surnommé Hov ?|Jay-Z|Nas|Drake|Kendrick Lamar
+Quel groupe a révélé Gims et Black M ?|Sexion d’Assaut|113|L’Entourage|1995
+Quel artiste a sorti le projet JVLIVS ?|SCH|Hamza|Jul|Naps
+Qui interprète le morceau La Kiffance ?|Naps|Ninho|Jul|Niska
+Qui a sorti le morceau Réseaux en 2017 ?|Niska|Ninho|Koba LaD|Gazo
+Qui a sorti l’album Destin en 2019 ?|Ninho|Damso|Tiakola|PLK
+Quelle rappeuse est connue pour le titre La Boulette ?|Diam’s|Keny Arkana|Chilla|Shay
+Qui a sorti l’album Illmatic ?|Nas|Jay-Z|2Pac|The Notorious B.I.G.
+Quel artiste a popularisé le moonwalk et a été samplé sur de nombreux titres rap ?|Michael Jackson|Prince|Stevie Wonder|James Brown
+Quel rappeur est aussi acteur dans la série Le Prince de Bel-Air ?|Will Smith|Ice-T|50 Cent|Common
+Sur quel morceau Jay-Z et Alicia Keys rendent-ils hommage à New York ?|Empire State of Mind|California Love|HUMBLE.|Hotline Bling
+Quel rappeur a sorti l’album 2001 en 1999 ?|Dr. Dre|Kanye West|Snoop Dogg|DMX
+Dans le rap, que désigne une punchline ?|Une phrase qui marque les esprits|Une boucle de batterie|Un costume de scène|Une pochette de disque`.split('\n')]
+const names=['Rap & hip-hop','Cinéma','Arts','Histoire','Monde','Sciences','Défi','Duel','Mystère','Malus','Libre','Carrefour','Comète','Lave','Tour Eiffel','Trésor','Arrivée']
+const maps=[
+['Orbite','Traverse les astéroïdes. La comète donne 4 or et un quiz au choix.','#ad96ff'],
+['Caldeira','Une seule case lave ! Perds jusqu’à 4 or puis joue un quiz.','#ff8155'],
+['Paris de nuit','La tour Eiffel rapporte 75 pts et 3 or avant un quiz libre.','#ffc36a'],
+['Îles corail','Ouvre le coffre pour gagner entre 2 et 6 or et 25 pts.','#55ebcd']]
+const itineraries=[
+[
+['Quai lunaire',2,14,'1 3,11 6,11'],
+['Portail',6,10,'2 3,8 2,6 3,5','3 9,13 11,15'],
+['Anneaux',6,4,'4 8,6 11,5','5 7,2 14,2'],
+['Météores',14,14,'4 13,12','6 18,16 22,14'],
+['Station',13,8,'5 15,5','6 16,10 18,9'],
+['Nébuleuse',18,3,'7 21,2 24,4','6 18,6 19,7'],
+['Éclipse',21,10,'7 24,10 25,8','7 23,7'],
+['Supernova',24,6]],
+[
+['Refuge',2,15,'1 4,14'],
+['Forges',6,14,'2 3,11 2,7','3 10,16 14,15'],
+['Faille',5,6,'4 5,3 9,2','5 7,9 10,10'],
+['Fournaise',17,13,'5 14,11','6 21,15 24,12'],
+['Obsidienne',12,4,'5 11,7','7 16,2 20,3'],
+['Cratère',13,9,'6 16,10 19,8','7 15,6 19,6'],
+['Cendres',23,9,'7 25,6'],
+['Sommet',22,4]],
+[
+['Quais',2,14,'1 4,13'],
+['Trocadéro',6,12,'2 2,8 3,4','3 8,15 13,15'],
+['Montmartre',7,3,'4 8,6 11,8','5 12,2 16,3'],
+['Quartier latin',17,14,'4 14,12','6 21,16 24,14'],
+['Louvre',13,9,'5 14,6','6 17,10 19,12'],
+['République',18,5,'7 20,2 24,3','6 19,7'],
+['Bastille',22,10,'7 25,9','7 23,7'],
+['Belleville',24,5]],
+[
+['Ponton',2,15,'1 4,14'],
+['Crique',6,13,'2 3,10 2,7','3 10,15 14,16'],
+['Cascade',6,6,'4 7,3 10,2','5 8,9 11,11'],
+['Récifs',17,14,'5 14,13','6 20,16 24,13'],
+['Temple',13,4,'5 12,7','7 17,2 21,3'],
+['Lagon',13,10,'6 17,11 19,9','7 16,7 19,6'],
+['Épave',22,10,'7 25,8 25,5'],
+['Île au trésor',22,4]]]
+function makeWorld(w){
+let rows=itineraries[w],nodes=rows.map(([name,x,y],j)=>({name,x,y,ways:[],v:j===0?10:j===7?16:rows[j].length>4?11:8})),edges=[]
+let palette=[0,5,8,2,7,4,0,9,6,3,1,7,2,8,0,6,4,1,3,5,10,7,6,1,9,8,0,3,2,4,7]
+rows.forEach(([name,x,y,...links],j)=>links.forEach((str,k)=>{
+let [to,...rest]=str.split(' '),end=nodes[+to],p=[[x,y],...rest.map(z=>z.split(',').map(Number)),[end.x,end.y]]
+let d=[0];for(let z=1;z<p.length;z++)d.push(d.at(-1)+Math.hypot(p[z][0]-p[z-1][0],p[z][1]-p[z-1][1]))
+let steps=Math.max(2,Math.round(d.at(-1)/1.22)),path=[]
+for(let h=1;h<steps;h++){
+let len=h*d.at(-1)/steps,m=d.findIndex(n=>n>=len),q=(len-d[m-1])/(d[m]-d[m-1]),[xx,yy]=p[m-1].map((v,l)=>v+q*(p[m][l]-v))
+let v=palette[(nodes.length+5*w)%palette.length]
+if(h===1&&k===1&&nodes[nodes[j].ways[0]]?.v===v)v=(v+2)%6
+if(j===[4,5,1,3][w]&&k===[0,1,0,1][w]&&h===Math.ceil((steps-1)/2))v=12+w
+path.push(nodes.length);nodes.push({x:xx,y:yy,v,ways:[],name:end.name})}
+path.push(+to)
+let last=j;for(let n of path){edges.push([last,n]);nodes[last].ways.push(n);last=n}
+}))
+nodes[7].ways.push(0)
+return {nodes,edges}}
+const worlds=maps.map((_,i)=>makeWorld(i)),routes=worlds.map(w=>w.nodes.map(n=>n.v))
+function trace(w,pos,n,dir=0){
+let path=[],nodes=worlds[w].nodes
+while(n-->0){pos=nodes[pos].ways[dir];dir=0;path.push(pos);if(nodes[pos].v===11||pos===7)break}
+return path}
+function lanes(s){
+let nodes=worlds[s.map].nodes,j=s.ps[s.turn%s.ps.length].pos
+return nodes[j].ways.map((v,k)=>{let dest=v,len=1
+while(dest>=8){dest=nodes[dest].ways[0];len++}
+return {len,title:nodes[dest].name,arrive:trace(s.map,j,s.left,k).at(-1),v}})}
+const costs=[4,4,4,4,4,10,5,3,4,3,5,4,3]
+const frozen=s=>s.pause!=null
+const classes=['Gardien','Arcaniste','Duelliste','Filou','Virtuose'],colors=['#64dcff','#b599ff','#ff836c','#56ebad','#ffce5c']
+const heroes=['Atlas','Bastion','Koda','Rune','Nova','Orbe','Hex','Sélène','Raze','Rush','Vega','Echo','Pico','Nox','Kits','Mako','Mix','Lyra','Jazz','Onyx']
+const passive=['Ignore les cases malus.','+9 pts par échec.','Garde sa série après un échec sur deux, dès le premier.','+3 or à chaque arrivée.','+6 s sur les quiz.','48 % de chances de retirer une mauvaise réponse.','+12 pts par quiz réussi.','+32 pts sur une case mystère.','+36 pts par duel gagné.','+8 pts si bonne réponse en moins de 7 s.','+50 pts par défi réussi.','+18 pts en participant à un duel.','+2 or par victoire.','+5 or sur les cases mystère.','+1 or à chaque lancer.','+9 pts par victoire en retard au score.','+32 pts en rap.','+26 pts en cinéma et en arts.','+14 pts par victoire dès la deuxième de suite.','+24 pts en histoire, monde et sciences.']
+const items=[['Égide','+32 pts en cas d’échec.'],['Prisme','Choisis le thème du quiz. +12 pts si réussi.'],['Furie','+22 pts en cas de victoire.'],['Trésor','+3 or et 22 pts si tu réussis.'],['Tempo','+50 % sur le bonus de série.'],['Éclipse','Légendaire • +90 pts en cas de victoire, sinon +30. Une seule utilisation.'],['50/50','Quiz au choix avec deux réponses.'],['Sablier','Quiz au choix avec 8 secondes de plus.'],['Paratonnerre','Bloque les pertes de lave, de malus et de mystère.'],['Dé de poche','Lance un dé de 1 à 3 pour viser une case proche.'],['Assurance','Conserve ta série en cas de défaite.'],['Pari','Victoire +35 pts. Défaite −15 pts, sans passer sous zéro.'],['Bourse','Récupère 5 or si tu gagnes, 2 sinon.']]
+const rand=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const rank=i=>Math.floor(i/4),threshold=s=>Math.max(100,Math.round(s.min*0.55/s.ps.length)*100),actor=s=>s.phase==='consent'&&s.confirmed?.[0]?s.r:['duel','launch'].includes(s.phase)&&s.first!=null?s.r:s.turn%s.ps.length
+function fresh(){return {phase:'lobby',map:0,ps:[],turn:0,log:'',pool:{},min:40}}
+function join(s,x){if(s.phase!=='lobby'||s.ps.length>=6||!Number.isInteger(x.id)||!heroes[x.id]||s.ps.some(a=>a.id===x.id))throw Error('Champion indisponible ou salon fermé.')
+let n=String(x.n||'').trim().slice(0,14)||heroes[x.id];if(s.ps.some(a=>a.n.toLowerCase()===n.toLowerCase()))throw Error('Pseudo déjà pris.')
+s.ps.push({id:x.id,n,pts:0,g:6,pos:0,st:0,fail:0})}
+function step(s,i,a,x,now=Date.now()){
+const check=b=>{if(!b)throw Error('Action indisponible.')},ps=s.ps,N=ps.length,t=s.turn%N,p=ps[t],f=s.phase
+if(f==='lobby'){check(i===0);if(a==='map'){check(Number.isInteger(x)&&!!maps[x]);s.map=x;return}if(a==='botAdd')return addBot(s,x);if(a==='kick'){check(Number.isInteger(x)&&x>0&&x<N);ps.splice(x,1);return}
+check(a==='start'&&N>=2&&[10,20,30,40].includes(x));s.min=x;s.end=now+x*60000;s.phase='board';s.since=now;return}
+check(f!=='end');if(a==='auto')return botAction(s,now)
+function resume(){if(frozen(s)){s.end+=now-s.pause;s.pause=null}}
+function advance(){resume();s.until=null;s.confirmed=null;s.turn++;s.phase=s.turn%N===0&&now>=s.end?'end':'board';s.item=null;s.first=null;s.event='';s.since=now;delete s.quiz}
+if(a==='next'&&f==='result'){check(i===t||i===0||now-s.since>4000);advance();return}
+if(a==='skip'&&now-s.since>=65000){check(i===0);ps[actor(s)].st=0;s.log='Tour passé pour inactivité.';advance();return}
+if(a==='end'){check(i===0);s.phase='end';return}
+check(actor(s)===i)
+function draw(c,d){if(!s.pool[c]?.length)s.pool[c]=mix(d);return s.pool[c].pop()}
+function phase(v){s.phase=v;s.since=now;if(['brief','consent','launch','fork','choose','pick'].includes(v)){s.pause??=now;s.until=null}else resume()}
+function quiz(c){s.cat=c;s.test='quiz';phase('brief')}
+if(f==='brief'){check(a==='ready');if(s.test==='task'){phase('task');s.until=now+30000;return}
+let c=s.cat;let deep=false;if(c===0){s.rapCount=(s.rapCount||0)+1;deep=s.rapCount%5===0}
+let [q,right,...bad]=(deep?draw(88,underground):draw(c,deck[c])).split('|');s.quiz={q,right,opts:mix([right,...mix(bad).slice(0,s.item===6?1:p.id===5&&Math.random()<.48?2:3)])};phase('quiz');s.until=now+20000+(p.id===4?6000:0)+(s.item===7?8000:0);return}
+function gain(u,win,tie=false){
+let b=u.id,h=u===p?s.item:null,pts=win?100:tie?50:0,g=win?4:2
+if(win){u.st++;pts+=Math.min(60,(u.st-1)*20)*(h===4?1.5:1)
+if(h===1)pts+=12;if(b===6&&f==='quiz')pts+=12
+if(b===8&&f==='duel')pts+=36
+if(b===9&&f==='quiz'&&now-s.since<7000)pts+=8
+if(b===10&&f==='task')pts+=50
+if(b===12)g+=2
+if(b===15&&s.behind.includes(ps.indexOf(u)))pts+=9
+if(f==='quiz'&&(b===16&&s.cat===0||b===17&&[1,2].includes(s.cat)||b===19&&s.cat>=3))pts+=b===16?32:b===17?26:24
+if(b===18&&u.st>=2)pts+=14
+if(h===2)pts+=22;if(h===3){g+=3;pts+=22}
+}else if(!tie){u.fail++;if(h!==10&&(b!==2||u.fail%2===0))u.st=0;if(b===1)pts+=9;if(h===0)pts+=32}
+if(h===11)pts+=win?35:tie?0:-Math.min(15,u.pts);if(h===12)g+=win?5:2;if(h===5)pts+=win?90:30;if(b===11&&f==='duel')pts+=18
+u.pts+=pts;u.g+=g;return u.n+(pts<0?'  ':'  +')+pts+' pts · +'+g+' or · série '+u.st}
+function result(msg){s.log=msg;phase('result')}
+if(f==='board'){
+if(a==='buy'){check(s.item==null&&(x===rank(p.id)||Number.isInteger(x)&&x>=5&&x<items.length));let price=costs[x];check(p.g>=price&&(x!==5||!p.legend&&p.pts>=threshold(s)));p.look=[...new Set([...(p.look||[]),x])];p.g-=price;s.since=now;s.item=x;if(x===5)p.legend=true;return}
+check(a==='roll');s.behind=ps.flatMap((u,j)=>ps.some(v=>v.pts>u.pts)?[j]:[]);s.origin=p.pos;s.d=1+rand(s.item===9?3:6);s.event='Dé '+s.d+' • ';if(p.id===14)p.g++
+move(s.d,0);return}
+if(f==='fork'){check(a==='lane'&&(x===0||x===1));s.origin=p.pos;s.event='Vers '+lanes(s)[x].title+' • ';move(s.left,x);return}
+function move(n,dir){
+s.path=trace(s.map,p.pos,n,dir);p.pos=s.path.at(-1)
+if(routes[s.map][p.pos]===11){s.left=Math.max(1,n-s.path.length);s.event+=worlds[s.map].nodes[p.pos].name;phase('fork');return}
+land()}
+function land(){
+let c=routes[s.map][p.pos],safe=s.item===8;s.event+=names[c]+' '
+if(c===16){let bonus=p.id===3?6:3;p.g+=bonus;p.pts+=45;s.event+='• +45 pts et +'+bonus+' or • Retour au départ';p.pos=0;c=10}
+if(c===12){p.g+=4;s.event+='· +4 or';c=10}
+if(c===13){let loss=safe||p.id===0?0:Math.min(p.g,4);p.g-=loss;s.event+=loss?'· −'+loss+' or':'· aucune perte';c=rand(6)}
+if(c===14){p.pts+=75;p.g+=3;s.event+='· +75 pts et +3 or';c=10}
+if(c===15){let gold=2+rand(5);p.pts+=25;p.g+=gold;s.event+='· +25 pts et +'+gold+' or';c=10}
+if(c===8){let m=rand(4);if(safe&&m===2)m=3;s.event+=['· +5 or','· +50 pts','· −2 or','· +3 or et +25 pts'][m];p.g=Math.max(0,p.g+[5,0,-2,3][m])+(p.id===13?5:0);p.pts+=[0,50,0,25][m]+(p.id===7?32:0);c=10}
+if(c===9){if(safe||p.id===0)s.event+='· bloqué';else if(rand(2)){p.g=Math.max(0,p.g-3);s.event+='· perte de 3 or max.'}else{p.st=0;s.event+='· série brisée'}c=rand(6)}
+if(s.item===1||s.item===6||s.item===7||c===10)phase('choose')
+else if(c===6){s.task=draw(6,tasks);s.test='task';phase('brief')}
+else if(c===7){s.seed=rand(1000000);s.kind=draw(7,[0,1,2,3,4,5]);phase('pick')}
+else quiz(c);return}
+if(f==='choose'){check(a==='theme'&&Number.isInteger(x)&&x>=0&&x<6);quiz(x);return}
+if(f==='quiz'){check(a==='answer');let ok=now<=s.until&&s.quiz.opts[x]===s.quiz.right;result((ok?'Bien joué ! ':now>s.until?'Temps écoulé. ':'Raté ! ')+s.quiz.right+'\n'+gain(p,ok));return}
+if(f==='task'){check(a==='vote');result(gain(p,x===1));return}
+if(f==='pick'){check(a==='pick'&&Number.isInteger(x)&&ps[x]&&x!==t);s.r=x;s.confirmed=[false,false];phase('consent');return}
+if(f==='consent'){check(a==='ready');s.confirmed[i===t?0:1]=true;phase(s.confirmed[1]?'launch':'consent');return}
+if(f==='launch'){check(a==='launch');phase('duel');return}
+if(f==='duel'){check(a==='score'&&Number.isInteger(x)&&x>=0&&x<=[99999,150,8,1098,360,240][s.kind]);if(s.first==null){s.first=x;phase('launch');return}
+let d=(s.first-x)*(s.kind?1:-1),unit=['ms d’écart','touches','chiffres','pts course','pts','pts'][s.kind];result((d===0?'Égalité !':(d>0?p:ps[s.r]).n+' gagne le duel !')+'\n'+p.n+' · '+s.first+' '+unit+'\n'+ps[s.r].n+' · '+x+' '+unit+'\n\n'+gain(p,d>0,!d)+'\n'+gain(ps[s.r],d<0,!d));return}
+check(false)}
+const levels=['Débutant','Intermédiaire','Difficile','Impossible'],rates=[[30,60],[45,70],[80,85],[90,90]]
+function addBot(s,l){
+if(!Number.isInteger(l)||!levels[l])throw Error('Niveau inconnu.')
+const id=mix(heroes.map((_,j)=>j)).find(j=>!s.ps.some(u=>u.id===j))
+if(id==null)throw Error('Équipe complète.')
+let n='IA '+heroes[id];while(s.ps.some(u=>u.n===n))n+='•'
+join(s,{id,n});let [lo,hi]=rates[l];Object.assign(s.ps.at(-1),{bot:true,l,rate:lo+rand(hi-lo+1)})
+}
+function botDelay(s){return ({board:s.item==null?1450:950,fork:1800,brief:1800,consent:1300,launch:900,choose:1200,quiz:3400,task:2800,pick:1400,duel:2800,result:3200})[s.phase]??0}
+function botAction(s,now=Date.now()){
+const i=actor(s),p=s.ps[i],f=s.phase,act=(a,x)=>step(s,i,a,x,now)
+if(!p?.bot||!botDelay(s)||now-s.since<botDelay(s)-100)throw Error('Tour indisponible.')
+if(f==='board'){
+let k=rank(p.id),legend=p.pts>=threshold(s)&&!p.legend
+if(s.item==null){
+if(legend&&p.g>=10)return act('buy',5)
+if(!legend&&(p.legend||p.pts+160<threshold(s)||p.g>=14)&&p.g>=4){
+if((k===0&&p.rate<74)||k===1||k===2||(k===4&&p.st>=2)||(k===3))return act('buy',k)
+if(p.g>=7&&rand(2))return act('buy',6)
+}}
+return act('roll')}
+if(f==='fork')return act('lane',rand(lanes(s).length))
+if(f==='brief'||f==='consent')return act('ready')
+if(f==='launch')return act('launch')
+if(f==='choose')return act('theme',p.id===16?0:p.id===17?1:p.id===19?3:rand(6))
+if(f==='quiz'){let q=s.quiz,j=q.opts.indexOf(q.right);return act('answer',rand(100)<p.rate?j:mix(q.opts.map((_,k)=>k).filter(k=>k!==j))[0])}
+if(f==='pick')return act('pick',(i+1+rand(s.ps.length-1))%s.ps.length)
+if(f==='task')return act('vote',rand(100)<p.rate?1:0)
+if(f==='duel'){let r=p.rate/100;return act('score',[Math.round(30+(1-r)*950*Math.random()),Math.round(9+29*r+rand(11)),Math.min(8,Math.floor(r*7)+rand(4)),Math.round(140+260*r+rand(90)),Math.round(205*r+rand(41)),Math.round(175*r+rand(39))][s.kind])}
+if(f==='result')return act('next')
+}
+
+
+
+module.exports={fresh,join,step,actor,botDelay};
