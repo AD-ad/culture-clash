@@ -18,6 +18,10 @@ function view(room, t) {
   if (i < 0) throw Error("Salon perdu ou session expirée.");
   const state = structuredClone(room.state);
   delete state.pool;
+  if (state.bar && !state.bar.rows) {
+    delete state.bar.right;
+    state.bar.picks = state.bar.picks.map((x) => (x ? true : null));
+  }
   if (state.quiz) delete state.quiz.right;
   return { s: state, i, code: room.code, token: t, now: Date.now() };
 }
@@ -85,7 +89,7 @@ function action({ a, x, token: t, code: c, v }) {
     tally(S, now);
     return view(room, t);
   }
-  if (v !== S.v) return view(room, t);
+  if (v !== S.v && !(S.phase === "bar" && a === "secret")) return view(room, t);
   if (a === "pause" && i === 0 && !["lobby", "live", "end"].includes(S.phase)) {
     if (S.hold) {
       let d = now - S.hold;

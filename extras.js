@@ -48,7 +48,7 @@ function configs(host) {
         : "<small>" + difficulty[s.level] + "</small>") +
     "</div>" +
     (s.variant === 4
-      ? "<p>18+ uniquement · Tous les gages sont facultatifs. Eau, boisson sans alcool ou aucun verre. Aucun point ne dépend de la consommation.</p>"
+      ? "<p>18+ · Avant chaque tour de table, vote secret, chifoumi ou quiz collectif. Dépense tes 3 gorgées virtuelles au Comptoir pour activer un bonus. Gages et toasts facultatifs. Eau, soft ou aucun verre, mêmes points.</p>"
       : "")
   );
 }
@@ -558,4 +558,167 @@ function arenaScene(el, r, focus, get) {
       cam.lookAt(0, 0, -p.prog - 4);
     }
   });
+}
+
+function nightBar() {
+  const r = s.bar,
+    local = mode === "local";
+  const i = local ? r.picks.indexOf(null) : me;
+  const title = ["Même délire", "Chifoumi royal", "Dernier mot"][r.kind];
+  const rule = [
+    "Devine le choix de la majorité. À deux, essayez de choisir la même réponse.",
+    "Affronte tout le monde avec un signe. Gagne plus de duels que tu n’en perds. Pierre bat ciseaux, ciseaux bat feuille, feuille bat pierre.",
+    "Tout le monde répond à la même question en secret. Chaque bonne réponse gagne.",
+  ][r.kind];
+  let h =
+    cap("DRINKING PARTY 18+  /  TRACK " + String(r.n + 1).padStart(2, "0")) +
+    "<h2>" +
+    title +
+    "</h2>";
+  if (r.rows) {
+    h += r.cancel
+      ? "<b>Manche annulée · Moins de deux participants. Aucun débit.</b>"
+      : "<b>" +
+        esc(r.q) +
+        "</b>" +
+        (r.right ? "<strong>Réponse · " + esc(r.right) + "</strong>" : "");
+    h += r.rows
+      .map((row, j) => {
+        const { k, b } = r.picks[j];
+        return (
+          '<div class="nightRow"><div><b>' +
+          esc(s.ps[j].n) +
+          "</b><br><small>" +
+          (row.skip
+            ? "Hors jeu"
+            : esc(r.opts[k]) + (b ? " · " + barItems[b][0] : "")) +
+          "</small></div><div>" +
+          (row.skip
+            ? ""
+            : (row.win ? "★ " : row.tie ? "= " : "") +
+              "+" +
+              row.pts +
+              " pts" +
+              (row.gold ? " · +" + row.gold + " or" : "")) +
+          "<br><small>◆ " +
+          s.ps[j].drops +
+          "</small></div></div>"
+        );
+      })
+      .join("");
+    if (!r.cancel)
+      h +=
+        '<div class="toastNight"><b>Toast libre</b> · ' +
+        [
+          "Porte un toast à la pire opinion de la table.",
+          "Invente une devise pour le champion du soir.",
+          "Fais une dédicace au meilleur bluff.",
+        ][r.kind] +
+        "<br>Une gorgée si tu veux, eau ou soft bienvenus, ou passe. Aucun effet sur le jeu.</div>";
+    h +=
+      me === 0 || local
+        ? act("Retour au plateau →", "backBoard")
+        : "<small>L’hôte relance le plateau.</small>";
+  } else {
+    h +=
+      "<div>" +
+      rule +
+      "</div><small>Victoire +25 pts et 2 ◆ · Égalité +10 pts et 1 ◆ · Défaite +1 ◆</small>";
+    if (i >= 0 && !r.picks[i]) {
+      const p = s.ps[i];
+      let old = $("#mixItem"),
+        selected = old?.dataset.key === r.n + "-" + i ? +old.value : 0;
+      h +=
+        '<div class="nightRow"><b>' +
+        esc(p.n) +
+        "</b><strong>◆ " +
+        p.drops +
+        " gorgées virtuelles</strong></div>" +
+        '<details class="mixShop" ' +
+        (old?.closest("details").open && old.dataset.key === r.n + "-" + i
+          ? "open"
+          : "") +
+        "><summary>Comptoir · " +
+        barItems[selected][0] +
+        "</summary>" +
+        '<select aria-label="Objet de soirée" id="mixItem" data-key="' +
+        r.n +
+        "-" +
+        i +
+        '" onchange="this.previousElementSibling.textContent=\'Comptoir · \'+this.selectedOptions[0].textContent">' +
+        barItems
+          .map(
+            ([name, cost], j) =>
+              '<option value="' +
+              j +
+              '" ' +
+              (j === selected ? "selected " : "") +
+              (cost > p.drops ? "disabled" : "") +
+              ">" +
+              name +
+              " · " +
+              cost +
+              " ◆</option>",
+          )
+          .join("") +
+        "</select>" +
+        barItems
+          .slice(1)
+          .map(
+            ([name, cost, desc]) =>
+              "<small>" + name + " · " + cost + " ◆ — " + desc + "</small>",
+          )
+          .join("") +
+        "<small>Achat validé avec ta réponse, pour cette manche uniquement.</small></details>" +
+        "<h3>" +
+        esc(r.q) +
+        '</h3><div class="nightChoices">' +
+        r.opts
+          .map((v, k) =>
+            btn(
+              esc(v),
+              "send('secret',{n:" +
+                r.n +
+                ",k:" +
+                k +
+                ",b:+document.getElementById('mixItem').value})",
+            ),
+          )
+          .join("") +
+        "</div>" +
+        btn(
+          "Passer sans frais",
+          "send('secret',{n:" + r.n + ",k:-1,b:0})",
+          "small",
+        );
+    } else h += "<h3>Choix verrouillé</h3>";
+    h +=
+      cap(
+        r.picks.filter(Boolean).length +
+          " / " +
+          r.picks.length +
+          " prêts · Chrono en pause",
+      ) + '<div id="barWait"></div>';
+  }
+  const prevY =
+    $("#mixItem")?.dataset.key === r.n + "-" + i ? window.scrollY : 0;
+  page('<section class="night card compact stack">' + h + "</section>");
+  if (prevY) window.scrollTo(0, prevY);
+  if (!r.rows && me === 0) {
+    const showClose = () => {
+      if (
+        time() - s.since >= 45000 &&
+        $("#barWait") &&
+        !$("#barWait").innerHTML
+      )
+        $("#barWait").innerHTML = act(
+          "Révéler sans les absents",
+          "closeBar",
+          null,
+          "small",
+        );
+    };
+    timer = setInterval(showClose, 1000);
+    showClose();
+  }
 }

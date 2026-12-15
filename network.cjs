@@ -49,6 +49,35 @@ app.stdout.once("data", async () => {
     console.log(
       "HTTP • 2 sessions, autorisations, version, pause, objet, dé, quiz et synchronisation validés.",
     );
+    let h = await call("create", { id: 3, n: "A" }),
+      guest = await call("join", { id: 5, n: "B" }, h);
+    h = await call(
+      "config",
+      { k: "variant", v: 4 },
+      await call("poll", null, h),
+    );
+    h = await call("start", 10, h);
+    guest = await call("poll", null, guest);
+    assert.equal(h.s.phase, "bar");
+    await call("secret", { n: 0, k: 0, b: 99 }, h, true);
+    h = await call("secret", { n: 0, k: 0, b: 3 }, h);
+    assert.deepEqual(h.s.bar.picks, [true, null]);
+    await call("secret", { n: 0, k: 1, b: 0 }, h, true);
+    guest = await call("secret", { n: 0, k: 0, b: 5 }, guest);
+    assert.equal(guest.s.phase, "reveal");
+    assert.deepEqual(
+      guest.s.ps.map((p) => [p.pts, p.drops]),
+      [
+        [37, 2],
+        [25, 7],
+      ],
+    );
+    await call("backBoard", null, guest, true);
+    h = await call("backBoard", null, await call("poll", null, h));
+    assert.equal(h.s.phase, "board");
+    console.log(
+      "Comptoir en ligne · votes masqués, simultanéité, achats et retour validés",
+    );
   } finally {
     app.kill();
   }

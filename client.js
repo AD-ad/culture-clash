@@ -1635,7 +1635,16 @@ async function send(a, x) {
   try {
     if (mode === "local") {
       let f = s.phase;
-      step(s, ["end", "skip"].includes(a) ? 0 : actor(s), a, x);
+      step(
+        s,
+        a === "secret"
+          ? s.bar.picks.indexOf(null)
+          : ["end", "skip", "backBoard", "closeBar"].includes(a)
+            ? 0
+            : actor(s),
+        a,
+        x,
+      );
       playing = false;
       if (
         a === "roll" ||
@@ -1882,6 +1891,7 @@ function render() {
           (me === 0 ? act("Reprendre", "pause") : "En attente de l’hôte"),
       ),
     );
+  if (["bar", "reveal"].includes(s.phase)) return nightBar();
   if (s.phase === "lineup") return lineup();
   if (s.phase === "live") return realtime();
   if (s.phase === "lobby") return lobby();

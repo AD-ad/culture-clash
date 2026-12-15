@@ -564,3 +564,68 @@ body:has(.stage) main > .row {
     display: none;
   }
 }
+.night {
+  background:
+    radial-gradient(ellipse at 98% 0%, #8d285e80, transparent 52%),
+    linear-gradient(145deg, #27214a, #100d23);
+  border-color: #fc86dc82;
+  box-shadow: 0 12px 80px #ec45cd20;
+  overflow-wrap: anywhere;
+}
+.night > * {
+  min-width: 0;
+}
+.night h2 {
+  color: #ffd2eb;
+  text-shadow: 0 0 24px #ff5fbf80;
+  margin: 0;
+}
+.night .label,
+.night strong {
+  color: #68f3de;
+}
+.nightRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #ffffff27;
+  padding-bottom: 8px;
+}
+.nightRow > :last-child {
+  text-align: right;
+}
+.toastNight,
+.mixShop {
+  background: #ffffff0b;
+  padding: 12px;
+  border-radius: 14px;
+  line-height: 1.45;
+}
+.mixShop summary {
+  cursor: pointer;
+  color: #ffcb78;
+  font-weight: 800;
+}
+.mixShop select {
+  margin: 8px 0;
+  width: 100%;
+  font-size: 16px;
+}
+.mixShop small {
+  display: block;
+}
+.nightChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+}
+.nightChoices button {
+  background: #422352;
+  border-color: #fa7fcd99;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.nightChoices button:hover {
+  background: #80366e;
+}

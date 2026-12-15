@@ -84,3 +84,30 @@ for (let g = 0; g < 8; g++)
     assert(s.ps.some((p) => p.pts > 0));
   }
 console.log("32 combinaisons arcade / format simulées");
+{
+  const s = fresh();
+  for (let id = 0; id < 3; id++) join(s, { id });
+  step(s, 0, "config", { k: "variant", v: 4 });
+  step(s, 0, "start", 10, 100);
+  for (let n = 0; n < 6; n++) {
+    assert.equal(s.bar.kind, n % 3);
+    let k = n % 3 === 2 ? s.bar.opts.indexOf(s.bar.right) : 0;
+    assert(k >= 0);
+    let drops = s.ps[2].drops;
+    step(s, 2, "secret", { n, k: -1, b: 1 }, 200);
+    step(s, 0, "secret", { n, k, b: 0 }, 201);
+    step(s, 1, "secret", { n, k: n % 3 === 1 ? 2 : k, b: 0 }, 202);
+    assert.equal(s.ps[2].drops, drops);
+    assert(s.bar.rows[0].win);
+    step(s, 0, "backBoard", null, 300);
+    for (let j = 0; j < 3; j++) {
+      s.phase = "result";
+      step(s, 0, "next", null, 350);
+    }
+  }
+  step(s, 0, "secret", { n: 6, k: 1, b: 1 }, 400);
+  const saved = JSON.stringify(s.ps);
+  step(s, 0, "closeBar", null, 46000);
+  assert(s.bar.cancel);
+  assert.equal(JSON.stringify(s.ps), saved);
+}
