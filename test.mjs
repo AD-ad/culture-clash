@@ -135,13 +135,13 @@ for(let size=3;size<=12;size++){
    }
    const z=s(0)
    assert.equal(z.phase,'result')
-   if(c.kind==='steal')assert.equal(z.people[0].score-start[0],3)
+   if(c.kind==='steal')assert(z.people[0].score-start[0]>=3)
    if(['clock','memory'].includes(c.kind))assert.deepEqual(z.result.winners,[0])
    if(z.result.dare){assert(!dareSet.has(z.result.dare));dareSet.add(z.result.dare)}
    assert.throws(()=>act(1,'next'))
    act(0,'next')
   }
-  assert.equal(seen.size,{mix:7,friends:4,arcade:3}[style])
+  assert.equal(seen.size,{mix:8,friends:5,arcade:3}[style])
   act(0,'reset')
  }
  act(0,'start')
@@ -150,3 +150,50 @@ for(let size=3;size<=12;size++){
  assert.equal(s(1).host,true)
  console.log('Mix OK',size)
 }
+
+import {pools,packs,performances} from './banque.mjs'
+for(const [list,total] of [[pools.flat(),3000],[packs.flat(),900],[performances,480]]){
+ assert.equal(new Set(list.map(item=>JSON.stringify(typeof item==='string'?item:item.length===2?[...item].sort():item))).size,total)
+}
+for(let trial=0;trial<12;trial++){
+ const p=[mix({op:'create',name:'Test'})]
+ for(let i=1;i<4;i++)p.push(mix({op:'join',code:p[0].code,name:'Test'+i}))
+ const s=i=>mix({...p[i],op:'state'})
+ const fire=(i,op,value)=>mix({...p[i],op,rev:s(i).rev,value})
+ assert.throws(()=>fire(0,'custom','<script>'))
+ fire(1,'custom','Imite ton voisin de droite')
+ fire(2,'custom','Fais une publicité pour une chaise')
+ assert(!JSON.stringify(s(3)).includes('chaise'))
+ const used=new Set()
+ for(let n=0;n<2;n++){
+  fire(0,'start')
+  let events=0,signalled=false
+  assert.equal(s(0).total,9)
+  while(s(0).phase==='play'){
+   const {card:c,pact}=s(0)
+   assert.equal(s(0).teams,undefined)
+   assert.equal(s(pact.partner).pact.partner,0)
+   if(c.event)events++
+   if(c.kind==='custom'){
+    used.add(c.q)
+    assert.notEqual(c.lead,c.q.includes('chaise')?2:1)
+    fire(c.lead,'answer',1)
+   }else{
+    if(pact.opts){
+     fire(0,'signal',1);signalled=true
+     assert.throws(()=>fire(0,'signal',0))
+     assert.equal(s(pact.partner).pact.received,pact.opts[1])
+     for(let i=1;i<4;i++)if(i!==pact.partner)assert.equal(s(i).pact.received,null)
+    }
+    for(let i=0;i<4;i++)if(!c.pair?.includes(i))fire(i,'answer',c.kind==='vote'?(i+1)%4:0)
+   }
+   assert.equal(s(0).phase,'result')
+   const before=s(0).people.map(x=>x.score)
+   const z=fire(0,'next')
+   if(z.phase==='end')z.people.forEach((v,i)=>assert.equal(v.score,before[i]+2))
+  }
+  assert.equal(s(0).teams.length,2);assert.equal(events,3);assert(signalled)
+ }
+ assert.equal(used.size,2)
+}
+console.log('Pactes, signaux, cartes privées, événements et 4380 combinaisons vérifiés.')

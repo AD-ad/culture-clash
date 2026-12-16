@@ -1,3 +1,13 @@
+# TRINQUE • Party Club
+Modes Mix et Entre potes de 8 manches, Arcade de 6 manches. Pour ajouter une manche, chaque joueur peut soumettre une carte privée dans le salon. Une carte est tirée par partie, sans réutiliser les textes déjà joués tant que des propositions inédites existent. Seul le texte choisi est divulgué pendant la manche.
+
+Les alliances gagnent deux points de fin de partie par membre si les deux marquent ensemble au moins une fois. Le joueur isolé doit marquer dans deux manches. Les signaux de réponse sont transmis au partenaire uniquement. Un joueur qui utilise la démo obtient un allié simulé qui suit la suggestion.
+
+banque.mjs fournit 3 000 paires de dilemmes à partir de 10 thèmes de 25 options, 900 scénarios à partir de quatre thèmes avec 15 avantages et 15 inconvénients et 480 improvisations par croisement de 20 consignes et 24 scènes. Le tirage épuise les paquets par table et privilégie des options qui ne sont pas passées récemment. Les combinaisons sont vérifiées par node test.mjs. Les compteurs ne désignent pas des milliers de textes rédigés individuellement.
+
+Les fontes locales Barlow Condensed et DM Sans sont distribuées sous licence OFL, voir FONTS.txt. Aucun compte, aucun paiement intégré. Les déconnexions conservent les pseudonymes et les données de partie en mémoire jusqu’à expiration. Les salles ne persistent pas après un redémarrage du processus.
+
+## Historique
 # TRINQUE • Mix
 
 Accueil sur / et API /mix. Un téléphone par personne, 3 à 12 joueurs. Les modes Mix, Entre potes et Arcade proposent respectivement 7, 8 et 6 manches. La démo joue avec deux bots. Les sessions sont en mémoire et expirent après deux heures sans activité. En cas de redémarrage, recréer une table. Les mini-jeux de rapidité et de mémoire sont mesurés côté client pour éviter de dépendre de la latence. Ce prototype est prévu entre amis, sans classement certifié. Aucun score ne dépend de la consommation.

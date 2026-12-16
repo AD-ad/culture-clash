@@ -8,6 +8,7 @@ const classic=readFileSync(new URL('verre.html',import.meta.url))
 const toast=readFileSync(new URL('index.html',import.meta.url))
 const html=readFileSync(new URL('alibi.html',import.meta.url))
 const effects=readFileSync(new URL('effects.js',import.meta.url))
+const fonts=Object.fromEntries(['title.woff2','sans.woff2','FONTS.txt'].map(f=>['/'+f,readFileSync(new URL(f,import.meta.url))]))
 const rooms=new Map()
 const questions=[
 "Qui dirait « j’arrive » en étant encore sous la douche ?",
@@ -199,6 +200,7 @@ http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('X-Frame-Options','DENY')
+ if(Object.hasOwn(fonts,req.url)){res.setHeader('Content-Type',req.url.endsWith('woff2')?'font/woff2':'text/plain');res.setHeader('Cache-Control','public,max-age=86400');return res.end(fonts[req.url])}
  if(req.url==='/effects.js'){res.setHeader('Content-Type','application/javascript');return res.end(effects)}
  if(req.url==='/health')return res.end('alibi-ok')
  if(req.method==='GET'||req.method==='HEAD'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(req.url.startsWith("/alibi")?html:req.url.startsWith('/verre')?classic:toast)}
