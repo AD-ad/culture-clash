@@ -1,3 +1,4 @@
+import {pop,secrets} from './apero.mjs'
 import {randomInt,randomUUID} from 'node:crypto'
 import {pools,packs,dilemmas,performances,extraVotes,riddles} from './banque.mjs'
 import {cards} from './toast.mjs'
@@ -66,7 +67,7 @@ function setup(r){
  while(ids.length)r.teams.push({members:ids.splice(0,2),progress:0})
  const opts=shuffle(['double','solo','comeback','speedy','blind'])
  r.surprises={}
- const slots=shuffle(r.queue.map((_,i)=>i+1).slice(1))
+ const slots=shuffle(r.queue.map((_,i)=>i+1).slice(1).filter(n=>r.queue[n-1]!=='secret'))
  const special=slots.find(n=>['memory','deal'].includes(r.queue[n-1]))
  if(special){slots.splice(slots.indexOf(special),1);slots.unshift(special)}
  for(const n of slots.slice(0,3)){
@@ -83,7 +84,7 @@ function pact(r,me){
  if(!group)return null
  const partner=group.members.find(i=>i!==me)
  const other=r.p[partner]
- const opts={deal:['Je refuse','J’accepte'],read:r.card?.opts,fact:['Faux','Vrai'],steal:['Je partage','Je vole']}[r.card?.kind]
+ const opts={film:r.card?.opts,song:r.card?.opts,deal:['Je refuse','J’accepte'],read:r.card?.opts,fact:['Faux','Vrai'],steal:['Je partage','Je vole']}[r.card?.kind]
  const can=r.phase==='play'&&other&&!other.left&&opts
  return {opts:can||null,received:can&&Number.isInteger(other.signal)?opts[other.signal]:null,sent:can&&Number.isInteger(r.p[me].signal)?opts[r.p[me].signal]:null,partner:partner??null,progress:group.progress,goal:partner==null?2:1,success:group.progress>=(partner==null?2:1)}
 }
@@ -108,6 +109,13 @@ function fresh(r,type,pools){
  return [topic,choice]
 }
 
+function question(r,kind,c){
+ const tag=kind==='film'?0:1
+ const g=pop[tag]
+ const [topic,q,correct,falseAnswer,reason]=draw(r,kind,g)
+ c.q=q;c.topic=topic;c.opts=shuffle([correct,falseAnswer])
+ r.reason=reason;r.correct=c.opts.indexOf(correct)
+}
 function advance(r,t){
  r.rev++;r.result=null;r.n++;r.phase='play';r.until=t+45000
  if(r.p.filter(p=>!p.left).length<3||r.n>r.queue.length){finish(r);return}
@@ -120,6 +128,9 @@ function advance(r,t){
   c.event=['Remontada',ids.filter(i=>r.p[i].score===low).map(i=>r.p[i].name).join(', ')+' · +2 en cas de victoire.']
  }
  if(r.event==='speedy')r.until=t+25000
+ if(kind==='film'||kind==='song')question(r,kind,c)
+ if(kind==='secret')c.q=draw(r,'secret',secrets)
+ if(kind==='buzz')c.delay=1200+randomInt(2801)
  if(kind==='deal'){
   const [,[who,pro,con]]=fresh(r,'deal',packs)
   c.q=who+' '+pro+'…';c.catch='Mais '+who.toLowerCase()+' '+con+'.'
@@ -149,7 +160,7 @@ function advance(r,t){
  for(const [i,p] of r.p.entries()){
  p.answer=null;p.signal=null
  if(kind==='custom'&&i!==c.lead||kind==='duel'&&c.pair.includes(i)){p.answer=-1;continue}
- if(p.bot)p.answer=kind==='vote'?shuffle(ids.filter(j=>i!==j))[0]:kind==='clock'?c.seconds*1000+randomInt(1601)-800:kind==='memory'?randomInt(2,6):randomInt(2)
+ if(p.bot)p.answer=kind==='buzz'?245+randomInt(450):kind==='vote'?shuffle(ids.filter(j=>i!==j))[0]:kind==='clock'?c.seconds*1000+randomInt(1601)-800:kind==='memory'?randomInt(2,6):randomInt(2)
  }
 }
 function settle(r){
@@ -157,7 +168,20 @@ function settle(r){
  const ids=r.p.flatMap((p,i)=>Number.isInteger(p.answer)&&p.answer>=0&&!p.left?[i]:[])
  const val=i=>r.p[i].answer,names=a=>a.map(i=>r.p[i].name).join(' · ')
  let title='',note='',winners=[],risk=[]
- if(kind==='custom'){
+ if(kind==='secret'){
+ title=ids.length>=3?ids.filter(i=>val(i)===1).length+' oui sur '+ids.length:'Réponses masquées'
+ note=ids.length>=3?'Aucun nom révélé. Qui veut raconter ?':'Il faut trois réponses pour garder le vote discret.'
+ }else if(kind==='film'||kind==='song'){
+ title=opts[r.correct];note=r.reason
+ winners=ids.filter(i=>val(i)===r.correct);risk=ids.filter(i=>val(i)!==r.correct)
+ }else if(kind==='buzz'){
+ const valid=ids.filter(i=>val(i)<30000)
+ const best=Math.min(...valid.map(val))
+ winners=valid.filter(i=>val(i)===best)
+ title=winners.length?names(winners):'Aucun départ valide'
+ note=winners.length?best+' ms · meilleur réflexe':'Il fallait attendre le signal.'
+ risk=ids.filter(i=>!winners.includes(i)&&val(i)===Math.max(...ids.map(val)))
+ }else if(kind==='custom'){
  title=r.p[lead].name+(val(lead)===1?' relève le défi !':' passe son tour.')
  note=r.card.q
  if(val(lead)===1)winners=[lead]
@@ -202,17 +226,21 @@ function settle(r){
   r.p[i].score+=gains[i]
  }
  for(const g of r.teams)if(g.members.every(i=>winners.includes(i)))g.progress++
- const target=r.p[shuffle(risk)[0]]?.name
- r.result={gains,title,note,target,dare:target&&kind!=='vote'?draw(r,'dares',dares):null,points,winners,details:["duel","custom","deal"].includes(kind)?[]:ids.map(i=>[i,kind==='clock'?(val(i)/1000).toFixed(2)+' s':kind==='memory'?val(i)+'/5':kind==='vote'?ids.filter(j=>val(j)===i).length+' voix':kind==='steal'?['Partage','Vol'][val(i)]:kind==='fact'?['Faux','Vrai'][val(i)]:opts[val(i)]])}
+ const freshTargets=risk.filter(i=>!r.p[i].left&&i!==r.previousTarget)
+ const targetId=shuffle(freshTargets.length?freshTargets:risk.filter(i=>!r.p[i].left))[0]??null
+ const target=r.p[targetId]?.name
+ r.previousTarget=targetId
+ r.result={targetId,gains,title,note,target,dare:target&&kind!=='vote'?draw(r,'dares',dares):null,points,winners,details:["duel","custom","deal","secret"].includes(kind)?[]:ids.map(i=>[i,kind==='buzz'?(val(i)===30000?'Faux départ':val(i)+' ms'):kind==='clock'?(val(i)/1000).toFixed(2)+' s':kind==='memory'?val(i)+'/5':kind==='vote'?ids.filter(j=>val(j)===i).length+' voix':kind==='steal'?['Partage','Vol'][val(i)]:kind==='fact'?['Faux','Vrai'][val(i)]:opts[val(i)]])}
  r.phase='result';r.rev++;r.until=0
 }
 function tick(r,t){
  if(r.phase==='play'&&(t>=r.until||r.p.every(x=>x.left||x.answer!==null)))settle(r)
 }
-export function mix({op,code,token,name,demo,rev,value,mirror},t=Date.now()){
+export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
  let r=rooms.get(code)
  if(op==='create'||op==='join'){
   need(typeof name==='string'&&/^[\p{L}\p{M}0-9 ._-]{1,14}$/u.test(name)&&name.trim(),'Choisis un pseudo de 1 à 14 caractères')
+  need(drink==='soft'||drink==='alcool','Choisis Alcool ou Soft pour jouer.')
   name=name.trim()
   if(op==='create'){
    need(rooms.size<500,'Serveur complet')
@@ -220,8 +248,8 @@ export function mix({op,code,token,name,demo,rev,value,mirror},t=Date.now()){
    r={demo:demo===true,p:[],host:0,rev:0,phase:'lobby',last:t,bags:{},recent:{},style:'mix'};rooms.set(code,r)
   }else need(r&&!r.demo&&r.phase==='lobby'&&r.p.length<12,'Code inconnu, table complète ou partie lancée')
   need(!r.p.some(p=>p.name.toLowerCase()===name.toLowerCase()),'Ce pseudo est déjà pris')
-  token=randomUUID();r.p.push({token,name,last:t,score:0})
-  if(r.demo)for(const n of ['Lou','Sam'])r.p.push({token:randomUUID(),bot:true,score:0,name:n,last:t})
+  token=randomUUID();r.p.push({token,name,drink,last:t,score:0})
+  if(r.demo)for(const n of ['Lou','Sam','Max'].filter(x=>x.toLowerCase()!==name.toLowerCase()).slice(0,2))r.p.push({token:randomUUID(),bot:true,score:0,drink:'soft',name:n,last:t})
   return {token,code}
  }
  const me=r?.p.findIndex(p=>p.token===token&&!p.bot&&!p.left)??-1
@@ -238,7 +266,8 @@ export function mix({op,code,token,name,demo,rev,value,mirror},t=Date.now()){
  }
  if(op!=='state'){
   need(rev===r.rev,'La manche a changé')
-  if(op==='signal'&&r.phase==='play'){
+  if(op==='drink'&&['soft','alcool'].includes(value))p.drink=value
+  else if(op==='signal'&&r.phase==='play'){
    need(pact(r,me)?.opts&&p.signal===null&&[0,1].includes(value),'Signal indisponible')
    p.signal=value
    if(r.demo){const other=r.p[pact(r,me).partner];other.signal=value;other.answer=value}
@@ -247,20 +276,27 @@ export function mix({op,code,token,name,demo,rev,value,mirror},t=Date.now()){
    need(!value.trim()||value.trim().length>=5,'Écris au moins cinq caractères.')
    p.challenge=value.trim()
   }else if(op==='close'&&host&&r.phase==='play'&&t>=r.until-(r.card.duration-(r.card.duration===90000?25000:15000)))settle(r)
-  else if(op==='style'&&host&&r.phase==='lobby'&&['mix','friends','arcade'].includes(value))r.style=value
+  else if(op==='style'&&host&&r.phase==='lobby'&&['mix','friends','arcade','pop'].includes(value))r.style=value
   else if(op==='start'&&host&&['lobby','end'].includes(r.phase)){
    need(r.p.filter(x=>!x.left).length>=3,'Il faut 3 joueurs')
    r.p=r.p.filter(x=>!x.left);r.host=r.p.indexOf(p);r.n=0
    for(const x of r.p)x.score=0
-   const set={mix:['read','clock','steal','memory','vote','fact','duel','deal'],friends:['vote','read','steal','duel','deal'],arcade:['clock','fact','memory']}[r.style]
-   r.queue=shuffle(set)
-   if(r.style==='arcade')r.queue.push(...r.queue);if(r.style==='friends')r.queue.push(...r.queue.slice(0,3))
-   if(['duel','steal',r.previous].includes(r.queue[0])){
-    const i=r.queue.findIndex(k=>!['duel','steal',r.previous].includes(k))
+   const popKind=()=>draw(r,'popKind',['song','film'])
+   const mix=['deal','read','duel','vote','secret','steal',popKind(),...shuffle(['clock','memory','buzz','fact']).slice(0,2)]
+   const arcade=shuffle(['clock','memory','buzz','fact','film','song'])
+   const friends=['vote','read','steal','duel','deal','secret']
+   r.queue=shuffle({mix,arcade,friends,pop:['song','film','song','film','song','film','song','film']}[r.style])
+   if(r.style==='friends')r.queue.push(...r.queue.slice(0,2))
+   if(r.style==='pop'){
+    const first=r.previous==='song'?'film':'song'
+    r.queue=Array.from({length:8},(_,i)=>i%2?(first==='film'?'song':'film'):first)
+   }
+   if(['duel','steal','secret',r.previous].includes(r.queue[0])){
+    const i=r.queue.findIndex(k=>!['duel','steal','secret',r.previous].includes(k))
     if(i>0)r.queue=r.queue.slice(i).concat(r.queue.slice(0,i))
    }
+   if(r.demo){r.queue=shuffle(['clock','vote','steal','memory','duel','read','fact','film','song','deal','secret','buzz']);const i=r.queue.findIndex(k=>['clock','buzz'].includes(k));r.queue.unshift(r.queue.splice(i,1)[0])}
    r.previous=r.queue.at(-1)
-   if(r.demo)r.queue=[draw(r,'opening',['deal','read']),...shuffle(['clock','vote','steal','memory','duel','fact'])];if(r.demo)r.queue.splice(randomInt(3,8),0,r.queue[0]==='deal'?'read':'deal')
    const submitted=r.p.flatMap((x,i)=>x.challenge?[{text:x.challenge,by:i}]:[])
    const unused=submitted.filter(x=>!r.used?.includes(x.text))
    if(!unused.length)r.used=[]
@@ -276,13 +312,13 @@ export function mix({op,code,token,name,demo,rev,value,mirror},t=Date.now()){
   }else if(op==='next'&&host&&r.phase==='result')advance(r,t)
   else if(op==='answer'&&r.phase==='play'&&p.answer===null){
    const k=r.card.kind
-   need(Number.isInteger(value)&&(value===-1||value>=0&&(k==='vote'?value!==me&&r.p[value]&&!r.p[value].left:k==='memory'?value<=5:k==='clock'?value<=30000:value<=1)))
+   need(Number.isInteger(value)&&(value===-1||value>=0&&(k==='vote'?value!==me&&r.p[value]&&!r.p[value].left:k==='memory'?value<=5:k==='clock'||k==='buzz'?value<=30000:value<=1)))
    p.answer=value
   }else need(false)
   tick(r,t)
  }
  const seat=r.p.indexOf(p)
  return {pact:pact(r,seat),teams:r.phase==='end'?r.teams:undefined,customCount:r.p.filter(x=>x.challenge).length,mine:p.challenge||'',code,rev:r.rev,me:r.p.indexOf(p),demo:r.demo,host,style:r.style,phase:r.phase,n:r.n,total:r.queue?.length,
- until:r.until,now:t,card:r.phase==='lobby'?null:r.card,result:r.result,answer:p.answer,people:r.p.map(x=>({name:x.name,left:!!x.left,score:x.score,ready:x.answer!=null,online:x.bot||t-x.last<20000}))}
+ until:r.until,now:t,card:r.phase==='lobby'?null:r.card,result:r.result,answer:p.answer,people:r.p.map(x=>({name:x.name,drink:x.drink,left:!!x.left,score:x.score,ready:x.answer!=null,online:x.bot||t-x.last<20000}))}
 }
 setInterval(()=>{for(const [k,r] of rooms)if(Date.now()-r.last>7200000)rooms.delete(k)},60000).unref()

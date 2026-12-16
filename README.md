@@ -1,5 +1,5 @@
 # TRINQUE • Party Club
-Modes Mix et Entre potes de 8 manches, Arcade de 6 manches. Pour ajouter une manche, chaque joueur peut soumettre une carte privée dans le salon. Une carte est tirée par partie, sans réutiliser les textes déjà joués tant que des propositions inédites existent. Seul le texte choisi est divulgué pendant la manche.
+Mix de 9 manches, Entre potes et Pop de 8 manches, Arcade de 6 manches. Pour ajouter une manche, chaque joueur peut soumettre une carte privée dans le salon. Une carte est tirée par partie, sans réutiliser les textes déjà joués tant que des propositions inédites existent. Seul le texte choisi est divulgué pendant la manche.
 
 Les alliances gagnent deux points de fin de partie par membre si les deux marquent ensemble au moins une fois. Le joueur isolé doit marquer dans deux manches. Les signaux de réponse sont transmis au partenaire uniquement. Un joueur qui utilise la démo obtient un allié simulé qui suit la suggestion.
 
@@ -31,3 +31,10 @@ Cette branche est indépendante du jeu Culture Clash. Ne pas la fusionner dans m
 Mix intercale un quiz à mise secrète et un jeu de mots cachés entre les manches. Express dure quatre manches. Classique garde les votes et missions seuls avec Maître Matt. Pour inviter, partager le lien, le copier ou afficher son QR code. Une partie reste en mémoire jusqu’au redémarrage du service ou à son expiration.
 
 Les bibliothèques de effects.js sont servies localement. Le fichier inclut leurs licences et provient des distributions npm de [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) (dist/qrcode.js) et [canvas-confetti 1.9.4](https://github.com/catdad/canvas-confetti) (dist/confetti.browser.js), concaténées et minifiées via Terser. Aucun service tiers ne reçoit les codes de salon.
+
+## Édition bistrot
+Choix Alcool ou Soft à l’entrée, modifiable via le bouton en haut de l’écran. Boire une gorgée, faire un gage ou passer reste facultatif et sans effet sur les points. Entre nous affiche seulement les totaux à partir de trois réponses valides. Les réponses individuelles sont traitées par le serveur.
+
+80 questions Entre nous et 2 400 cartes Pop. apero.mjs formule les questions en français à partir des données factuelles compactées dans pop.json.gz. Titres et années américains, année de première apparition dans le classement pour les chansons. Les modèles se répètent. Sources des faits à vérifier avant commercialisation, y compris les conditions de réutilisation :
+- https://github.com/servant-42/wikipedia-movie-data
+- https://github.com/rfordatascience/tidytuesday/tree/master/data/2021/2021-09-14

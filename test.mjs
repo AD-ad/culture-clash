@@ -113,8 +113,8 @@ for(let size=3;size<=12;size++){
 import {mix} from './mix.mjs'
 for(let size=3;size<=12;size++){
  let time=100000
- const a=[mix({op:'create',name:'A'},time)]
- for(let i=1;i<size;i++)a.push(mix({op:'join',code:a[0].code,name:'P'+i},time))
+ const a=[mix({drink:'alcool',op:'create',name:'A'},time)]
+ for(let i=1;i<size;i++)a.push(mix({drink:'soft',op:'join',code:a[0].code,name:'P'+i},time))
  const s=i=>mix({...a[i],op:'state'},time)
  const act=(i,op,value)=>mix({...a[i],op,rev:s(i).rev,value},time)
  for(const style of ['mix','friends','arcade']){
@@ -141,7 +141,7 @@ for(let size=3;size<=12;size++){
    assert.throws(()=>act(1,'next'))
    act(0,'next')
   }
-  assert.equal(seen.size,{mix:8,friends:5,arcade:3}[style])
+  assert.equal(seen.size,{mix:9,friends:6,arcade:6}[style])
   act(0,'reset')
  }
  act(0,'start')
@@ -156,8 +156,8 @@ for(const [list,total] of [[pools.flat(),3000],[packs.flat(),900],[performances,
  assert.equal(new Set(list.map(item=>JSON.stringify(typeof item==='string'?item:item.length===2?[...item].sort():item))).size,total)
 }
 for(let trial=0;trial<12;trial++){
- const p=[mix({op:'create',name:'Test'})]
- for(let i=1;i<4;i++)p.push(mix({op:'join',code:p[0].code,name:'Test'+i}))
+ const p=[mix({drink:'alcool',op:'create',name:'Test'})]
+ for(let i=1;i<4;i++)p.push(mix({drink:'soft',op:'join',code:p[0].code,name:'Test'+i}))
  const s=i=>mix({...p[i],op:'state'})
  const fire=(i,op,value)=>mix({...p[i],op,rev:s(i).rev,value})
  assert.throws(()=>fire(0,'custom','<script>'))
@@ -168,7 +168,7 @@ for(let trial=0;trial<12;trial++){
  for(let n=0;n<2;n++){
   fire(0,'start')
   let events=0,signalled=false
-  assert.equal(s(0).total,9)
+  assert.equal(s(0).total,10)
   while(s(0).phase==='play'){
    const {card:c,pact}=s(0)
    assert.equal(s(0).teams,undefined)
@@ -197,3 +197,17 @@ for(let trial=0;trial<12;trial++){
  assert.equal(used.size,2)
 }
 console.log('Pactes, signaux, cartes privées, événements et 4380 combinaisons vérifiés.')
+import {pop,secrets} from './apero.mjs'
+assert.deepEqual(pop.map(g=>g.length),[1200,1200])
+assert.equal(new Set(secrets).size,80)
+const distinct=new Set()
+for(const [,q,a,b] of pop.flat()){
+ assert.notEqual(a,b)
+ distinct.add(JSON.stringify([q,...[a,b].sort()]))
+}
+assert.equal(distinct.size,2400)
+assert.throws(()=>mix({op:'create',name:'A'}))
+const guest=mix({op:'create',name:'Julie',drink:'soft'})
+assert.throws(()=>mix({op:'join',code:guest.code,name:'B',drink:'bad'}))
+assert.equal(mix({...guest,op:'drink',rev:0,value:'alcool'}).people[0].drink,'alcool')
+console.log('Choix du verre, 80 aveux et 2400 cartes Pop distinctes vérifiés.')
