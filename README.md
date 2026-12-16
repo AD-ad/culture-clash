@@ -1,3 +1,9 @@
+# TRINQUE !
+
+Jeu de soirée 18+ pour 3 à 12 téléphones. Le verre circule selon les réponses secrètes. La première personne visitée deux fois peut répondre à voix haute, prendre une gorgée (soft ou alcool) ou passer. Le Miroir renvoie le piège et ne se consomme que lors du renvoi. Aucune récompense liée à la consommation. Les points comptent les pièges. Démo de trois manches avec deux votes simulés. Le serveur ne conserve aucun historique au redémarrage.
+
+Route principale / et API /toast. ALIBI reste accessible sur /alibi. Lancer `node test.mjs`, puis `node server.mjs`.
+
 # ALIBI
 Jeu de soirée en français pour 3 à 12 téléphones. Le mode solo simule deux votes et donne toujours la mission au joueur. Les boissons sont facultatives.
 

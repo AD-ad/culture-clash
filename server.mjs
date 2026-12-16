@@ -2,7 +2,9 @@ import http from 'node:http'
 import {randomInt,randomUUID} from 'node:crypto'
 import {networkInterfaces} from 'node:os'
 import {readFileSync} from 'node:fs'
-const html=readFileSync(new URL('index.html',import.meta.url))
+import {game} from './toast.mjs'
+const toast=readFileSync(new URL('index.html',import.meta.url))
+const html=readFileSync(new URL('alibi.html',import.meta.url))
 const effects=readFileSync(new URL('effects.js',import.meta.url))
 const rooms=new Map()
 const questions=[
@@ -197,14 +199,14 @@ http.createServer(async(req,res)=>{
  res.setHeader('X-Frame-Options','DENY')
  if(req.url==='/effects.js'){res.setHeader('Content-Type','application/javascript');return res.end(effects)}
  if(req.url==='/health')return res.end('alibi-ok')
- if(req.method==='GET'||req.method==='HEAD'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(html)}
+ if(req.method==='GET'||req.method==='HEAD'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(req.url.startsWith("/alibi")?html:toast)}
  res.setHeader('Content-Type','application/json')
  try{
-  check(req.url==='/play'&&req.headers['content-type']==='application/json')
+  check(['/play','/toast'].includes(req.url)&&req.headers['content-type']==='application/json')
   let body=''
   req.setEncoding('utf8')
   for await(const part of req){body+=part;check(body.length<2048)}
-  res.end(JSON.stringify(play(JSON.parse(body))))
+  res.end(JSON.stringify((req.url==='/toast'?game:play)(JSON.parse(body))))
  }catch(e){res.end(JSON.stringify({error:e.message}))}
 }).listen(port,'0.0.0.0',()=>{
  try{for(const a of Object.values(networkInterfaces()).flat())if(a.family==='IPv4')console.log('http://'+a.address+':'+port)}catch{console.log("Port",port)}

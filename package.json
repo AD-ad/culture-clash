@@ -1,1 +1,1 @@
-{"name":"alibi-party","private":true,"scripts":{"start":"node server.mjs","test":"node test.mjs"},"engines":{"node":">=20"}}
+{"name":"trinque-party","private":true,"scripts":{"start":"node server.mjs","test":"node test.mjs"},"engines":{"node":">=20"}}

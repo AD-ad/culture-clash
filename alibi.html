@@ -1,0 +1,150 @@
+<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#181422"><title>ALIBI • Club privé</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#392754,transparent 58%),#161320;color:#fff9eb;font:16px system-ui;text-align:center}main{max-width:460px;margin:auto;padding:max(15px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:12px}
+h1,h2,p{margin:0}h1{font:bold italic clamp(66px,13vh,112px)/.93 Arial;letter-spacing:-.08em;color:#d4fc70;text-shadow:0 6px #7952bd;transform:rotate(-5deg);margin:0 0 12px}h2{font-size:clamp(22px,3.8vh,31px);line-height:1.12;letter-spacing:-.04em}small,footer{font-size:13px;color:#cabedb}b{color:#d4fc70}label,header{font-weight:850;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#cfb1ff}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}button,input,section{border:0;border-radius:17px;font:inherit;width:100%;padding:15px}button{background:#d4fc70;color:#191321;font-weight:850;cursor:pointer;touch-action:manipulation;box-shadow:0 4px #87aa3e;margin-bottom:4px}button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:.5}input,section,.alt{background:#312940;color:#fff9eb;border:1px solid #554567;box-shadow:none}input{text-align:center;background:#100e18}input::placeholder{color:#ad9cbc}section{display:grid;gap:10px}section.hero{background:#c9afff;color:#211334;border:none;padding:22px 15px;transform:rotate(-1deg)}.hero label{color:#542986}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grid button,.chip{background:#352c46;color:white;box-shadow:none;padding:12px 4px;border-radius:12px;overflow-wrap:anywhere;font-size:15px}.grid button.on{background:#d4fc70;color:#161320}.chip{padding:9px}.pink{background:#ffaecf;box-shadow:0 4px #ae608c}svg{width:100%;height:min(22vh,175px)}aside{position:fixed;bottom:15px;left:5%;width:90%;background:#ffbed6;color:#201223;border-radius:15px;padding:12px}aside:empty{display:none}.tiny{width:auto;padding:8px;font-size:13px}#code{text-transform:uppercase;letter-spacing:2px}.row>*{min-width:0}strong{font-size:34px;letter-spacing:6px}dialog{border:none;background:#d3bcff;border-radius:24px;max-width:340px;padding:26px}dialog::backdrop{background:#100c19ec}dialog button{margin-top:20px}@media(max-height:720px){main{gap:7px}button,input,section{padding:11px}.grid button{padding:8px 3px}section.hero{padding:14px}svg{height:16vh}}
+body{background:radial-gradient(ellipse at 70% 0%,#51367766,transparent 58%),radial-gradient(#ffffff0b 1px,transparent 1px) 0 0/19px 19px,#161320}
+main{width:100%;min-height:100dvh}h2,span,strong{overflow-wrap:anywhere}
+button{min-height:44px;transition:transform .12s}button:focus-visible{outline:3px solid #fff}
+dialog{max-width:min(92vw,370px);max-height:90dvh;padding:22px}dialog::backdrop{backdrop-filter:blur(8px)}
+.qr svg{display:block;width:min(64vw,245px);height:auto;margin:15px auto;border-radius:12px}
+.modes{display:flex;gap:4px;padding:4px;background:#100e18;border-radius:18px}
+.modes button{font-size:14px;box-shadow:none;padding:7px;margin:0;border:0;background:transparent;color:#cabedb}
+.modes .selected{background:#d4fc70;color:#191321}
+.roster .chip{display:flex;align-items:center;text-align:left;gap:7px;padding:6px 9px}
+.chip i{font:900 15px system-ui;color:#191321;border-radius:50%;background:hsl(var(--h) 88% 78%);padding:6px;min-width:31px;text-align:center}
+.chip em{margin-left:auto;width:7px;height:7px;background:#888;border-radius:50%;flex:none}.chip .online{background:#bcff78}
+.manual{font:normal 15px/1.35 system-ui;text-align:left}.manual b{display:block;color:#48206e;margin-top:12px}
+.scores{gap:4px}.scores .row{padding:4px 8px;border-radius:8px}.mine{background:#514267}
+.row button{padding:10px 6px;font-size:14px}.grid button{background:#413356;border:1px solid #625079}
+header{padding:6px 0}.hero{position:relative}.ticket:before,.ticket:after{content:'';position:absolute;top:43%;width:18px;height:18px;background:#21192f;border-radius:50%}.ticket:before{left:-9px}.ticket:after{right:-9px}
+@media(min-width:360px){.grid:has(>:nth-child(9)){grid-template-columns:repeat(3,1fr)}.roster:has(>:nth-child(9)) i{display:none}}
+@media(prefers-reduced-motion:no-preference){.hero{animation:deal .26s ease-out}@keyframes deal{from{transform:translateY(7px) rotate(2deg);opacity:.5}}}
+</style><script defer src="/effects.js"></script>
+<main id="app"></main><aside id="msg"></aside><dialog id="modal"><h2 id="info"></h2><button onclick="modal.close()">Refermer</button></dialog>
+<script>
+const $=id=>document.getElementById(id),app=$('app')
+let auth=JSON.parse(localStorage.alibi||'null'),s,busy=false,indic=false,timer
+function toast(m){$('msg').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',2900)}
+function home(){
+ app.innerHTML=`<label>✦ ALIBI 02 • CLUB PRIVÉ • 18+ ✦</label>
+ <svg viewBox="0 0 320 180" aria-hidden="true"><g fill="#d4fc70"><path d="M47 24l5 22 17 6-17 4-5 23-5-23-18-4 18-6zM273 94l4 14 13 4-13 4-4 16-4-16-13-4 13-4z"/></g>
+ <g transform="rotate(-12 158 90)" stroke="#161320" stroke-width="5" stroke-linejoin="round"><path fill="#c6a2ff" d="M99 142l4-71Q108 4 175 14Q230 21 222 94l-2 64-29-13-21 17-25-20-26 13Z"/><path fill="#161320" d="M89 54h147l-8 26q-28 39-63-4-39 40-68 1Z"/><path stroke="white" fill="none" d="M117 65l-8 10m21-10-8 10m79-10-8 10"/><path fill="none" d="M152 105q12 14 25 0"/><path fill="#ffafd1" d="M50 101h79L90 136zM90 136v26m-23 0h46"/><path d="M80 114L57 77"/><circle fill="#d4fc70" cx="70" cy="96" r="10"/></g></svg>
+ <h1>ALIBI</h1><p>Une mission secrète. Des potes trop curieux.</p>
+ <input id=name placeholder="Ton pseudo" maxlength=14 autocomplete=off>
+ <button onclick="join(true)">Créer une soirée</button>
+ <div class=row><input placeholder="Code" maxlength=5 id=code><button class=alt onclick="join(false)">Rejoindre →</button></div>
+ <button class=alt onclick="send('create',null,{demo:true,name:$('name').value.trim()||'Moi'})">Tester en solo · 2 joueurs simulés</button>
+ <small>3 à 12 joueurs • Un téléphone par personne</small><footer>Avec ou sans alcool. Tu peux toujours passer.</footer>`
+ $('code').value=location.hash.slice(1,6)
+}
+function join(create){send(create?'create':'join',null,{name:$('name').value.trim(),code:$('code').value.trim().toUpperCase()})}
+async function send(op='state',value,extra={}){
+ if(busy){if(op!=='state'){const current=s;setTimeout(()=>{if(s===current)send(op,value,extra);else toast('Écran actualisé, réessaie')},120)}return}
+ busy=true
+ try{
+ const session=auth;const d=await (await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,op,value,n:s?.n,phase:s?.phase,...extra}),signal:AbortSignal.timeout(6000)})).json()
+ if(session!==auth)return
+ if(d.error){if(d.error==='Session expirée')leave();toast(d.error);return}
+ if(d.left){leave();return}if(d.token){history.replaceState(null,'',location.pathname);auth=d;localStorage.alibi=JSON.stringify(d);setTimeout(()=>send(),0);return}
+ if(JSON.stringify(d)!==JSON.stringify(s)){
+ if(s?.phase!==d.phase){risk=false;indic=false;$('modal').close()
+ if(d.phase==='end'&&typeof confetti==='function')confetti({particleCount:95,spread:85,origin:{y:.63},colors:['#d4fc70','#ffaecf','#c9afff'],disableForReducedMotion:true})}
+ const changed=s?.phase!==d.phase;s=d;render();if(changed)window.scrollTo(0,0)
+ }
+ }catch{toast('Connexion perdue… nouvel essai en cours')}
+ finally{busy=false}
+}
+function leave(){$('modal').close();localStorage.removeItem('alibi');auth=s=null;home()}
+function show(t){$('info').textContent=t;$('modal').showModal()}
+let risk=false
+function link(){return location.origin+location.pathname+'#'+auth.code}
+async function copyLink(){try{await navigator.clipboard.writeText(link());toast('Lien copié ✓')}catch{prompt('Copie ce lien',link())}}
+function qr(){
+ if(typeof qrcode!=='function')return copyLink()
+ const q=qrcode(0,'M');q.addData(link());q.make()
+ show('Scanne pour rejoindre')
+ $('info').insertAdjacentHTML('beforeend','<div class="qr">'+q.createSvgTag(5,20)+'</div>'+auth.code+'<button onclick="copyLink()">Copier le lien</button>')
+}
+function rules(){
+ show('Les règles')
+ $('info').insertAdjacentHTML('beforeend',`<div class="manual"><p><b>01 · Fais diversion</b>Le serveur s’occupe des verres sur demande. Ouvrez chacun votre rôle. Une seule personne a une mission à réaliser discrètement pendant le débat. Elle doit la valider avant la clôture du vote.</p>
+ <p><b>02 · Votez</b>Répondez à la question en désignant un autre joueur. Si votre choix arrive en tête, même à égalité, vous gagnez 2 points.</p>
+ <p><b>03 · Accusez</b>L’Indic permet de voir un vote par partie. Trouver l’agent rapporte 3 points. Si l’agent est seul en tête des accusations, il perd 2 points. Sinon, sa mission réussie lui en rapporte 5.</p>
+ <p><b>04 · Entre deux manches</b>En Mix et Express, jouez aussi au quiz et à l’intrus. Tous les trois tours sauf le dernier, Maître Matt laisse le serveur garder 10 points ou en partager la moitié.</p><p>Chaque défi est facultatif. On peut jouer avec un soft ou sans boisson.</p></div>`)
+}
+function roster(P,me){
+ return '<div class="grid roster">'+P.map((p,i)=>`<div class="chip"><i style="--h:${(i*137+78)%360}">${p.name[0].toUpperCase()}</i><span>${p.name}${i===me?' · toi':''}</span><em class="${p.online?'online':''}"></em></div>`).join('')+'</div>'
+}
+function score(P,me){
+ const sorted=P.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score)
+ return '<section class="scores">'+sorted.map((p,i)=>`<div class="row ${p.i===me?'mine':''}"><span>${sorted.findIndex(x=>x.score===p.score)+1} · ${p.name}</span><b>${p.delta?'('+ (p.delta>0?'+':'')+p.delta+') ':''}${p.score} pts</b></div>`).join('')+'</section>'
+}
+
+function invite(){const url=link();if(navigator.share)navigator.share({url}).catch(e=>{if(e.name!=='AbortError')copyLink()});else prompt('Lien à partager',url)}
+function advance(){if(s.players.some(x=>!x.ready)&&['vote','sus','quiz','word'].includes(s.phase)&&!confirm('Clôturer malgré les votes manquants ?'))return;send('next')}
+function render(){
+ const {players:P,phase:f,me,host,n,bar,result:R}=s
+ const name=i=>P[i]?.name||'Abstention'
+ const btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${t}</button>`
+ const next=t=>host?btn(t,'advance()'):'<small>En attente de l’hôte…</small>'
+ const hero=(t,q)=>`<section class=hero><label>${t}</label><h2>${q}</h2></section>`
+ const grid=(action,self=false)=>'<div class=grid>'+P.map((p,i)=>!self&&me===i?'':btn(p.name,`send('${action}',${i})`,action==='pick'&&s.choice===i?'on':'')).join('')+'</div>'
+ let h=`<header>ALIBI ✦ ${auth.code}<span>${f==='lobby'?P.length+'/12':n+' / '+s.total}</span></header>`
+ if(f==='lobby'){
+ const modes={mix:'Mix',quick:'Express',classic:'Classique'}
+ h+=`<section class="hero ticket"><label>${s.demo?'Entraînement':'Code de la soirée'}</label><strong>${s.demo?'SOLO':auth.code}</strong></section>`
+ h+=s.demo?'<small>Tu es l’agent. Lou et Sam votent automatiquement.</small>':'<div class=row>'+btn('Inviter ↗','invite()','alt')+btn('QR code','qr()','alt')+btn('Copier','copyLink()','alt')+'</div>'
+ h+=roster(P,me)
+ h+=host?'<div class="modes">'+Object.entries(modes).map(([k,t])=>btn(t,`send('mode','${k}')`,k===s.mode?'selected':'alt')).join('')+'</div>':'<label>'+modes[s.mode]+'</label>'
+ h+='<small>'+(s.mode==='quick'?'4 manches + quiz et intrus':Math.max(P.length,6)+' manches · '+(s.mode==='classic'?'missions et votes':'missions, quiz et intrus'))+'</small>'
+ h+=host?btn(P.length<3?'Il faut au moins 3 joueurs':'Lancer la soirée',"send('start')"):'<small>En attente du lancement…</small>'
+ h+='<div class=row>'+btn('Règles','rules()','alt tiny')+btn('Quitter',"send('leave')",'alt tiny')+'</div>'
+ }
+ if(f==='quiz'||f==='word'){
+ const quiz=f==='quiz'
+ h+=hero(quiz?'Quiz • Mise secrète':'Intrus • Un mot différent',quiz?s.prompt:'Qui a reçu l’autre mot ?')
+ if(!quiz){
+  h+=btn('Voir mon mot','show(s.word)','pink')+'<small>Chacun donne un indice sans dire son mot. Le serveur commence. Trouve l’intrus (+3). S’il échappe au vote, il gagne 4 points.</small><b>Premier indice · '+name(bar)+'</b>'
+  if(s.hints)h+='<section>Lou · '+s.hints[0]+'　 Sam · '+s.hints[1]+'</section>'
+ }
+ if(s.answer===null){
+  if(quiz)h+='<div class=modes>'+btn('Prudent · +2','risk=false;render()',risk?'alt':'selected')+btn('Pari · +5 / −2','risk=true;render()',risk?'selected':'alt')+'</div><small>Choisis ta mise, puis touche ta réponse pour la valider.</small><div class=grid>'+s.options.map((x,i)=>btn(x,`send('answer',${i},{risk})`)).join('')+'</div>'
+  else h+=grid('answer')
+  h+=btn('Passer',"send('answer',-1)",'alt tiny')
+ }else h+='<section>'+(s.answer===-1?'Tour passé':'Choix validé ✓')+'</section>'
+ h+='<small>'+P.filter(p=>p.ready).length+' / '+P.length+' réponses</small>'+next('Afficher le résultat')
+ }
+ if(f==='recap'){
+ h+=R.word?hero(R.exposed?'Intrus démasqué':'Intrus en fuite',name(R.odd))+'<section>Groupe · '+R.words[0]+'<br>Intrus · '+R.words[1]+'</section>':hero('Bonne réponse',R.correct)
+ h+=score(P,me)+next('Continuer')
+ }
+ if(f==='vote'||f==='sus'){
+ const v=f==='vote'
+ h+=`<div class=row><small>🍸 Service · ${name(bar)}</small><b>${name(me)} · ${P[me].score} pts</b></div>`
+ h+=hero(v?'Vote secret • Débattez à voix haute':'Accusation • Vote unique',v?s.q:'Qui avait une mission secrète ?')
+ if(v)h+=btn('✦ Consulter mon rôle','openRoleCard()','pink')
+ else if(!s.used)h+=btn(indic?'Annuler':'👁 Indic · espionner un vote (1 fois)',"indic=!indic;render()",'pink')
+ else if(s.peek!==null)h+=btn('Voir le renseignement','show(\'Vote observé · \'+(s.players[s.peek]?.name||\'Abstention\'))','alt')
+ if(indic&&!s.used)h+='<label>Quel vote espionner ?</label>'+grid('peek')
+ else if(s.choice===null)h+=grid('pick')+btn('Passer',"send('pick',-1)",'alt tiny')
+ else h+='<section>Vote enregistré · '+name(s.choice)+'</section>'
+ h+='<small>'+P.filter(p=>p.ready).length+' / '+P.length+' votes enregistrés</small>'+next(v?'Clore le débat':'Révéler les rôles')
+ }
+ if(f==='result'){
+ h+=hero(R.caught?'Agent démasqué !':'Agent passé inaperçu',name(R.agent))+`<section>${R.secret}<small>${R.done?'Mission déclarée réussie':'Mission non validée'}</small><b>Vote du groupe · ${R.top.map(name).join(', ')||'Personne'}</b>${R.top.length?'Gorgée facultative ou imitation de ton choix.':''}</section>`
+ }
+ if(f==='matt')h+=hero('Maître Matt • Le mètre de jetons','Dix points, solo ou à deux ?')+'<p>🍒 🍒 🍒 🍒 🍒<br>🍒 🍒 🍒 🍒 🍒</p><p>'+name(bar)+' garde 10 points ou partage 5 / 5 avec un pote.</p>'+(s.demo||me===bar||host&&!P[bar].online?grid('split',true):'<small>En attente du choix…</small>')
+ if(f==='bonus')h+=hero('Verdict de Maître Matt',s.split===bar?name(bar)+' +10':[name(bar),name(s.split)].join(' et ')+' +5 chacun')+next('Continuer')
+ if(f==='result'||f==='end'){
+ let sorted=P.slice().sort((a,b)=>b.score-a.score)
+ if(f==='end')h+=hero('★ Fin de soirée ★',sorted.filter(p=>p.score===sorted[0].score).map(p=>p.name).join(' & '))
+ h+=score(P,me)+next(f==='end'?'Retour au salon':n===s.total?'Classement final':'Suite →')
+ }
+ if(f!=='lobby'&&!s.demo)h+='<div class=row>'+btn('Règles','rules()','alt tiny')+btn('Sortir',"if(confirm('Quitter cette partie ? Tu perdras ta place.'))leave()",'alt tiny')+'</div>'
+ if(s.demo&&f!=='lobby')h+=btn('Quitter la démo',"send('leave')",'alt tiny')
+ app.innerHTML=h+'<footer>18+ • Sans alcool ou avec • Aucun verre imposé</footer>'
+}
+function openRoleCard(){show(s.secret||'Enquêteur · Observe tes potes et repère qui essaie de provoquer quelque chose.');if(s.secret&&!s.done)$('info').insertAdjacentHTML('beforeend',`<button onclick="send('done');modal.close()">Mission réussie ✓</button>`)}
+if(auth&&location.hash.length===6&&location.hash.slice(1)!==auth.code)leave();else if(auth)send();else home()
+setInterval(()=>{if(auth)send()},900)
+</script></html>

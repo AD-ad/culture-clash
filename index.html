@@ -1,150 +1,144 @@
-<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#181422"><title>ALIBI • Club privé</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ff5435"><title>TRINQUE ! • Le verre piégé</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#392754,transparent 58%),#161320;color:#fff9eb;font:16px system-ui;text-align:center}main{max-width:460px;margin:auto;padding:max(15px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:12px}
-h1,h2,p{margin:0}h1{font:bold italic clamp(66px,13vh,112px)/.93 Arial;letter-spacing:-.08em;color:#d4fc70;text-shadow:0 6px #7952bd;transform:rotate(-5deg);margin:0 0 12px}h2{font-size:clamp(22px,3.8vh,31px);line-height:1.12;letter-spacing:-.04em}small,footer{font-size:13px;color:#cabedb}b{color:#d4fc70}label,header{font-weight:850;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#cfb1ff}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}button,input,section{border:0;border-radius:17px;font:inherit;width:100%;padding:15px}button{background:#d4fc70;color:#191321;font-weight:850;cursor:pointer;touch-action:manipulation;box-shadow:0 4px #87aa3e;margin-bottom:4px}button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:.5}input,section,.alt{background:#312940;color:#fff9eb;border:1px solid #554567;box-shadow:none}input{text-align:center;background:#100e18}input::placeholder{color:#ad9cbc}section{display:grid;gap:10px}section.hero{background:#c9afff;color:#211334;border:none;padding:22px 15px;transform:rotate(-1deg)}.hero label{color:#542986}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grid button,.chip{background:#352c46;color:white;box-shadow:none;padding:12px 4px;border-radius:12px;overflow-wrap:anywhere;font-size:15px}.grid button.on{background:#d4fc70;color:#161320}.chip{padding:9px}.pink{background:#ffaecf;box-shadow:0 4px #ae608c}svg{width:100%;height:min(22vh,175px)}aside{position:fixed;bottom:15px;left:5%;width:90%;background:#ffbed6;color:#201223;border-radius:15px;padding:12px}aside:empty{display:none}.tiny{width:auto;padding:8px;font-size:13px}#code{text-transform:uppercase;letter-spacing:2px}.row>*{min-width:0}strong{font-size:34px;letter-spacing:6px}dialog{border:none;background:#d3bcff;border-radius:24px;max-width:340px;padding:26px}dialog::backdrop{background:#100c19ec}dialog button{margin-top:20px}@media(max-height:720px){main{gap:7px}button,input,section{padding:11px}.grid button{padding:8px 3px}section.hero{padding:14px}svg{height:16vh}}
-body{background:radial-gradient(ellipse at 70% 0%,#51367766,transparent 58%),radial-gradient(#ffffff0b 1px,transparent 1px) 0 0/19px 19px,#161320}
-main{width:100%;min-height:100dvh}h2,span,strong{overflow-wrap:anywhere}
-button{min-height:44px;transition:transform .12s}button:focus-visible{outline:3px solid #fff}
-dialog{max-width:min(92vw,370px);max-height:90dvh;padding:22px}dialog::backdrop{backdrop-filter:blur(8px)}
-.qr svg{display:block;width:min(64vw,245px);height:auto;margin:15px auto;border-radius:12px}
-.modes{display:flex;gap:4px;padding:4px;background:#100e18;border-radius:18px}
-.modes button{font-size:14px;box-shadow:none;padding:7px;margin:0;border:0;background:transparent;color:#cabedb}
-.modes .selected{background:#d4fc70;color:#191321}
-.roster .chip{display:flex;align-items:center;text-align:left;gap:7px;padding:6px 9px}
-.chip i{font:900 15px system-ui;color:#191321;border-radius:50%;background:hsl(var(--h) 88% 78%);padding:6px;min-width:31px;text-align:center}
-.chip em{margin-left:auto;width:7px;height:7px;background:#888;border-radius:50%;flex:none}.chip .online{background:#bcff78}
-.manual{font:normal 15px/1.35 system-ui;text-align:left}.manual b{display:block;color:#48206e;margin-top:12px}
-.scores{gap:4px}.scores .row{padding:4px 8px;border-radius:8px}.mine{background:#514267}
-.row button{padding:10px 6px;font-size:14px}.grid button{background:#413356;border:1px solid #625079}
-header{padding:6px 0}.hero{position:relative}.ticket:before,.ticket:after{content:'';position:absolute;top:43%;width:18px;height:18px;background:#21192f;border-radius:50%}.ticket:before{left:-9px}.ticket:after{right:-9px}
-@media(min-width:360px){.grid:has(>:nth-child(9)){grid-template-columns:repeat(3,1fr)}.roster:has(>:nth-child(9)) i{display:none}}
-@media(prefers-reduced-motion:no-preference){.hero{animation:deal .26s ease-out}@keyframes deal{from{transform:translateY(7px) rotate(2deg);opacity:.5}}}
-</style><script defer src="/effects.js"></script>
-<main id="app"></main><aside id="msg"></aside><dialog id="modal"><h2 id="info"></h2><button onclick="modal.close()">Refermer</button></dialog>
+*{box-sizing:border-box}body{margin:0;color:#241420;background:#ff5637;font:600 16px/1.26 system-ui,sans-serif;text-align:center;letter-spacing:-.02em}
+body:before{content:'';position:fixed;inset:0;background:radial-gradient(#9d261d36 1px,transparent 1.2px) 0 0/7px 7px;pointer-events:none}
+main{width:min(100%,460px);min-height:100svh;margin:auto;padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative}
+h1,h2,p{margin:0}h1{font:1000 italic clamp(54px,9.3svh,85px)/.8 Arial,sans-serif;letter-spacing:-.092em;color:#ffefce;transform:rotate(-6deg);-webkit-text-stroke:2px #241420;text-shadow:-3px 5px #241420;padding-right:10px}
+h2{font:950 clamp(24px,3.8svh,34px)/1.07 system-ui;letter-spacing:-.055em;overflow-wrap:anywhere}button,input,section,dialog{border:2px solid #241420;border-radius:20px;font:inherit;color:inherit;width:100%;padding:16px;background:#fff2d5}
+button{font-weight:850;font-size:17px;cursor:pointer;box-shadow:0 4px #241420;touch-action:manipulation;margin-bottom:4px;line-height:1.15;overflow-wrap:anywhere;min-height:47px}button:active{transform:translateY(3px);box-shadow:none}.dark{color:#fff3ce;background:#241420;box-shadow:0 4px #6b292b}.lime{background:#d6ff63}.pink{background:#ffb4d7}
+.link,a{background:none;border:none;box-shadow:none;min-height:34px;padding:4px;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:inherit}input{text-align:center;background:#ffead8b0;font-size:18px}input::placeholder{color:#674448}section{display:grid;gap:10px;box-shadow:0 5px #241420;padding:22px 16px;margin-bottom:5px}
+.row,header{display:flex;gap:8px;align-items:center;justify-content:space-between}.row>*{min-width:0}.row button{padding:13px 6px;font-size:15px}
+small,.tag{font-weight:900;text-transform:uppercase;letter-spacing:1.5px;font-size:11px}.tag{border:2px solid #241420;border-radius:40px;padding:7px 12px;align-self:center;background:#ffbfdd}
+header button{width:auto;margin:0}header{font-weight:900;font-size:14px}footer{font-size:12px;font-weight:650}svg.art{width:100%;height:clamp(115px,23svh,230px);margin:0 auto -12px}
+#code{text-transform:uppercase;letter-spacing:5px;font-weight:900}.digits{font:1000 43px/1 monospace;letter-spacing:4px}dialog{max-width:min(360px,92vw);max-height:90svh;padding:20px}dialog::backdrop{background:#241420c9}dialog svg{width:100%;height:auto}dialog button{margin-top:14px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.person{background:#fff2d5;padding:11px 6px;border-radius:12px;overflow-wrap:anywhere;font-size:15px}
+#notice{position:fixed;bottom:15px;background:#241420;color:white;left:5%;width:90%;padding:14px;border-radius:15px;z-index:5}#notice:empty{display:none}
+#clock{font:950 56px/.96 Arial;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.track{height:10px;background:#24142025;border-radius:12px;overflow:hidden}.track div{background:#241420;height:100%;transform-origin:left}
+.hero{font-size:clamp(26px,4.6svh,38px)}.context{font-size:16px}.seal{font:1000 italic 55px/.9 Arial;letter-spacing:-.07em;transform:rotate(-5deg);color:#fff2d5;text-shadow:-2px 3px #241420}
+@media(max-height:700px){main{gap:9px;padding-top:10px;padding-bottom:10px}button,input{padding:12px}section{padding:13px}svg.art{height:16svh}.hero{font-size:25px}#clock{font-size:44px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .24s ease-out}@keyframes pop{from{transform:scale(.9) rotate(-4deg);opacity:.5}}}
+#clock{font-size:21px}h1{font-size:clamp(43px,15.2vw,68px)}.glass{font-size:106px}.trail{overflow-wrap:anywhere;line-height:1.55}.how{font-size:15px;text-align:left}.list button{padding:12px 4px}.list:has(>:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}main{gap:12px}svg.art{margin-bottom:0}section h2{font-size:clamp(23px,3.55svh,30px)}@media(max-height:735px){main{gap:8px}section{padding:13px}} </style><script defer src="/effects.js"></script></head>
+<body><main id="app"></main><aside id="notice"></aside><dialog id="box"><div id="body"></div><button onclick="box.close()">Fermer</button></dialog>
 <script>
-const $=id=>document.getElementById(id),app=$('app')
-let auth=JSON.parse(localStorage.alibi||'null'),s,busy=false,indic=false,timer
-function toast(m){$('msg').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',2900)}
+const $=id=>document.getElementById(id),app=$('app'),box=$('box')
+const art=`<svg class="art" viewBox="0 0 340 210" aria-hidden="true">
+<path fill="#ffbad8" stroke="#241420" stroke-width="3" d="M56 168L87 135 23 119 95 102 58 47 128 72 140 10 174 60 225 11 219 69 297 46 248 102 323 128 240 138 275 188 197 164 152 203 139 163Z"/>
+<g stroke="#241420" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="rotate(12 170 110)">
+<path d="M119 62h113l-16 127h-82Z" fill="#fff2d5"/>
+<path d="M125 95q22-16 50-2t51-3l-12 94h-78Z" fill="#ff8037"/>
+<path d="M179 106l22-90h50" fill="none" stroke-width="12"/><path d="M179 106l22-90h50" fill="none" stroke="#fff2d5" stroke-width="5"/>
+<path d="M127 102h102l9 23-19 18-31-5-12-19-12 19-25 3-16-18Z" fill="#241420"/>
+<path d="M145 111l-9 12m21-12-9 12m63-12-8 12" stroke="white"/>
+<path d="M164 151q16 17 30-2" fill="none"/>
+<path d="M131 20a42 42 0 1 0 32 48l-39-8Z" fill="#d6ff63"/><path d="M122 59L98 42m24 17-28 15m28-15-1 33" stroke-width="3"/>
+</g><path fill="#d6ff63" d="M73 9l5 15 15 5-15 5-5 16-5-16-15-5 15-5zM282 115l5 14 14 5-14 5-5 14-5-14-14-5 14-5Z"/>
+<path fill="none" d="M261 52l15-18m-5 36 28-15M78 77 48 65m22 31-31 1"/></g></svg>
+`
+const button=(txt,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${txt}</button>`
+const action=(txt,op,val=null,cls='')=>button(txt,`send('${op}',${val})`,cls)
+const row=(...items)=>'<div class="row">'+items.join('')+'</div>'
+const tag=t=>'<div class="tag">'+t+'</div>'
+const panel=(label,t,cls='')=>`<section class="${cls}"><small>${label}</small><h2>${t}</h2></section>`
+let auth=JSON.parse(localStorage.verreParty||'null'),state,deadline=0,key='',noticeTimer,loading=false,poll,seq=0,audio
+function notify(msg){$('notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').textContent='',2900)}
+function unlock(){try{audio??=new AudioContext();audio.resume()}catch{}}
+function ding(){
+ if(!audio||audio.state!=='running')return
+ try{const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=740;g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.start();o.stop(audio.currentTime+.24)}catch{}
+}
 function home(){
- app.innerHTML=`<label>✦ ALIBI 02 • CLUB PRIVÉ • 18+ ✦</label>
- <svg viewBox="0 0 320 180" aria-hidden="true"><g fill="#d4fc70"><path d="M47 24l5 22 17 6-17 4-5 23-5-23-18-4 18-6zM273 94l4 14 13 4-13 4-4 16-4-16-13-4 13-4z"/></g>
- <g transform="rotate(-12 158 90)" stroke="#161320" stroke-width="5" stroke-linejoin="round"><path fill="#c6a2ff" d="M99 142l4-71Q108 4 175 14Q230 21 222 94l-2 64-29-13-21 17-25-20-26 13Z"/><path fill="#161320" d="M89 54h147l-8 26q-28 39-63-4-39 40-68 1Z"/><path stroke="white" fill="none" d="M117 65l-8 10m21-10-8 10m79-10-8 10"/><path fill="none" d="M152 105q12 14 25 0"/><path fill="#ffafd1" d="M50 101h79L90 136zM90 136v26m-23 0h46"/><path d="M80 114L57 77"/><circle fill="#d4fc70" cx="70" cy="96" r="10"/></g></svg>
- <h1>ALIBI</h1><p>Une mission secrète. Des potes trop curieux.</p>
- <input id=name placeholder="Ton pseudo" maxlength=14 autocomplete=off>
- <button onclick="join(true)">Créer une soirée</button>
- <div class=row><input placeholder="Code" maxlength=5 id=code><button class=alt onclick="join(false)">Rejoindre →</button></div>
- <button class=alt onclick="send('create',null,{demo:true,name:$('name').value.trim()||'Moi'})">Tester en solo · 2 joueurs simulés</button>
- <small>3 à 12 joueurs • Un téléphone par personne</small><footer>Avec ou sans alcool. Tu peux toujours passer.</footer>`
- $('code').value=location.hash.slice(1,6)
+ clearTimeout(poll);box.close();seq++;auth=state=null;key='';localStorage.removeItem('verreParty')
+ app.innerHTML=art+'<h1>TRINQUE !</h1><p style="margin-top:13px">Passe le verre à un pote.<br>Au deuxième passage, avoue ou trinque !</p>'+button('Créer une table','tableForm(false)','dark')+button('Rejoindre une table','tableForm(true)')+button('Tester seul · 3 manches',"unlock();send('create',null,{demo:true,name:'Moi'})",'lime')+'<footer>3 à 12 adultes · Avec ou sans alcool · Gorgées facultatives</footer><a href="/alibi">Rejouer à ALIBI</a>'
 }
-function join(create){send(create?'create':'join',null,{name:$('name').value.trim(),code:$('code').value.trim().toUpperCase()})}
-async function send(op='state',value,extra={}){
- if(busy){if(op!=='state'){const current=s;setTimeout(()=>{if(s===current)send(op,value,extra);else toast('Écran actualisé, réessaie')},120)}return}
- busy=true
+function tableForm(join){
+ app.innerHTML=tag(join?'Rejoindre':'Nouvelle table')+'<h2>Comment on t’appelle ?</h2><form onsubmit="enterTable(event,'+join+')" style="display:grid;gap:12px"><input aria-label="Pseudo" id="nick" maxlength="14" placeholder="Ton pseudo" required autocomplete="nickname">'+(join?'<input id="code" aria-label="Code" required maxlength="5" placeholder="CODE" autocomplete="off">':'')+'<button class="dark">'+(join?'Rejoindre':'Créer ma table')+'</button></form>'+button('Retour','home()','link')
+ if(join)$('code').value=location.hash.slice(1,6).toUpperCase()
+ $('nick').value=localStorage.verreName||''
+}
+function enterTable(e,join){e.preventDefault();unlock();const name=$('nick').value.trim();localStorage.verreName=name;send(join?'join':'create',null,{name,code:join?$('code').value.toUpperCase().trim():''})}
+function link(){return location.origin+'/#'+auth.code}
+async function copy(){try{await navigator.clipboard.writeText(link());notify('Lien copié')}catch{prompt('Copie ce lien',link())}}
+function shareTable(){if(navigator.share)navigator.share({title:'TRINQUE !',url:link()}).catch(e=>{if(e.name!=='AbortError')copy()});else copy()}
+function scan(){if(typeof qrcode!=='function')return copy();const q=qrcode(0,'M');q.addData(link());q.make();$('body').innerHTML='<h2>Scanne pour jouer</h2>'+q.createSvgTag(5,20)+auth.code;box.showModal()}
+function exitTable(){if(state.demo||state.phase==='lobby'||confirm('Quitter la table ?'))send('leave')}
+async function send(op='state',value=null,extra={}){
+ if(loading&&op!=='state')return
+ clearTimeout(poll)
+ const id=++seq,start=performance.now()
+ if(op!=='state')loading=true
  try{
- const session=auth;const d=await (await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,op,value,n:s?.n,phase:s?.phase,...extra}),signal:AbortSignal.timeout(6000)})).json()
- if(session!==auth)return
- if(d.error){if(d.error==='Session expirée')leave();toast(d.error);return}
- if(d.left){leave();return}if(d.token){history.replaceState(null,'',location.pathname);auth=d;localStorage.alibi=JSON.stringify(d);setTimeout(()=>send(),0);return}
- if(JSON.stringify(d)!==JSON.stringify(s)){
- if(s?.phase!==d.phase){risk=false;indic=false;$('modal').close()
- if(d.phase==='end'&&typeof confetti==='function')confetti({particleCount:95,spread:85,origin:{y:.63},colors:['#d4fc70','#ffaecf','#c9afff'],disableForReducedMotion:true})}
- const changed=s?.phase!==d.phase;s=d;render();if(changed)window.scrollTo(0,0)
- }
- }catch{toast('Connexion perdue… nouvel essai en cours')}
- finally{busy=false}
+ const d=await (await fetch('/toast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,op,value,rev:state?.rev,...extra}),signal:AbortSignal.timeout(9000)})).json()
+ if(id!==seq)return
+ if(d.error){if(d.error==='Table fermée')home();notify(d.error);return}
+ if(d.left){home();return}
+ if(d.token){auth=d;localStorage.verreParty=JSON.stringify(d);history.replaceState(null,'','/');return}
+ if(state?.phase!==d.phase){armed=false;box.close();if(['verdict','cheers'].includes(d.phase))ding()}
+ deadline=performance.now()+d.leftMs-(performance.now()-start)/2
+ const k=JSON.stringify({...d,leftMs:0})
+ state=d
+ if(k!==key){key=k;render();clock()}
+ }catch{if(id===seq)notify(auth?'Reconnexion à la table…':'Connexion impossible. Réessaie.')}
+ finally{if(id===seq){loading=false;if(auth)poll=setTimeout(()=>send(),!state?0:state.leftMs?Math.max(90,Math.min(700,deadline-performance.now()+20)):1250)}else if(!auth)loading=false}
 }
-function leave(){$('modal').close();localStorage.removeItem('alibi');auth=s=null;home()}
-function show(t){$('info').textContent=t;$('modal').showModal()}
-let risk=false
-function link(){return location.origin+location.pathname+'#'+auth.code}
-async function copyLink(){try{await navigator.clipboard.writeText(link());toast('Lien copié ✓')}catch{prompt('Copie ce lien',link())}}
-function qr(){
- if(typeof qrcode!=='function')return copyLink()
- const q=qrcode(0,'M');q.addData(link());q.make()
- show('Scanne pour rejoindre')
- $('info').insertAdjacentHTML('beforeend','<div class="qr">'+q.createSvgTag(5,20)+'</div>'+auth.code+'<button onclick="copyLink()">Copier le lien</button>')
+function clock(){
+ route();if(!$('clock'))return
+ let ms=Math.max(0,deadline-performance.now()),max={choose:30,verdict:45,cheers:state.outcome==="truth"?15:4}[state.phase]||10
+ $('clock').textContent=Math.ceil(ms/1000)+' s'
+ $('bar').style.transform='scaleX('+Math.min(1,ms/(max*1000))+')'
 }
-function rules(){
- show('Les règles')
- $('info').insertAdjacentHTML('beforeend',`<div class="manual"><p><b>01 · Fais diversion</b>Le serveur s’occupe des verres sur demande. Ouvrez chacun votre rôle. Une seule personne a une mission à réaliser discrètement pendant le débat. Elle doit la valider avant la clôture du vote.</p>
- <p><b>02 · Votez</b>Répondez à la question en désignant un autre joueur. Si votre choix arrive en tête, même à égalité, vous gagnez 2 points.</p>
- <p><b>03 · Accusez</b>L’Indic permet de voir un vote par partie. Trouver l’agent rapporte 3 points. Si l’agent est seul en tête des accusations, il perd 2 points. Sinon, sa mission réussie lui en rapporte 5.</p>
- <p><b>04 · Entre deux manches</b>En Mix et Express, jouez aussi au quiz et à l’intrus. Tous les trois tours sauf le dernier, Maître Matt laisse le serveur garder 10 points ou en partager la moitié.</p><p>Chaque défi est facultatif. On peut jouer avec un soft ou sans boisson.</p></div>`)
+setInterval(clock,100)
+let armed=false,lastHop=-1
+function armMirror(){armed=!armed;render();clock()}
+function route(){
+ if(!$('route'))return
+ const {path,people:P,target,block}=state
+ const hop=Math.max(0,Math.min(path.length-1,Math.floor((1500+path.length*1050-(deadline-performance.now()))/1050)))
+ if(lastHop===hop)return
+ lastHop=hop
+ const end=hop===path.length-1
+ const who=path[hop]
+ if(hop>0)ding()
+ $('route').innerHTML='<div class="glass pop">'+(end&&block?'🪞':'🍹')+'</div>'+panel(end&&target!==null?(block?'Miroir ! Retour à l’expéditeur':'Deuxième passage !'):hop===0?'Le verre part de':'Le verre passe à',P[who].name,end&&target!==null?'lime pop':'pop')+'<p class="trail">'+path.slice(0,hop+1).map(i=>P[i].name).join(' → ')+'</p>'+(end&&target===null?'<p>Pas de boucle, personne ne trinque.</p>':'')
 }
-function roster(P,me){
- return '<div class="grid roster">'+P.map((p,i)=>`<div class="chip"><i style="--h:${(i*137+78)%360}">${p.name[0].toUpperCase()}</i><span>${p.name}${i===me?' · toi':''}</span><em class="${p.online?'online':''}"></em></div>`).join('')+'</div>'
-}
-function score(P,me){
- const sorted=P.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score)
- return '<section class="scores">'+sorted.map((p,i)=>`<div class="row ${p.i===me?'mine':''}"><span>${sorted.findIndex(x=>x.score===p.score)+1} · ${p.name}</span><b>${p.delta?'('+ (p.delta>0?'+':'')+p.delta+') ':''}${p.score} pts</b></div>`).join('')+'</section>'
-}
-
-function invite(){const url=link();if(navigator.share)navigator.share({url}).catch(e=>{if(e.name!=='AbortError')copyLink()});else prompt('Lien à partager',url)}
-function advance(){if(s.players.some(x=>!x.ready)&&['vote','sus','quiz','word'].includes(s.phase)&&!confirm('Clôturer malgré les votes manquants ?'))return;send('next')}
 function render(){
- const {players:P,phase:f,me,host,n,bar,result:R}=s
- const name=i=>P[i]?.name||'Abstention'
- const btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${t}</button>`
- const next=t=>host?btn(t,'advance()'):'<small>En attente de l’hôte…</small>'
- const hero=(t,q)=>`<section class=hero><label>${t}</label><h2>${q}</h2></section>`
- const grid=(action,self=false)=>'<div class=grid>'+P.map((p,i)=>!self&&me===i?'':btn(p.name,`send('${action}',${i})`,action==='pick'&&s.choice===i?'on':'')).join('')+'</div>'
- let h=`<header>ALIBI ✦ ${auth.code}<span>${f==='lobby'?P.length+'/12':n+' / '+s.total}</span></header>`
+ const {phase:f,me,people:P,host,demo,turn,total,pick,spent,starter,target,question,truth}=state
+ const who=P[target]?.name
+ let h='<header><span>'+(demo?'DÉMO · '+(turn||0)+'/3':f==='lobby'?'TABLE · '+auth.code:'MANCHE '+turn+' / '+total)+'</span>'+button('Quitter','exitTable()','link')+'</header>'
+ const timer='<div class="track"><div id="bar"></div></div><div id="clock"></div>'
  if(f==='lobby'){
- const modes={mix:'Mix',quick:'Express',classic:'Classique'}
- h+=`<section class="hero ticket"><label>${s.demo?'Entraînement':'Code de la soirée'}</label><strong>${s.demo?'SOLO':auth.code}</strong></section>`
- h+=s.demo?'<small>Tu es l’agent. Lou et Sam votent automatiquement.</small>':'<div class=row>'+btn('Inviter ↗','invite()','alt')+btn('QR code','qr()','alt')+btn('Copier','copyLink()','alt')+'</div>'
- h+=roster(P,me)
- h+=host?'<div class="modes">'+Object.entries(modes).map(([k,t])=>btn(t,`send('mode','${k}')`,k===s.mode?'selected':'alt')).join('')+'</div>':'<label>'+modes[s.mode]+'</label>'
- h+='<small>'+(s.mode==='quick'?'4 manches + quiz et intrus':Math.max(P.length,6)+' manches · '+(s.mode==='classic'?'missions et votes':'missions, quiz et intrus'))+'</small>'
- h+=host?btn(P.length<3?'Il faut au moins 3 joueurs':'Lancer la soirée',"send('start')"):'<small>En attente du lancement…</small>'
- h+='<div class=row>'+btn('Règles','rules()','alt tiny')+btn('Quitter',"send('leave')",'alt tiny')+'</div>'
+ h+=demo?tag('Lou et Sam sont simulés'):'<section><small>Code à partager</small><div class="digits">'+auth.code+'</div>'+row(button('Inviter','shareTable()','pink'),button('QR code','scan()','lime'),button('Copier','copy()'))+'</section><div class="list">'+P.map((p,i)=>'<div class="person">'+(p.online?'● ':'○ ')+p.name+(i===me?' · toi':'')+'</div>').join('')+'</div>'
+ h+='<section class="how"><b>🍹 Chacun passe le verre en secret.</b><p>Le verre suit vos choix. La première personne qui le reçoit deux fois avoue ou prend 1 gorgée.</p><p>🪞 Le Miroir renvoie le piège à la personne qui t’a servi. Une fois par partie.</p></section>'
+ h+=host?(P.length>=3?action(demo?'Tester avec Lou et Sam':'Lancer la partie','start',null,'dark'):'<p>Encore '+(3-P.length)+' à inviter</p>'):'<p>En attente de l’hôte…</p>'
+ }else if(f==='choose'){
+ h+=panel('Passe le verre en secret',question,'pop')
+ h+='<p>🍹 Départ · '+P[starter].name+(starter===me?' (toi)':'')+'</p>'
+ if(pick===null){
+  if(!spent)h+=button(armed?'🪞 Miroir armé ✓ · Annuler':'🪞 Activer mon Miroir','armMirror()',armed?'lime':'pink')+'<footer>Au deuxième passage, renvoie le verre à ton pote. Utilisé uniquement si tu es piégé.</footer>'
+  h+='<small>Touche le nom de ton choix</small><div class="list">'+P.map((p,i)=>i===me||p.left?'':button(p.name,`send('pick',${i},{mirror:armed})`)).join('')+'</div>'
+ }else h+=panel(state.armed?'Miroir armé • Choix enregistré':'Choix enregistré','Toi → '+P[pick].name,'lime')+'<p>'+P.filter(p=>p.ready&&!p.left).length+' / '+P.filter(p=>!p.left).length+' choix · Révélation automatique</p>'
+ h+=timer
+ }else if(f==='reveal'){
+ h+=tag('Suivez le verre')+'<div id="route"></div><footer>Deuxième passage = piégé</footer>';lastHop=-1
+ }else if(f==='verdict'){
+ h+=tag(state.block?'🪞 Miroir !':'🍹 Piégé !')+'<h2>'+(target===me?'À toi de choisir':who+' doit choisir')+'</h2>'+panel('Avoue ou prends 1 gorgée',truth)
+ if(me===target)h+=button('Je réponds à voix haute',"send('answer','truth')",'lime')+button('Je prends 1 gorgée',"send('answer','sip')",'dark')+button('Je passe',"send('answer','pass')",'link')
+ else h+='<p>Le choix s’affiche sur le téléphone de '+who+'.</p>'
+ h+=timer
+ }else if(f==='cheers'){
+ const txt={sip:'trinque !',truth:'balance son dossier !',pass:'passe son tour.',bot:'passe son tour.'}
+ h+=panel('Verdict',who+' '+txt[state.outcome],'lime')+(state.outcome==='truth'?'<p>'+truth+'</p>':'')+timer
+ }else if(f==='end'){
+ const sorted=P.filter(p=>!p.left).sort((a,b)=>b.traps-a.traps)
+ h+='<div class="seal">FIN DE PARTIE</div>'+panel('As du piège',sorted.filter(p=>p.traps===sorted[0].traps).map(p=>p.name).join(' & '),'lime')+'<section><small>Pièges réussis</small>'+sorted.map(p=>row('<span>'+p.name+'</span>','<b>'+p.traps+'</b>')).join('')+'</section>'
+ if(demo)h+=button('Créer une vraie table',"home();tableForm(false)",'dark')
+ if(host)h+=action('Rejouer','start',null,demo?'':'dark')+(demo?'':action('Retour à la table','reset'))
+ else h+='<p>En attente de l’hôte</p>'
+ if(typeof confetti==='function')confetti({particleCount:70,disableForReducedMotion:true,spread:95})
  }
- if(f==='quiz'||f==='word'){
- const quiz=f==='quiz'
- h+=hero(quiz?'Quiz • Mise secrète':'Intrus • Un mot différent',quiz?s.prompt:'Qui a reçu l’autre mot ?')
- if(!quiz){
-  h+=btn('Voir mon mot','show(s.word)','pink')+'<small>Chacun donne un indice sans dire son mot. Le serveur commence. Trouve l’intrus (+3). S’il échappe au vote, il gagne 4 points.</small><b>Premier indice · '+name(bar)+'</b>'
-  if(s.hints)h+='<section>Lou · '+s.hints[0]+'　 Sam · '+s.hints[1]+'</section>'
- }
- if(s.answer===null){
-  if(quiz)h+='<div class=modes>'+btn('Prudent · +2','risk=false;render()',risk?'alt':'selected')+btn('Pari · +5 / −2','risk=true;render()',risk?'selected':'alt')+'</div><small>Choisis ta mise, puis touche ta réponse pour la valider.</small><div class=grid>'+s.options.map((x,i)=>btn(x,`send('answer',${i},{risk})`)).join('')+'</div>'
-  else h+=grid('answer')
-  h+=btn('Passer',"send('answer',-1)",'alt tiny')
- }else h+='<section>'+(s.answer===-1?'Tour passé':'Choix validé ✓')+'</section>'
- h+='<small>'+P.filter(p=>p.ready).length+' / '+P.length+' réponses</small>'+next('Afficher le résultat')
- }
- if(f==='recap'){
- h+=R.word?hero(R.exposed?'Intrus démasqué':'Intrus en fuite',name(R.odd))+'<section>Groupe · '+R.words[0]+'<br>Intrus · '+R.words[1]+'</section>':hero('Bonne réponse',R.correct)
- h+=score(P,me)+next('Continuer')
- }
- if(f==='vote'||f==='sus'){
- const v=f==='vote'
- h+=`<div class=row><small>🍸 Service · ${name(bar)}</small><b>${name(me)} · ${P[me].score} pts</b></div>`
- h+=hero(v?'Vote secret • Débattez à voix haute':'Accusation • Vote unique',v?s.q:'Qui avait une mission secrète ?')
- if(v)h+=btn('✦ Consulter mon rôle','openRoleCard()','pink')
- else if(!s.used)h+=btn(indic?'Annuler':'👁 Indic · espionner un vote (1 fois)',"indic=!indic;render()",'pink')
- else if(s.peek!==null)h+=btn('Voir le renseignement','show(\'Vote observé · \'+(s.players[s.peek]?.name||\'Abstention\'))','alt')
- if(indic&&!s.used)h+='<label>Quel vote espionner ?</label>'+grid('peek')
- else if(s.choice===null)h+=grid('pick')+btn('Passer',"send('pick',-1)",'alt tiny')
- else h+='<section>Vote enregistré · '+name(s.choice)+'</section>'
- h+='<small>'+P.filter(p=>p.ready).length+' / '+P.length+' votes enregistrés</small>'+next(v?'Clore le débat':'Révéler les rôles')
- }
- if(f==='result'){
- h+=hero(R.caught?'Agent démasqué !':'Agent passé inaperçu',name(R.agent))+`<section>${R.secret}<small>${R.done?'Mission déclarée réussie':'Mission non validée'}</small><b>Vote du groupe · ${R.top.map(name).join(', ')||'Personne'}</b>${R.top.length?'Gorgée facultative ou imitation de ton choix.':''}</section>`
- }
- if(f==='matt')h+=hero('Maître Matt • Le mètre de jetons','Dix points, solo ou à deux ?')+'<p>🍒 🍒 🍒 🍒 🍒<br>🍒 🍒 🍒 🍒 🍒</p><p>'+name(bar)+' garde 10 points ou partage 5 / 5 avec un pote.</p>'+(s.demo||me===bar||host&&!P[bar].online?grid('split',true):'<small>En attente du choix…</small>')
- if(f==='bonus')h+=hero('Verdict de Maître Matt',s.split===bar?name(bar)+' +10':[name(bar),name(s.split)].join(' et ')+' +5 chacun')+next('Continuer')
- if(f==='result'||f==='end'){
- let sorted=P.slice().sort((a,b)=>b.score-a.score)
- if(f==='end')h+=hero('★ Fin de soirée ★',sorted.filter(p=>p.score===sorted[0].score).map(p=>p.name).join(' & '))
- h+=score(P,me)+next(f==='end'?'Retour au salon':n===s.total?'Classement final':'Suite →')
- }
- if(f!=='lobby'&&!s.demo)h+='<div class=row>'+btn('Règles','rules()','alt tiny')+btn('Sortir',"if(confirm('Quitter cette partie ? Tu perdras ta place.'))leave()",'alt tiny')+'</div>'
- if(s.demo&&f!=='lobby')h+=btn('Quitter la démo',"send('leave')",'alt tiny')
- app.innerHTML=h+'<footer>18+ • Sans alcool ou avec • Aucun verre imposé</footer>'
+ app.innerHTML=h+'<footer>18+ · Alcool ou soft · Tu peux toujours passer</footer>'
+ route()
 }
-function openRoleCard(){show(s.secret||'Enquêteur · Observe tes potes et repère qui essaie de provoquer quelque chose.');if(s.secret&&!s.done)$('info').insertAdjacentHTML('beforeend',`<button onclick="send('done');modal.close()">Mission réussie ✓</button>`)}
-if(auth&&location.hash.length===6&&location.hash.slice(1)!==auth.code)leave();else if(auth)send();else home()
-setInterval(()=>{if(auth)send()},900)
-</script></html>
+const invited=location.hash.slice(1).toUpperCase()
+if(invited.length===5&&auth?.code!==invited){home();tableForm(true)}else if(auth){app.innerHTML='<p>Retour à la table…</p>';send()}else home()
+</script></body></html>
