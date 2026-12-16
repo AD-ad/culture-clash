@@ -1,4 +1,4 @@
-# Culture Clash XI • 11.3 • PC et mobile
+# Culture Clash XI • 11.4 • PC et mobile
 
 ## Téléphone et application web
 
@@ -55,3 +55,9 @@ Documentation Render consultée pour le déploiement manuel • https://render.c
 Modifie les fichiers sources, puis exécute `npm run build` pour reconstruire game.js. Ne modifie pas game.js à la main. Le client et le serveur utilisent les mêmes règles. Les sources des modèles et du monde sont dans models.js et world.js. Les épreuves réseau sont dans live.cjs et extras.js. Le serveur ne publie pas les captures et les rapports.
 
 Les rendus et textures voxel sont générés par le code du jeu. Three.js 0.169.0 est inclus dans assets/three.js sous licence MIT. Les polices Barlow et Barlow Condensed sont incluses sous licence OFL. Les textes des licences sont dans assets. La V11 réutilise le contenu de la V10 fournie.
+
+## Nouveautés 11.4
+
+- Le parcours continue après la balise (+3 or, +6 pour Rune). Le franchissement du départ donne 45 points et conserve les pas restants. L’Éclat astral vaut 30 points et 1 or.
+- La boutique affiche un aperçu avant confirmation. Dans Entraves, le Tribut du corbeau coûte 3 or dès 100 points et retire 1 or. La Marque du néant coûte 5 or dès 200 points et retire 12 points. La cible est le rival ayant le plus de points, puis le plus d’or. Une cible sans les ressources nécessaires bloque l’achat. Les paliers déjà atteints restent acquis.
+- La vue globale masque le panneau de jeu. Retour ou Mon pion permet de reprendre la main. Les modes Normal et Éco réduisent la résolution si le rendu ralentit durablement. En cas d’échec de l’initialisation WebGL des arènes réseau, une vue 2D simplifiée prend le relais.

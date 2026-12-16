@@ -250,6 +250,7 @@ const tileColor = [
   "#c18d20",
   "#c69b24",
   "#80a626",
+  "#984cdb",
 ];
 const symbols = [
   "♫",
@@ -269,6 +270,7 @@ const symbols = [
   "A",
   "♦",
   "⚑",
+  "✧",
 ];
 function landscape(
   el,
@@ -1246,7 +1248,7 @@ const book = [
   ],
   [
     "Dé et chemins",
-    "Lance le dé pour avancer. À chaque Y, choisis une route pour tes pas restants. Si le dé s’arrête pile au carrefour, tu gagnes un pas. Les repères A et B montrent où tu arriveras. Atteindre l’étoile d’arrivée rapporte 45 points et 3 or, puis tu repars du début.",
+    "Lance le dé pour avancer. À chaque Y, choisis une route pour tes pas restants. Si le dé s’arrête pile au carrefour, tu gagnes un pas. Les repères A et B montrent où tu arriveras. Passe la balise pour gagner 3 or, puis suis le chemin de retour. Franchir le départ rapporte 45 points même en plein lancer.",
     "02 / Déplacement",
   ],
   [
@@ -1266,7 +1268,7 @@ const book = [
   ],
   [
     "Surveille les cases",
-    "? donne une surprise et un thème au choix. ! retire jusqu’à 3 or ou casse ta série. ◆ te laisse choisir ton thème. Chaque carte a aussi sa propre case spéciale. Les ponts relient les différentes zones.",
+    "? donne une surprise et un thème au choix. ! retire jusqu’à 3 or ou casse ta série. ◆ te laisse choisir ton thème. Chaque carte a trois cases spéciales avec des repères flottants. Les ponts relient les différentes zones.",
     "06 / Événements",
   ],
   [
@@ -1810,32 +1812,89 @@ const score = () =>
     )
     .join("") +
   "</div>";
+function tier114(k) {
+  return k === 5 ? 3 : k >= 40 ? k - 39 : k < 13 ? 0 : bonus11(k) + 1;
+}
+function sigil114(k) {
+  const slot =
+    k >= 40
+      ? k - 31
+      : k < 13
+        ? [4, 8, 6, 7, 11, 12, 13, 14, 5, 15, 3, 2, 16][k]
+        : (k - 13) % 9;
+  const paths = [
+    "M8 41V24Q10 7 32 6Q54 7 56 24V41L42 56V33L51 25L34 29V53H30V29L13 25L22 33V56Z",
+    "M4 13L20 6L32 18L44 6L60 13L52 28L46 25L48 49L32 58L16 49L18 25L12 28Z",
+    "M21 7L42 7L56 52L34 46L9 58L18 30L15 27Z",
+    "M15 7H45L37 33L56 45L53 54H12L18 30ZM12 14H46V20H12Z",
+    "M32 5L56 14L52 38L42 52L32 59L22 52L12 38L8 14ZM32 16L20 22L32 44L44 22Z",
+    "M3 9L25 20L32 39L39 20L61 9L55 28L45 31L53 32L43 44L36 45L32 56L28 45L21 44L11 32L19 31L9 28Z",
+    "M6 54L34 26L30 12L43 17L54 5L60 22L50 34L40 32L11 59Z",
+    "M5 15L22 30L32 7L42 30L59 15L51 45H13ZM14 48H50V54H14Z",
+    "M32 4L54 25L32 60L10 25ZM32 14L24 25L32 48L40 25Z",
+    "M4 34L15 12L45 8L60 28L43 24L33 40L9 56L22 36ZM23 19H31V24H23Z",
+    "M32 3L40 21L60 32L40 43L32 61L24 43L4 32L24 21ZM32 19L22 32L32 45L42 32Z",
+    "M6 46V30C6 0 58 0 58 30V46H53V28C53 7 11 7 11 28V46ZM13 30H22V54H13ZM42 30H51V54H42Z",
+    "M48 9A26 26 0 1 0 55 42A23 23 0 0 1 48 9ZM40 16L44 26L55 30L44 34L40 44L36 34L25 30L36 26Z",
+    "M4 17H60L54 43L40 47L32 34L24 47L10 43ZM12 24H52L32 29Z",
+    "M11 7H53L49 22L37 32L49 42L53 57H11L15 42L27 32L15 22ZM20 16L32 28L44 16Z",
+    "M32 4L57 18V46L32 60L7 46V18ZM14 20L32 30L50 20L32 25ZM30 34V54H34V34Z",
+    "M18 6H46L39 18Q71 57 32 57Q-7 57 25 18ZM31 26L23 38L31 48L40 38Z",
+  ];
+  return `<svg class="sigil" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gem${k}" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="currentColor"/><stop offset=".5" stop-color="#486194"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs><path d="${paths[slot]}" stroke="#fff5c3" stroke-width="1.25" fill-rule="evenodd" fill="url(#gem${k})"/><path d="M47 4l1 5 5 1-5 1-1 5-1-5-5-1 5-1z" fill="#fff"/></svg>`;
+}
+window.inspect114 = function (k, pg, filter) {
+  const p = s.ps[actor(s)],
+    o = offer(s, p, k),
+    tier = tier114(k);
+  const missing = [o.points && o.points + " pts", o.gold && o.gold + " or"]
+    .filter(Boolean)
+    .join(" et ");
+  const before = p.look || [],
+    look = outfit(before, k),
+    lost = before.find((id) => !look.includes(id));
+  dlg.innerHTML = `<div class="stack forge tier${tier}"><div class="row">${cap(rare[tier])}${btn("‹ Boutique", "shop(" + pg + "," + filter + ")", "small")}</div>
+ <div class="forgeTop">${sigil114(k)}<div><h2>${items[k][0]}</h2>${styles[k]} · ${costs[k]} or</div></div>
+ <canvas width="340" height="286"></canvas>
+ <b>${items[k][1]}</b>
+ ${k >= 40 ? "<p>Cible · " + esc(rival(s, p).n) + "</p>" : k >= 13 ? "<p>Synergie · +5 pts si victoire avec une autre pièce de la même collection.</p>" : ""}
+ <small>${lost != null ? "Remplace " + items[lost][0] + " · " : ""}Style conservé · Effet ce tour</small>
+ ${act(o.allowed ? "Acheter · " + o.price + " or" : o.used ? "Déjà utilisée" : missing ? "Manque " + missing : "Cible sans ressources", "buy", k, "primary", !o.allowed)}</div>`;
+  paintHero(dlg.querySelector("canvas"), { ...p, look });
+  dlg.scrollTop = 0;
+};
+
 function shop(pg = 0, filter = -1) {
   const pocket = innerWidth <= 760;
   const p = s.ps[actor(s)],
     role = rank(p.id);
   const group = (k) =>
-    k < 5
-      ? k
-      : k === 5
-        ? 6
-        : k < 13
-          ? 5
-          : [0, 2, 3, 1, 0, 4, 1, 3, 4][(k - 13) % 9];
-  const visible = [role, ...Array.from({ length: 35 }, (_, i) => i + 5)]
+    k >= 40
+      ? 7
+      : k < 5
+        ? k
+        : k === 5
+          ? 6
+          : k < 13
+            ? 5
+            : [0, 2, 3, 1, 0, 4, 1, 3, 4][(k - 13) % 9];
+  const visible = [
+    role,
+    ...Array.from({ length: items.length - 5 }, (_, i) => i + 5),
+  ]
     .filter((k) => filter === -1 || group(k) === filter)
     .sort((a, b) => costs[a] - costs[b] || a - b);
   const size = pocket ? 3 : 40,
     total = Math.ceil(visible.length / size);
   const pager = (arrow, n) =>
     btn(arrow, "shop(" + n + "," + filter + ")", "", n < 0 || n >= total);
-  if (dlg.open) dlg.close();
+
   dlg.innerHTML =
     '<div class="stack market"><div class="row">' +
     cap("Boutique · " + p.pts + " pts · " + p.g + " or") +
     btn("Retour", "closeBox()", "small") +
     '</div><div class="filters"><select aria-label="Classe des objets" onchange="shop(0,+this.value)">' +
-    ["Tout · prix croissant", ...classes, "Universel", "Légendaire"]
+    ["Tout · prix croissant", ...classes, "Universel", "Éclipse", "Entraves"]
       .map(
         (x, i) =>
           '<option value="' +
@@ -1851,7 +1910,7 @@ function shop(pg = 0, filter = -1) {
     (total > 1
       ? pager("‹", pg - 1) + (pg + 1) + "/" + total + pager("›", pg + 1)
       : "") +
-    '</div><small>Les points débloquent, seul l’or est dépensé. Effet ce tour · Style conservé par emplacement.</small><div class="wares">' +
+    '</div><small>Choisis un objet pour le prévisualiser. Seul l’or est dépensé.</small><div class="wares">' +
     visible
       .slice(pg * size, (pg + 1) * size)
       .map((k) => {
@@ -1863,60 +1922,47 @@ function shop(pg = 0, filter = -1) {
           used,
           allowed,
         } = offer(s, p, k);
-        const reason = used
-          ? "Déjà utilisée"
-          : allowed
-            ? goal
-              ? "Débloqué · " + goal + " pts"
-              : "Disponible"
-            : "Manque " +
-              [points && points + " pts", gold && gold + " or"]
-                .filter(Boolean)
-                .join(" et ");
-        return act(
-          '<canvas width="180"  height="151" data-wear="' +
-            k +
-            '"></canvas><strong>' +
+        const reason =
+          k >= 40 && !points && !gold && !allowed
+            ? "Cible sans ressources"
+            : used
+              ? "Déjà utilisée"
+              : allowed
+                ? goal
+                  ? "Débloqué · " + goal + " pts"
+                  : "Disponible"
+                : "Manque " +
+                  [points && points + " pts", gold && gold + " or"]
+                    .filter(Boolean)
+                    .join(" et ");
+        return btn(
+          sigil114(k) +
+            "<strong>" +
             items[k][0] +
             " • " +
             cost +
             " or</strong><br><small>" +
-            (classes[group(k)] || (k === 5 ? "Éclipse" : "Universel")) +
+            (k >= 40
+              ? "Entrave"
+              : classes[group(k)] || (k === 5 ? "Éclipse" : "Universel")) +
             " · " +
             styles[k] +
             " · " +
-            rare[k === 5 ? 3 : k < 13 ? 0 : bonus11(k) + 1] +
+            rare[tier114(k)] +
             "</small><p>" +
             items[k][1] +
             "</p>" +
             '<span class="marketStatus">' +
             reason +
             "</span>",
-          "buy",
-          k,
-          "",
-          !allowed,
+          "inspect114(" + k + "," + pg + "," + filter + ")",
+          "tier" + tier114(k) + (allowed ? "" : " locked"),
         );
       })
       .join("") +
     "</div></div>";
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (let v of entries)
-        if (v.isIntersecting) {
-          let e = v.target;
-          observer.unobserve(e);
-          paintHero(e, {
-            ...p,
-            look: outfit(p.look, +e.dataset.wear),
-          });
-        }
-    },
-    { root: dlg, rootMargin: "90px" },
-  );
-  dlg.addEventListener("close", () => observer.disconnect(), { once: true });
-  dlg.querySelectorAll("[data-wear]").forEach((e) => observer.observe(e));
-  dlg.showModal();
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
 }
 const duels = ["Chrono invisible", "Tap frénétique", "Mémoire flash"],
   tips = [
@@ -2001,10 +2047,12 @@ function render() {
       '<div class="card stack">' +
       (s.variant === 4 ? clubDock(i, own, head) : "") +
       head +
+      (s.hexNote ? "<b>" + esc(s.hexNote) + "</b>" : "") +
       '<div class="outfit"><canvas width="300" height="252" id="avatar"></canvas><div><h2>' +
       heroes[p.id] +
       "</h2><small>" +
-      ((p.look || []).map((i) => styles[i]).join(" · ") || "Style de départ") +
+      ((p.look || []).map((i) => items[i][0]).join(" · ") ||
+        "Style de départ") +
       "</small></div></div><div>" +
       passive[p.id] +
       "</div><small>" +
@@ -2185,8 +2233,10 @@ function render() {
           : "");
     if (f === "result")
       b =
-        "<h3>Résultat</h3><p>" +
-        esc(s.log) +
+        (s.verdict
+          ? `<div class="verdict ${s.verdict.ok ? "won" : ""}" role="status"><small>${esc(p.n)} · ${themeList[s.cat]}</small><h2>${s.verdict.ok ? "✓ Bonne réponse !" : s.verdict.late ? "Temps écoulé" : "✕ Mauvaise réponse"}</h2><p>${esc(s.quiz.q)}</p><small>Bonne réponse</small><strong>${esc(s.verdict.correct)}</strong>${!s.verdict.ok && s.verdict.choice ? "Réponse donnée · " + esc(s.verdict.choice) : ""}</div><p>` +
+            esc(s.log.split("\n").slice(1).join(" "))
+          : "<h3>Résultat</h3><p>" + esc(s.log)) +
         "</p>" +
         act(
           "Continuer →",
@@ -2473,7 +2523,12 @@ function arcade(k) {
     beep(v > 0 ? 670 + v * 6 : 160);
   }
   function strike(e) {
-    if (idx === hit || t >= duration) return;
+    if (
+      idx === hit ||
+      t >= duration ||
+      (aim ? !Number.isFinite(X) : !Number.isFinite(delta))
+    )
+      return;
     if (aim) {
       let b = el.getBoundingClientRect(),
         d = Math.hypot(
@@ -2840,8 +2895,8 @@ function engine(el, world) {
     const w = Math.max(300, el.clientWidth),
       h = Math.max(220, el.clientHeight);
     if (
-      el.width !== Math.round(w * renderer.getPixelRatio()) ||
-      el.height !== Math.round(h * renderer.getPixelRatio())
+      el.width !== Math.floor(w * renderer.getPixelRatio()) ||
+      el.height !== Math.floor(h * renderer.getPixelRatio())
     ) {
       renderer.setSize(w, h, false);
       cam.aspect = w / h;
@@ -2854,7 +2909,9 @@ function engine(el, world) {
   let stopped = false,
     raf = 0;
   function loop(fn) {
-    let before = performance.now();
+    let before = performance.now(),
+      slow = 0;
+    const auto = quality11 !== "Ultra";
     function tick(now) {
       if (stopped || !el.isConnected) return;
       if (
@@ -2865,7 +2922,18 @@ function engine(el, world) {
         raf = requestAnimationFrame(tick);
         return;
       }
-      let dt = Math.min(0.05, (now - before) / 1000);
+      const gap = now - before;
+      if (auto && gap > 0 && gap < 240) {
+        slow = Math.max(0, slow + (gap > 47 ? 1 : -1));
+        if (slow >= 14) {
+          slow = 0;
+          const ratio = renderer.getPixelRatio();
+          if (ratio > 0.55)
+            renderer.setPixelRatio(Math.max(0.55, ratio * 0.82));
+          else if (el.id !== "map") renderer.shadowMap.enabled = false;
+        }
+      }
+      let dt = Math.min(0.12, gap / 1000);
       before = now;
       resize();
       fn(now, dt);
@@ -3203,36 +3271,43 @@ arcade = function (k) {
   e.loop((now, dt) => {
     if (finished) return;
     let elapsed = (now - begin) / 1000,
-      throttle = +keys.has("z") - +keys.has("s");
-    speed = Math.max(-4, Math.min(17, speed + throttle * 14 * dt));
-    speed *= Math.pow(throttle ? 0.98 : 0.32, dt);
-    let steer = +keys.has("q") - +keys.has("d");
-    angle +=
-      steer *
-      2.45 *
-      dt *
-      Math.min(1, Math.abs(speed) / 3) *
-      Math.sign(speed || 1);
-    car.rotation.y = angle;
-    car.position.x += Math.sin(angle) * speed * dt;
-    car.position.z += Math.cos(angle) * speed * dt;
-    let a = Math.atan2(car.position.z / rz, car.position.x / rx),
-      center = track(a, 0);
-    let off = Math.hypot(car.position.x - center.x, car.position.z - center.z);
-    if (off > width) {
-      speed *= Math.pow(0.08, dt);
-      if (off > width + 1.4) {
-        car.position.x =
-          center.x + ((car.position.x - center.x) * (width + 1.4)) / off;
-        car.position.z =
-          center.z + ((car.position.z - center.z) * (width + 1.4)) / off;
+      steps = Math.max(1, Math.ceil(dt * 100));
+    dt /= steps;
+    for (let sub = 0; sub < steps; sub++) {
+      const throttle = +keys.has("z") - +keys.has("s");
+      speed = Math.max(-4, Math.min(17, speed + throttle * 14 * dt));
+      speed *= Math.pow(throttle ? 0.98 : 0.32, dt);
+      let steer = +keys.has("q") - +keys.has("d");
+      angle +=
+        steer *
+        2.45 *
+        dt *
+        Math.min(1, Math.abs(speed) / 3) *
+        Math.sign(speed || 1);
+      car.rotation.y = angle;
+      car.position.x += Math.sin(angle) * speed * dt;
+      car.position.z += Math.cos(angle) * speed * dt;
+      let a = Math.atan2(car.position.z / rz, car.position.x / rx),
+        center = track(a, 0);
+      let off = Math.hypot(
+        car.position.x - center.x,
+        car.position.z - center.z,
+      );
+      if (off > width) {
+        speed *= Math.pow(0.08, dt);
+        if (off > width + 1.4) {
+          car.position.x =
+            center.x + ((car.position.x - center.x) * (width + 1.4)) / off;
+          car.position.z =
+            center.z + ((car.position.z - center.z) * (width + 1.4)) / off;
+        }
       }
+      let diff = a - prevAngle;
+      if (diff > Math.PI) diff -= Math.PI * 2;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      if (off < width + 0.6) progress -= diff;
+      prevAngle = a;
     }
-    let diff = a - prevAngle;
-    if (diff > Math.PI) diff -= Math.PI * 2;
-    if (diff < -Math.PI) diff += Math.PI * 2;
-    if (off < width + 0.6) progress -= diff;
-    prevAngle = a;
     let laps = Math.max(0, progress / (Math.PI * 2));
     $("#lap").textContent =
       Math.floor(laps) + " tour(s) · " + Math.floor((laps % 1) * 100) + "%";

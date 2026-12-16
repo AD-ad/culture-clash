@@ -75,8 +75,9 @@ function command(s, L, id, x, now) {
     p = L.ps[j],
     g = s.round.game,
     t = (now - s.round.start) / 1000;
-  if (!p || !x || t < 0 || now >= s.round.end) return;
+  if (!p || !x || now >= s.round.end) return;
   if (Number.isInteger(x.keys)) L.keys[j] = x.keys & 31;
+  if (t < 0) return;
   if (
     g === 5 &&
     Number.isInteger(x.answer) &&
@@ -129,7 +130,12 @@ function simulate(s, L, dt, t) {
           1 |
           (p.side > 0.3 ? 2 : p.side < -0.3 ? 8 : 0) |
           (g === 4 && p.prog % 9 > 5 ? 16 : 0);
-      if (g === 5 && p.flag !== Math.floor(t / 5) && t % 5 > 3 - rate * 2) {
+      if (
+        g === 5 &&
+        t < 30 &&
+        p.flag !== Math.floor(t / 5) &&
+        t % 5 > 3 - rate * 2
+      ) {
         let i = Math.floor(t / 5);
         p.flag = i;
         if (Math.random() < rate && L.won !== i) {
@@ -269,7 +275,15 @@ function frame(s, L, now) {
     ball: g === 2 ? L.ball : null,
     obs: g === 3 ? Array.from({ length: 6 }, (_, n) => hazard(n, t)) : null,
     quiz:
-      g === 5 ? { i, prompt: q.prompt, opts: q.opts, won: L.won === i } : null,
+      g === 5
+        ? {
+            i,
+            prompt: q.prompt,
+            opts: q.opts,
+            won: L.won === i,
+            correct: L.won === i ? q.opts.indexOf(q.right) : null,
+          }
+        : null,
     target: g === 6 ? target(Math.floor(t), t) : null,
   };
 }

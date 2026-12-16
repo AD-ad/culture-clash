@@ -1,4 +1,8 @@
-styles.push(...items.slice(13).map((_, j) => slots11[j % 9]));
+styles.push(
+  ...items.slice(13, 40).map((_, j) => slots11[j % 9]),
+  "Plumes de jade",
+  "Cornes du néant",
+);
 const liveTips = [
   "30 s • Maintiens Z pour accélérer, Q et D pour compenser les virages, S pour freiner. Le kart suit la piste. Évite les bandes rouges. Un tour fait 250 m.",
   "24 s • ZQSD pour bouger, Espace pour charger. Pousse tes rivaux hors du cercle qui rétrécit. Chaque chute coûte 40 points.",
@@ -156,6 +160,10 @@ function realtime() {
     keys = 0,
     seq = Date.now(),
     data,
+    previous,
+    received = 0,
+    lastScore = "",
+    smoothed = null,
     idx = -1;
   page(
     '<div class="realtime"><canvas width="1100" height="660"></canvas><div class="livebar"><b>' +
@@ -166,7 +174,12 @@ function realtime() {
   let el = $(".realtime canvas"),
     ctx = g === 6 ? el.getContext("2d") : null;
   function post(obj = {}) {
-    if (id < 0 || signal.aborted) return;
+    if (
+      id < 0 ||
+      signal.aborted ||
+      ((g === 5 || g === 6) && obj.answer == null && obj.x == null)
+    )
+      return;
     api("input", { ...obj, keys, start: r.start, seq: ++seq }).catch(() => {});
   }
   const codes = {
@@ -187,7 +200,7 @@ function realtime() {
       ev,
       (e) => {
         let bit = codes[e.key.toLowerCase()];
-        if (bit && !e.repeat) {
+        if (g !== 5 && g !== 6 && bit && !e.repeat) {
           e.preventDefault();
           keys = ev === "keydown" ? keys | bit : keys & ~bit;
           post();
@@ -216,14 +229,50 @@ function realtime() {
         y: ((e.clientY - b.top) / b.height) * 12 - 6,
       });
     };
+  // Render between two authoritative snapshots. Never interpolate a fall or goal.
+  function sample() {
+    if (!previous || data.t - previous.t > 0.16 || data.t <= previous.t)
+      return data;
+    const alpha = Math.min(
+      1,
+      (performance.now() - received) / (1000 * (data.t - previous.t)),
+    );
+    const blend = (a, b) => a + (b - a) * alpha;
+    smoothed ??= {
+      ps: data.ps.map(() => ({})),
+      obs: data.obs?.map(() => ({})),
+      ball: {},
+    };
+    smoothed.t = blend(previous.t, data.t);
+    function xy(out, a, b) {
+      const warp = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 3;
+      out.x = warp ? b.x : blend(a.x, b.x);
+      out.y = warp ? b.y : blend(a.y, b.y);
+    }
+    data.ps.forEach((v, i) => {
+      const u = previous.ps[i],
+        out = smoothed.ps[i];
+      Object.assign(out, v);
+      if (v.prog < u.prog || v.out !== u.out) return;
+      xy(out, u, v);
+      for (const field of ["prog", "side", "air"])
+        out[field] = blend(u[field], v[field]);
+    });
+    if (data.ball) xy(smoothed.ball, previous.ball, data.ball);
+    data.obs?.forEach((v, i) => xy(smoothed.obs[i], previous.obs[i], v));
+    return smoothed;
+  }
   function update(d) {
+    if (data && d.seq <= data.seq) return;
+    previous = data;
+    received = performance.now();
     data = d;
     let left = (r.end - time()) / 1000;
     $("#ready11").textContent =
       time() < r.start ? Math.ceil((r.start - time()) / 1000) : "";
     $("#clock").textContent =
       Math.max(0, Math.min(left, (r.end - r.start) / 1000)).toFixed(1) + " s";
-    $("#results").innerHTML = d.ps
+    const scoreHTML = d.ps
       .map(
         (p, j) =>
           '<span style="color:' +
@@ -237,6 +286,10 @@ function realtime() {
           "</span>",
       )
       .join("　");
+    if (scoreHTML !== lastScore) {
+      $("#results").innerHTML = scoreHTML;
+      lastScore = scoreHTML;
+    }
     if (time() < r.start) return;
     if (g === 5 && d.quiz.i !== idx) {
       let q = d.quiz;
@@ -256,7 +309,10 @@ function realtime() {
     if (g === 5 && (d.quiz.won || d.ps[id]?.flag === idx || id < 0))
       $("#buzzer")
         .querySelectorAll("button")
-        .forEach((a) => (a.disabled = true));
+        .forEach((a, i) => {
+          a.disabled = true;
+          if (i === d.quiz.correct) a.classList.add("solution");
+        });
     if (g === 6) {
       let X = 550 + d.target.x * 55,
         Y = 330 + d.target.y * 55;
@@ -274,9 +330,81 @@ function realtime() {
       }
     }
   }
-  if (g !== 5 && g !== 6) arenaScene(el, r, Math.max(0, id), () => data);
+  if (g !== 5 && g !== 6) {
+    try {
+      arenaScene(el, r, Math.max(0, id), sample);
+    } catch {
+      dispose3D();
+      const flat = el.cloneNode(false);
+      el.replaceWith(flat);
+      const c = flat.getContext("2d");
+      function draw() {
+        if (signal.aborted || !flat.isConnected) return;
+        requestAnimationFrame(draw);
+        const d = sample();
+        if (!d) return;
+        if (flat.width !== flat.clientWidth) flat.width = flat.clientWidth;
+        if (flat.height !== flat.clientHeight) flat.height = flat.clientHeight;
+        c.resetTransform();
+        c.clearRect(0, 0, flat.width, flat.height);
+        c.translate(flat.width / 2, flat.height / 2);
+        const scale = Math.min(flat.width / 24, flat.height / 21);
+        c.scale(scale, scale);
+        c.fillStyle = "#223c62";
+        function circle(x, y, size, color) {
+          c.beginPath();
+          c.arc(x, y, size, 0, Math.PI * 2);
+          c.fillStyle = color;
+          c.fill();
+        }
+        const focus = d.ps[Math.max(id, 0)];
+        if (g === 1 || g === 7)
+          circle(0, 0, g === 1 ? 8 - 0.17 * d.t : 8, "#48396b");
+        else if (g === 4) {
+          for (let j = 0; j < 30; j++)
+            c.fillRect(-3.5, focus.prog - j * 9 - 3.2, 7, 7.2);
+        } else if (g === 0) {
+          c.fillRect(-5, -12, 10, 24);
+          c.fillStyle = "#ff8569";
+          for (const x of [-5, 4]) c.fillRect(x, -12, 1, 24);
+          c.fillStyle = "white";
+          for (let j = -5; j < 6; j++)
+            c.fillRect(0, j * 3 + (focus.prog % 3), 0.12, 1);
+        } else c.fillRect(-10, -6, 20, 12);
+        if (g === 2) {
+          c.fillStyle = "#1b705b";
+          c.fillRect(-10, -6, 20, 12);
+          c.strokeStyle = "#cafce2";
+          c.lineWidth = 0.07;
+          c.strokeRect(-10, -6, 20, 12);
+          c.fillStyle = "#cafce2";
+          c.fillRect(0, -6, 0.06, 12);
+          c.beginPath();
+          c.arc(0, 0, 1.94, 0, Math.PI * 2);
+          c.stroke();
+          c.fillStyle = "#53baff";
+          c.fillRect(-10.5, -2.33, 0.5, 4.66);
+          c.fillStyle = "#ff7575";
+          c.fillRect(10, -2.33, 0.5, 4.66);
+        }
+        d.obs?.forEach((v) => circle(v.x, v.y, 0.55, "#ff573f"));
+        if (d.ball) circle(d.ball.x, d.ball.y, 0.43, "white");
+        for (const v of d.ps) {
+          if (v.out > d.t) continue;
+          const x = g === 0 || g === 4 ? v.side : v.x,
+            y = g === 0 || g === 4 ? 4 + focus.prog - v.prog : v.y;
+          circle(x, y, 0.58 + v.air * 0.12, v.team % 2 ? "#ff7575" : "#53baff");
+          c.textAlign = "center";
+          c.font = "bold .7px sans-serif";
+          c.fillStyle = v.id === me ? "#ffdd60" : "white";
+          c.fillText(s.ps[v.id].n, x, y - 0.9);
+        }
+      }
+      draw();
+    }
+  }
   timer = setInterval(() => {
-    if (keys) post();
+    if (keys && g !== 5 && g !== 6) post();
     if (time() > r.end + 1000) request("poll").catch(() => {});
   }, 190);
   async function connect() {
@@ -551,7 +679,7 @@ function arenaScene(el, r, focus, get) {
         obj.position.set(p.side, p.air, -p.prog);
         obj.rotation.y = Pi;
       } else {
-        obj.position.lerp(new V.Vector3(p.x, 0, p.y), Math.min(1, dt * 22));
+        obj.position.set(p.x, 0, p.y);
         if (p.vx || p.vy) obj.rotation.y = Math.atan2(p.vx, p.vy);
       }
     });

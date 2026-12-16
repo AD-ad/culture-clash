@@ -234,7 +234,8 @@ const names = [
   "Lave",
   "Tour Eiffel",
   "Trésor",
-  "Arrivée",
+  "Balise",
+  "Éclat astral",
 ];
 const maps = [
   [
@@ -301,7 +302,7 @@ const itineraries = [
   ],
 ];
 function makeWorld(w) {
-  let rows = itineraries[w],
+  let rows = itineraries[w].map((row) => row.slice()),
     nodes = rows.map(([name, x, y], j) => ({
       name,
       x,
@@ -314,6 +315,15 @@ function makeWorld(w) {
     0, 5, 8, 2, 7, 4, 0, 9, 6, 3, 1, 7, 2, 8, 0, 6, 4, 1, 3, 5, 10, 7, 6, 1, 9,
     8, 0, 3, 2, 4, 7,
   ];
+  // Close the circuit along the outer ridge, preserving all old tile indices.
+  rows[7].push(
+    [
+      "0 26,3 23,0 13,0 6,0 0,3 0,11",
+      "0 22,1 14,0 7,0 0,4 0,12",
+      "0 26,2 21,0 9,0 1,1 0,10",
+      "0 21,0 12,0 5,0 0,4 0,12",
+    ][w],
+  );
   rows.forEach(([name, x, y, ...links], j) =>
     links.forEach((str, k) => {
       let [to, ...rest] = str.split(" "),
@@ -344,6 +354,11 @@ function makeWorld(w) {
           h === Math.ceil((steps - 1) / 2)
         )
           v = 12 + w;
+        if (
+          j === 7 &&
+          (h === Math.floor(steps / 3) || h === Math.floor((2 * steps) / 3))
+        )
+          v = h < steps / 2 ? (w === 3 ? 12 : 15) : 17;
         path.push(nodes.length);
         nodes.push({ x: xx, y: yy, v, ways: [], name: end.name });
       }
@@ -356,7 +371,7 @@ function makeWorld(w) {
       }
     }),
   );
-  nodes[7].ways.push(0);
+
   return { nodes, edges };
 }
 const worlds = maps.map((_, i) => makeWorld(i)),
@@ -368,7 +383,7 @@ function trace(w, pos, n, dir = 0) {
     pos = nodes[pos].ways[dir];
     dir = 0;
     path.push(pos);
-    if (nodes[pos].v === 11 || pos === 7) break;
+    if (nodes[pos].v === 11) break;
   }
   return path;
 }
@@ -420,7 +435,7 @@ const passive = [
   "Ignore les cases malus.",
   "+9 pts par échec.",
   "Garde sa série après un échec sur deux, dès le premier.",
-  "+3 or à chaque arrivée.",
+  "+3 or à chaque balise.",
   "+6 s sur les quiz.",
   "48 % de chances de retirer une mauvaise réponse.",
   "+12 pts par quiz réussi.",
@@ -607,6 +622,33 @@ collection12(
   "les faînes~Hêtre;les samares doubles en hélice~Érable;les olives~Olivier;les cabosses de cacao~Cacaoyer;les pistaches~Pistachier;les dattes~Palmier dattier;les noisettes~Noisetier;les châtaignes~Châtaignier;les noix de cajou~Anacardier;les prunes~Prunier",
 );
 
+// Épreuves à indices, en complément des questions directes.
+underground.push(
+  ...`Quel duo retrouve-t-on sur BÉNI ?|Irko et Kinara|Jwles et 8ruki|NeS et BU$HI|gapman et 8ruki
+Qui accompagne Laylow sur SIGN ?|FKA twigs|Jorja Smith|Lala &ce|Shay
+Qui pose avec 63OG sur YOLO ?|Ateyaba|Jwles|Luther|Mairo
+Quel morceau de twinsmatic invite SAKI225 ?|HAINE DE COOLER|MON TEMPS|22|Septmilleu
+Avec qui COEURCO partage-t-il SINATRA MACCHIATO ?|Idée Noire.|Kinara|Mairo|GAL
+Quel artiste réunit les titres VSOP et ROULE ?|Jwles|Irko|La Fève|NeS
+Qui partage MAIS T KI avec NeS ?|BU$HI|Ajna|LUCCI|Khali
+Qui retrouve-t-on avec GAL sur riche l’enfant ?|Caballero|JeanJass|63OG|Mairo
+Chez quel artiste retrouve-t-on à la fois Queso et D JAYYY ?|DEELEE S|Irko|Teklam|Luther
+Quel titre de Jeune Morty porte le nom d’une poupée ?|Barbie|Bratz|Polly Pocket|Blythe
+Qui signe DEAD HAND FREESTYLE ?|Irko|Samy|NeS|H JeuneCrack
+Quel titre réunit Gen et H JeuneCrack ?|La bombe|Manège|ODIEUX|Danger`.split(
+    "\n",
+  ),
+);
+[
+  "Quel terme de production désigne % ?|une boucle répétée~Loop;une courte signature sonore du beatmaker~Producer tag;un fragment prélevé dans un enregistrement~Sample;la vitesse en battements par minute~BPM;une piste de voix isolée sans instrumentale~A cappella;la version instrumentale d’un morceau de rap~Instru",
+  "Quel film relie ces deux indices — % ?|un hôtel et une toupie qui tourne~Inception;une luge et le mot Rosebud~Citizen Kane;un monolithe noir et HAL~2001, l’Odyssée de l’espace;une scène de douche et le motel Bates~Psychose;un pianiste nommé Sam et le café de Rick~Casablanca;une cité souterraine et la machine de Moloch~Metropolis;un test Voight-Kampff et des réplicants~Blade Runner;un train et un bain pour les esprits~Le Voyage de Chihiro",
+  "Quel terme d’art correspond à % ?|une peinture sur un enduit encore humide~Fresque;une image gravée sur bois~Xylographie;un dessin déformé lisible sous un angle précis~Anamorphose;une composition en trois panneaux~Triptyque;une transition douce et brumeuse des contours chez Léonard~Sfumato;une œuvre composée de tesselles~Mosaïque;une estampe tirée d’une pierre calcaire~Lithographie;une peinture monochrome en nuances de gris~Grisaille",
+  "Quelle ville est associée à % ?|la défenestration de 1618~Prague;la conférence de 1945 en Crimée~Yalta;le congrès européen de 1814-1815~Vienne;la signature du traité de juin 1919 avec l’Allemagne~Versailles;la chute du mur en novembre 1989~Berlin;la révolution de 1917 dans la capitale russe de l’époque~Petrograd;la prise de la Bastille~Paris;la signature du traité fondateur de la CEE en 1957~Rome",
+  "Quel détroit ou canal relie % ?|la mer Noire et la mer de Marmara~Bosphore;la mer Rouge et la Méditerranée~Canal de Suez;le golfe Persique et le golfe d’Oman~Ormuz;la Manche et la mer du Nord~Pas de Calais;la mer de Marmara et la mer Égée~Dardanelles;la mer Rouge et le golfe d’Aden~Bab-el-Mandeb;la Méditerranée et l’Atlantique entre Espagne et Maroc~Gibraltar",
+  "Quel phénomène explique % ?|le changement de hauteur d’un son quand sa source passe devant toi~Effet Doppler;le changement de direction d’un rayon passant de l’air à l’eau en biais~Réfraction;le passage direct d’un solide à l’état gazeux~Sublimation;la formation de rosée sur une vitre~Condensation;la séparation des couleurs par un prisme~Dispersion;le passage d’un liquide à l’état solide~Solidification;le déplacement d’eau à travers une membrane semi-perméable sous l’effet d’une différence de concentration~Osmose",
+  "Quelle discipline associe % ?|ski de fond et tir sur cible~Biathlon;saut à ski et ski de fond~Combiné nordique;natation, cyclisme et course à pied~Triathlon;dix épreuves d’athlétisme sur deux jours~Décathlon;escalade de vitesse, bloc et difficulté~Escalade sportive;figures sur un cheval au galop et musique~Voltige équestre",
+  "Quel animal est reconnaissable à % ?|sa défense torsadée et son habitat arctique~Narval;son bec de canard et sa ponte d’œufs en Australie~Ornithorynque;ses bras au nombre de huit et ses trois cœurs~Poulpe;ses branchies externes et sa vie dans les lacs de Mexico~Axolotl;ses écailles de kératine et sa capacité à se rouler en boule~Pangolin;son long doigt utilisé pour extraire les larves à Madagascar~Aye-aye",
+].forEach((row, i) => collection12(i, ...row.split("|")));
 const themeList = names.slice(0, 6).concat(plusThemes);
 const difficulty = ["Facile", "Intermédiaire", "Hardcore"];
 const secondsFor = (s) => [26, 20, 12][s.level];
@@ -650,7 +692,18 @@ for (let i = 13; i < 40; i++) {
   ]);
   costs.push(3 + 2 * bonus11(i));
 }
+items.push(
+  ["Tribut du corbeau", "Le rival le mieux classé perd 1 or."],
+  ["Marque du néant", "Le rival le mieux classé perd 12 points."],
+);
+costs.push(3, 5);
+function rival(s, p) {
+  return s.ps
+    .filter((u) => u !== p)
+    .sort((a, b) => b.pts - a.pts || b.g - a.g)[0];
+}
 function unlockAt(s, k) {
+  if (k >= 40) return k === 40 ? 100 : 200;
   if (k === 5) return threshold(s);
   if (k < 13) return 0;
   return [100, 200, 300][bonus11(k)];
@@ -668,13 +721,21 @@ function offer(s, p, k) {
     points,
     gold,
     used,
-    allowed: !used && !points && !gold,
+    allowed:
+      !used &&
+      !points &&
+      !gold &&
+      (k < 40 || (k === 40 ? rival(s, p)?.g > 0 : rival(s, p)?.pts >= 12)),
   };
 }
 // A collection piece and a standard accessory may occupy the same slot.
 function outfit(look = [], k) {
   const slot = (x) =>
-    x >= 13 ? (x - 13) % 9 : [4, -1, 6, 7, -4, -5, -6, -7, 5, -9, 3, 2, -12][x];
+    x >= 40
+      ? -40
+      : x >= 13
+        ? (x - 13) % 9
+        : [4, -1, 6, 7, -4, -5, -6, -7, 5, -9, 3, 2, -12][x];
   return [...look.filter((x) => slot(x) !== slot(k)), k];
 }
 const partyTasks = [
@@ -978,6 +1039,8 @@ function step(s, i, a, x, now = Date.now()) {
     s.event = "";
     s.since = now;
     delete s.quiz;
+    delete s.verdict;
+    delete s.hexNote;
     if (s.phase === "board") openBar(s, now);
   }
   if (f === "bar" && a === "secret") {
@@ -1118,6 +1181,14 @@ function step(s, i, a, x, now = Date.now()) {
       s.since = now;
       s.item = x;
       if (x === 5) p.legend = true;
+      if (x >= 40) {
+        const target = rival(s, p);
+        target.bestScore = Math.max(target.pts, target.bestScore || 0);
+        if (x === 40) target.g--;
+        else target.pts -= 12;
+        s.hexNote =
+          items[x][0] + " · " + target.n + (x === 40 ? " −1 or" : " −12 pts");
+      }
       return;
     }
     check(a === "roll");
@@ -1125,6 +1196,7 @@ function step(s, i, a, x, now = Date.now()) {
     s.origin = p.pos;
     s.d = 1 + rand(s.item === 9 ? 3 : 6);
     s.event = "Dé " + s.d + " • ";
+    if (s.hexNote) s.event += s.hexNote + " • ";
     if (p.id === 14) {
       p.g++;
       s.event += "Kits +1 or • ";
@@ -1153,6 +1225,17 @@ function step(s, i, a, x, now = Date.now()) {
   function move(n, dir) {
     s.path = trace(s.map, p.pos, n, dir);
     p.pos = s.path.at(-1);
+    if (s.path.includes(7)) {
+      const gold = p.id === 3 ? 6 : 3;
+      p.g += gold;
+      s.event += "Balise +" + gold + " or • ";
+    }
+    if (s.path.includes(0)) {
+      p.laps = (p.laps || 0) + 1;
+      p.pts += 45;
+      p.bestScore = Math.max(p.bestScore || 0, p.pts);
+      s.event += "Tour " + p.laps + " bouclé · +45 pts • ";
+    }
     if (s.variant === 4)
       for (const v of s.path)
         ps.forEach((u, j) => {
@@ -1174,12 +1257,11 @@ function step(s, i, a, x, now = Date.now()) {
     let c = routes[s.map][p.pos],
       safe = s.item === 8;
     s.event += names[c] + " ";
-    if (c === 16) {
-      let bonus = p.id === 3 ? 6 : 3;
-      p.g += bonus;
-      p.pts += 45;
-      s.event += "• +45 pts et +" + bonus + " or • Retour au départ";
-      p.pos = 0;
+    if (c === 16) c = 10;
+    if (c === 17) {
+      p.pts += 30;
+      p.g++;
+      s.event += "· +30 pts et +1 or";
       c = 10;
     }
     if (c === 12) {
@@ -1252,6 +1334,12 @@ function step(s, i, a, x, now = Date.now()) {
   if (f === "quiz") {
     check(a === "answer");
     let ok = now <= s.until && s.quiz.opts[x] === s.quiz.right;
+    s.verdict = {
+      ok,
+      late: now > s.until,
+      correct: s.quiz.right,
+      choice: s.quiz.opts[x] ?? null,
+    };
     result(
       (ok ? "Bien joué ! " : now > s.until ? "Temps écoulé. " : "Raté ! ") +
         s.quiz.right +
@@ -1494,7 +1582,7 @@ function reward(s, now, f, u, win, tie = false) {
   if (h === 12) g += win ? 4 : 1;
   if (h === 5) pts += win ? 90 : 30;
   if (b === 11 && f === "duel") pts += 18;
-  if (h >= 13) {
+  if (h >= 13 && h < 40) {
     let n = (h - 13) % 9,
       q = effect11(h)[0];
     if (
@@ -1696,7 +1784,8 @@ function figure(root, p) {
   m.scale.setScalar(0.095);
   let bits = p.look || [],
     has = (n) => bits.includes(n),
-    equipped = (n) => bits.filter((x) => x >= 13 && (x - 13) % 9 === n).at(-1);
+    equipped = (n) =>
+      bits.filter((x) => x >= 13 && x < 40 && (x - 13) % 9 === n).at(-1);
   function eq(n) {
     let a = equipped(n);
     return a == null
@@ -1786,6 +1875,30 @@ function figure(root, p) {
       }
     }
     for (let i = 0; i <= v; i++) F(-v + 2 * i, 9, -6, 1, 2, 1, ice);
+    for (const dir of [-1, 1]) {
+      if (has(40))
+        for (let j = 0; j < 5; j++)
+          F(
+            dir * (7 + j),
+            5 + 2 * j,
+            -1,
+            1,
+            5,
+            3,
+            j % 2 ? "#40ebd4" : "#138e91",
+          );
+      if (has(41))
+        for (let j = 0; j < 4; j++)
+          F(
+            dir * (6 + j) - 1,
+            7 + 2 * j,
+            2,
+            3,
+            3,
+            3,
+            j === 3 ? "#ffd6ff" : "#b44afb",
+          );
+    }
     if (hat) {
       F(-7, 7, -5, 14, 4, 11, hat);
       F(-5, 11, -4, 10, 2, 9, hat);
@@ -2000,6 +2113,7 @@ function tile11(w, k) {
       "A",
       "♦",
       "⚑",
+      "✧",
     ][k],
     128,
     147,
@@ -2012,14 +2126,27 @@ function tile11(w, k) {
   return new V.MeshBasicMaterial({ map });
 }
 // One voxel landmark for each map. Keep it above the path and hide it during throws.
-function landmark113(sc, w, places) {
-  const k = 12 + w,
-    base = places[worlds[w].nodes.findIndex((n) => n.v === k)];
+function landmark113(sc, k, base) {
+  const w = k - 12;
   const mesh = part11(sc, 0, 0, 0, (fill, put) => {
     const gold = "#ffbc36",
       white = "#fffac4",
       hot = "#ff5535";
-    if (w === 0) {
+    if (w === 5) {
+      for (let y = -10; y <= 10; y++) {
+        const a = Math.round(7 * (1 - Math.abs(y) / 11));
+        for (let x = -a; x <= a; x++)
+          fill(
+            x,
+            y,
+            -a + Math.abs(x),
+            1,
+            1,
+            1 + 2 * (a - Math.abs(x)),
+            x === 0 ? white : x > 0 ? "#ae52ff" : "#69faff",
+          );
+      }
+    } else if (w === 0) {
       for (let x = -5; x <= 5; x++)
         for (let y = -5; y <= 5; y++)
           for (let z = -5; z <= 5; z++)
@@ -2063,7 +2190,8 @@ function landmark113(sc, w, places) {
   mesh.scale.setScalar(w === 2 ? 0.14 : 0.12);
   const label = badge11(
     sc,
-    names[k],
+    names[k] +
+      [" +2 or", " −4 or max", " +75 pts", " +25 pts", "", " +30 pts"][w],
     base.x,
     base.y + 6.6,
     base.z,
@@ -2071,7 +2199,8 @@ function landmark113(sc, w, places) {
     4.4,
   );
   return (t, wide, hidden) => {
-    mesh.visible = label.visible = !hidden;
+    mesh.visible = !hidden;
+    label.visible = !hidden && !wide;
     mesh.position.copy(base);
     mesh.position.y += 4.65 + 0.19 * Math.sin(t * 2);
     mesh.rotation.y = t * 0.74;
@@ -2461,7 +2590,7 @@ function valley(e, w) {
       "uniform float range11;\n" +
       shader.fragmentShader.replace(
         "#include <clipping_planes_fragment>",
-        "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-1.6,range11+0.25,vViewPosition.z))*(1.-smoothstep(1.3,2.4,vViewPosition.y));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
+        "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-2.1,range11+0.65,vViewPosition.z))*(1.-smoothstep(1.3,2.4,vViewPosition.y));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
       );
   };
   return { places, foam, cut, orient, dome };
@@ -2568,7 +2697,7 @@ function board3(home = false, rolling = false, throwing = false) {
     pan.copy(z).multiplyScalar(0.42);
   }
   let zoom = (d) => {
-    radius = Math.min(260, Math.max(5, radius * Math.exp(d * 0.16)));
+    radius = Math.min(285, Math.max(5, radius * Math.exp(d * 0.16)));
   };
   if (!home) {
     on(el, "contextmenu", (ev) => ev.preventDefault());
@@ -2626,13 +2755,18 @@ function board3(home = false, rolling = false, throwing = false) {
       $("#zout").onclick = () => zoom(1);
       $("#pivot").onclick = () => (yaw += Pi / 2);
       $("#reset").onclick = () => {
+        if (wide) return $("#locate").click();
+        el.closest(".stage")?.classList.add("survey");
+        $("#reset").textContent = "Retour";
         wide = true;
         pitch = 1.51;
         yaw = Pi;
-        radius = Math.max(100, Math.min(260, 112 / cam.aspect));
+        radius = Math.max(100, Math.min(285, 125 / cam.aspect));
         pan.set(0, 0, 0);
       };
       $("#locate").onclick = () => {
+        el.closest(".stage")?.classList.remove("survey");
+        $("#reset").textContent = "Vue globale";
         wide = false;
         manual = false;
         pitch = 0.44;
@@ -2642,7 +2776,36 @@ function board3(home = false, rolling = false, throwing = false) {
       };
     }
   }
-  const landmark = landmark113(sc, w, places);
+  const landmarks = worlds[w].nodes.flatMap((node, i) =>
+    (node.v >= 12 && node.v <= 15) || node.v === 17
+      ? [landmark113(sc, node.v, places[i])]
+      : [],
+  );
+  const pins = [];
+  if (!home && !rolling) {
+    for (const [i, n] of worlds[w].nodes.entries()) {
+      if (n.v < 12 && i !== 0) continue;
+      const pin = document.createElement("span");
+      pin.className = "mapPin";
+      pin.textContent =
+        i === 0 ? "Départ +45" : i === 7 ? "Balise" : names[n.v];
+      el.parentElement.append(pin);
+      pins.push({ pin, point: places[i], v: new V.Vector3() });
+    }
+  }
+  if (!home)
+    for (const i of [0, 7]) {
+      const v = places[i];
+      badge11(
+        sc,
+        i ? "Balise · +3 or" : "Départ · +45 pts / tour",
+        v.x,
+        v.y + 5,
+        v.z,
+        "#ffec94",
+        4.8,
+      );
+    }
   const toss = throwing ? mapThrow(e, places[pos], places[s.path[0]]) : null;
   let current = -1;
   if (!home && !rolling && !fork) {
@@ -2673,7 +2836,7 @@ function board3(home = false, rolling = false, throwing = false) {
       icon.quaternion.copy(cam.quaternion);
       icon.rotateZ(0.18 * Math.sin(t * 5));
     }
-    landmark(t, wide, throwing && t < 2.35);
+    for (const mark of landmarks) mark(t, wide, throwing && t < 2.35);
     orient(yaw);
     dome.position.copy(cam.position);
     foam.position.x = Math.sin(t) * 0.45;
@@ -2733,12 +2896,20 @@ function board3(home = false, rolling = false, throwing = false) {
       target.z - radius * Math.cos(yaw) * Math.cos(pitch),
     );
     cam.lookAt(target);
+    if (wide) {
+      cam.updateMatrixWorld();
+      for (const { pin, point, v } of pins) {
+        v.copy(point).project(cam);
+        pin.style.left = (1 + v.x) * 50 + "%";
+        pin.style.top = (1 - v.y) * 50 + "%";
+      }
+    }
     const obstacle =
       wide || fork || home
         ? 0
         : Math.max(0, radius - 2.85) *
           (1 - V.MathUtils.smoothstep(pitch, 0.81, 1.1));
-    cut.value += (obstacle - cut.value) * (1 - Math.exp(-dt * 12));
+    cut.value += (obstacle - cut.value) * (1 - Math.exp(-dt * 8));
     sc.fog.near = wide ? radius + 15 : radius + 18;
     sc.fog.far = wide ? radius + 110 : radius + 85;
   });
@@ -2998,6 +3169,7 @@ const tileColor = [
   "#c18d20",
   "#c69b24",
   "#80a626",
+  "#984cdb",
 ];
 const symbols = [
   "♫",
@@ -3017,6 +3189,7 @@ const symbols = [
   "A",
   "♦",
   "⚑",
+  "✧",
 ];
 function landscape(
   el,
@@ -3994,7 +4167,7 @@ const book = [
   ],
   [
     "Dé et chemins",
-    "Lance le dé pour avancer. À chaque Y, choisis une route pour tes pas restants. Si le dé s’arrête pile au carrefour, tu gagnes un pas. Les repères A et B montrent où tu arriveras. Atteindre l’étoile d’arrivée rapporte 45 points et 3 or, puis tu repars du début.",
+    "Lance le dé pour avancer. À chaque Y, choisis une route pour tes pas restants. Si le dé s’arrête pile au carrefour, tu gagnes un pas. Les repères A et B montrent où tu arriveras. Passe la balise pour gagner 3 or, puis suis le chemin de retour. Franchir le départ rapporte 45 points même en plein lancer.",
     "02 / Déplacement",
   ],
   [
@@ -4014,7 +4187,7 @@ const book = [
   ],
   [
     "Surveille les cases",
-    "? donne une surprise et un thème au choix. ! retire jusqu’à 3 or ou casse ta série. ◆ te laisse choisir ton thème. Chaque carte a aussi sa propre case spéciale. Les ponts relient les différentes zones.",
+    "? donne une surprise et un thème au choix. ! retire jusqu’à 3 or ou casse ta série. ◆ te laisse choisir ton thème. Chaque carte a trois cases spéciales avec des repères flottants. Les ponts relient les différentes zones.",
     "06 / Événements",
   ],
   [
@@ -4558,32 +4731,89 @@ const score = () =>
     )
     .join("") +
   "</div>";
+function tier114(k) {
+  return k === 5 ? 3 : k >= 40 ? k - 39 : k < 13 ? 0 : bonus11(k) + 1;
+}
+function sigil114(k) {
+  const slot =
+    k >= 40
+      ? k - 31
+      : k < 13
+        ? [4, 8, 6, 7, 11, 12, 13, 14, 5, 15, 3, 2, 16][k]
+        : (k - 13) % 9;
+  const paths = [
+    "M8 41V24Q10 7 32 6Q54 7 56 24V41L42 56V33L51 25L34 29V53H30V29L13 25L22 33V56Z",
+    "M4 13L20 6L32 18L44 6L60 13L52 28L46 25L48 49L32 58L16 49L18 25L12 28Z",
+    "M21 7L42 7L56 52L34 46L9 58L18 30L15 27Z",
+    "M15 7H45L37 33L56 45L53 54H12L18 30ZM12 14H46V20H12Z",
+    "M32 5L56 14L52 38L42 52L32 59L22 52L12 38L8 14ZM32 16L20 22L32 44L44 22Z",
+    "M3 9L25 20L32 39L39 20L61 9L55 28L45 31L53 32L43 44L36 45L32 56L28 45L21 44L11 32L19 31L9 28Z",
+    "M6 54L34 26L30 12L43 17L54 5L60 22L50 34L40 32L11 59Z",
+    "M5 15L22 30L32 7L42 30L59 15L51 45H13ZM14 48H50V54H14Z",
+    "M32 4L54 25L32 60L10 25ZM32 14L24 25L32 48L40 25Z",
+    "M4 34L15 12L45 8L60 28L43 24L33 40L9 56L22 36ZM23 19H31V24H23Z",
+    "M32 3L40 21L60 32L40 43L32 61L24 43L4 32L24 21ZM32 19L22 32L32 45L42 32Z",
+    "M6 46V30C6 0 58 0 58 30V46H53V28C53 7 11 7 11 28V46ZM13 30H22V54H13ZM42 30H51V54H42Z",
+    "M48 9A26 26 0 1 0 55 42A23 23 0 0 1 48 9ZM40 16L44 26L55 30L44 34L40 44L36 34L25 30L36 26Z",
+    "M4 17H60L54 43L40 47L32 34L24 47L10 43ZM12 24H52L32 29Z",
+    "M11 7H53L49 22L37 32L49 42L53 57H11L15 42L27 32L15 22ZM20 16L32 28L44 16Z",
+    "M32 4L57 18V46L32 60L7 46V18ZM14 20L32 30L50 20L32 25ZM30 34V54H34V34Z",
+    "M18 6H46L39 18Q71 57 32 57Q-7 57 25 18ZM31 26L23 38L31 48L40 38Z",
+  ];
+  return `<svg class="sigil" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gem${k}" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="currentColor"/><stop offset=".5" stop-color="#486194"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs><path d="${paths[slot]}" stroke="#fff5c3" stroke-width="1.25" fill-rule="evenodd" fill="url(#gem${k})"/><path d="M47 4l1 5 5 1-5 1-1 5-1-5-5-1 5-1z" fill="#fff"/></svg>`;
+}
+window.inspect114 = function (k, pg, filter) {
+  const p = s.ps[actor(s)],
+    o = offer(s, p, k),
+    tier = tier114(k);
+  const missing = [o.points && o.points + " pts", o.gold && o.gold + " or"]
+    .filter(Boolean)
+    .join(" et ");
+  const before = p.look || [],
+    look = outfit(before, k),
+    lost = before.find((id) => !look.includes(id));
+  dlg.innerHTML = `<div class="stack forge tier${tier}"><div class="row">${cap(rare[tier])}${btn("‹ Boutique", "shop(" + pg + "," + filter + ")", "small")}</div>
+ <div class="forgeTop">${sigil114(k)}<div><h2>${items[k][0]}</h2>${styles[k]} · ${costs[k]} or</div></div>
+ <canvas width="340" height="286"></canvas>
+ <b>${items[k][1]}</b>
+ ${k >= 40 ? "<p>Cible · " + esc(rival(s, p).n) + "</p>" : k >= 13 ? "<p>Synergie · +5 pts si victoire avec une autre pièce de la même collection.</p>" : ""}
+ <small>${lost != null ? "Remplace " + items[lost][0] + " · " : ""}Style conservé · Effet ce tour</small>
+ ${act(o.allowed ? "Acheter · " + o.price + " or" : o.used ? "Déjà utilisée" : missing ? "Manque " + missing : "Cible sans ressources", "buy", k, "primary", !o.allowed)}</div>`;
+  paintHero(dlg.querySelector("canvas"), { ...p, look });
+  dlg.scrollTop = 0;
+};
+
 function shop(pg = 0, filter = -1) {
   const pocket = innerWidth <= 760;
   const p = s.ps[actor(s)],
     role = rank(p.id);
   const group = (k) =>
-    k < 5
-      ? k
-      : k === 5
-        ? 6
-        : k < 13
-          ? 5
-          : [0, 2, 3, 1, 0, 4, 1, 3, 4][(k - 13) % 9];
-  const visible = [role, ...Array.from({ length: 35 }, (_, i) => i + 5)]
+    k >= 40
+      ? 7
+      : k < 5
+        ? k
+        : k === 5
+          ? 6
+          : k < 13
+            ? 5
+            : [0, 2, 3, 1, 0, 4, 1, 3, 4][(k - 13) % 9];
+  const visible = [
+    role,
+    ...Array.from({ length: items.length - 5 }, (_, i) => i + 5),
+  ]
     .filter((k) => filter === -1 || group(k) === filter)
     .sort((a, b) => costs[a] - costs[b] || a - b);
   const size = pocket ? 3 : 40,
     total = Math.ceil(visible.length / size);
   const pager = (arrow, n) =>
     btn(arrow, "shop(" + n + "," + filter + ")", "", n < 0 || n >= total);
-  if (dlg.open) dlg.close();
+
   dlg.innerHTML =
     '<div class="stack market"><div class="row">' +
     cap("Boutique · " + p.pts + " pts · " + p.g + " or") +
     btn("Retour", "closeBox()", "small") +
     '</div><div class="filters"><select aria-label="Classe des objets" onchange="shop(0,+this.value)">' +
-    ["Tout · prix croissant", ...classes, "Universel", "Légendaire"]
+    ["Tout · prix croissant", ...classes, "Universel", "Éclipse", "Entraves"]
       .map(
         (x, i) =>
           '<option value="' +
@@ -4599,7 +4829,7 @@ function shop(pg = 0, filter = -1) {
     (total > 1
       ? pager("‹", pg - 1) + (pg + 1) + "/" + total + pager("›", pg + 1)
       : "") +
-    '</div><small>Les points débloquent, seul l’or est dépensé. Effet ce tour · Style conservé par emplacement.</small><div class="wares">' +
+    '</div><small>Choisis un objet pour le prévisualiser. Seul l’or est dépensé.</small><div class="wares">' +
     visible
       .slice(pg * size, (pg + 1) * size)
       .map((k) => {
@@ -4611,60 +4841,47 @@ function shop(pg = 0, filter = -1) {
           used,
           allowed,
         } = offer(s, p, k);
-        const reason = used
-          ? "Déjà utilisée"
-          : allowed
-            ? goal
-              ? "Débloqué · " + goal + " pts"
-              : "Disponible"
-            : "Manque " +
-              [points && points + " pts", gold && gold + " or"]
-                .filter(Boolean)
-                .join(" et ");
-        return act(
-          '<canvas width="180"  height="151" data-wear="' +
-            k +
-            '"></canvas><strong>' +
+        const reason =
+          k >= 40 && !points && !gold && !allowed
+            ? "Cible sans ressources"
+            : used
+              ? "Déjà utilisée"
+              : allowed
+                ? goal
+                  ? "Débloqué · " + goal + " pts"
+                  : "Disponible"
+                : "Manque " +
+                  [points && points + " pts", gold && gold + " or"]
+                    .filter(Boolean)
+                    .join(" et ");
+        return btn(
+          sigil114(k) +
+            "<strong>" +
             items[k][0] +
             " • " +
             cost +
             " or</strong><br><small>" +
-            (classes[group(k)] || (k === 5 ? "Éclipse" : "Universel")) +
+            (k >= 40
+              ? "Entrave"
+              : classes[group(k)] || (k === 5 ? "Éclipse" : "Universel")) +
             " · " +
             styles[k] +
             " · " +
-            rare[k === 5 ? 3 : k < 13 ? 0 : bonus11(k) + 1] +
+            rare[tier114(k)] +
             "</small><p>" +
             items[k][1] +
             "</p>" +
             '<span class="marketStatus">' +
             reason +
             "</span>",
-          "buy",
-          k,
-          "",
-          !allowed,
+          "inspect114(" + k + "," + pg + "," + filter + ")",
+          "tier" + tier114(k) + (allowed ? "" : " locked"),
         );
       })
       .join("") +
     "</div></div>";
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (let v of entries)
-        if (v.isIntersecting) {
-          let e = v.target;
-          observer.unobserve(e);
-          paintHero(e, {
-            ...p,
-            look: outfit(p.look, +e.dataset.wear),
-          });
-        }
-    },
-    { root: dlg, rootMargin: "90px" },
-  );
-  dlg.addEventListener("close", () => observer.disconnect(), { once: true });
-  dlg.querySelectorAll("[data-wear]").forEach((e) => observer.observe(e));
-  dlg.showModal();
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
 }
 const duels = ["Chrono invisible", "Tap frénétique", "Mémoire flash"],
   tips = [
@@ -4749,10 +4966,12 @@ function render() {
       '<div class="card stack">' +
       (s.variant === 4 ? clubDock(i, own, head) : "") +
       head +
+      (s.hexNote ? "<b>" + esc(s.hexNote) + "</b>" : "") +
       '<div class="outfit"><canvas width="300" height="252" id="avatar"></canvas><div><h2>' +
       heroes[p.id] +
       "</h2><small>" +
-      ((p.look || []).map((i) => styles[i]).join(" · ") || "Style de départ") +
+      ((p.look || []).map((i) => items[i][0]).join(" · ") ||
+        "Style de départ") +
       "</small></div></div><div>" +
       passive[p.id] +
       "</div><small>" +
@@ -4933,8 +5152,10 @@ function render() {
           : "");
     if (f === "result")
       b =
-        "<h3>Résultat</h3><p>" +
-        esc(s.log) +
+        (s.verdict
+          ? `<div class="verdict ${s.verdict.ok ? "won" : ""}" role="status"><small>${esc(p.n)} · ${themeList[s.cat]}</small><h2>${s.verdict.ok ? "✓ Bonne réponse !" : s.verdict.late ? "Temps écoulé" : "✕ Mauvaise réponse"}</h2><p>${esc(s.quiz.q)}</p><small>Bonne réponse</small><strong>${esc(s.verdict.correct)}</strong>${!s.verdict.ok && s.verdict.choice ? "Réponse donnée · " + esc(s.verdict.choice) : ""}</div><p>` +
+            esc(s.log.split("\n").slice(1).join(" "))
+          : "<h3>Résultat</h3><p>" + esc(s.log)) +
         "</p>" +
         act(
           "Continuer →",
@@ -5221,7 +5442,12 @@ function arcade(k) {
     beep(v > 0 ? 670 + v * 6 : 160);
   }
   function strike(e) {
-    if (idx === hit || t >= duration) return;
+    if (
+      idx === hit ||
+      t >= duration ||
+      (aim ? !Number.isFinite(X) : !Number.isFinite(delta))
+    )
+      return;
     if (aim) {
       let b = el.getBoundingClientRect(),
         d = Math.hypot(
@@ -5588,8 +5814,8 @@ function engine(el, world) {
     const w = Math.max(300, el.clientWidth),
       h = Math.max(220, el.clientHeight);
     if (
-      el.width !== Math.round(w * renderer.getPixelRatio()) ||
-      el.height !== Math.round(h * renderer.getPixelRatio())
+      el.width !== Math.floor(w * renderer.getPixelRatio()) ||
+      el.height !== Math.floor(h * renderer.getPixelRatio())
     ) {
       renderer.setSize(w, h, false);
       cam.aspect = w / h;
@@ -5602,7 +5828,9 @@ function engine(el, world) {
   let stopped = false,
     raf = 0;
   function loop(fn) {
-    let before = performance.now();
+    let before = performance.now(),
+      slow = 0;
+    const auto = quality11 !== "Ultra";
     function tick(now) {
       if (stopped || !el.isConnected) return;
       if (
@@ -5613,7 +5841,18 @@ function engine(el, world) {
         raf = requestAnimationFrame(tick);
         return;
       }
-      let dt = Math.min(0.05, (now - before) / 1000);
+      const gap = now - before;
+      if (auto && gap > 0 && gap < 240) {
+        slow = Math.max(0, slow + (gap > 47 ? 1 : -1));
+        if (slow >= 14) {
+          slow = 0;
+          const ratio = renderer.getPixelRatio();
+          if (ratio > 0.55)
+            renderer.setPixelRatio(Math.max(0.55, ratio * 0.82));
+          else if (el.id !== "map") renderer.shadowMap.enabled = false;
+        }
+      }
+      let dt = Math.min(0.12, gap / 1000);
       before = now;
       resize();
       fn(now, dt);
@@ -5951,36 +6190,43 @@ arcade = function (k) {
   e.loop((now, dt) => {
     if (finished) return;
     let elapsed = (now - begin) / 1000,
-      throttle = +keys.has("z") - +keys.has("s");
-    speed = Math.max(-4, Math.min(17, speed + throttle * 14 * dt));
-    speed *= Math.pow(throttle ? 0.98 : 0.32, dt);
-    let steer = +keys.has("q") - +keys.has("d");
-    angle +=
-      steer *
-      2.45 *
-      dt *
-      Math.min(1, Math.abs(speed) / 3) *
-      Math.sign(speed || 1);
-    car.rotation.y = angle;
-    car.position.x += Math.sin(angle) * speed * dt;
-    car.position.z += Math.cos(angle) * speed * dt;
-    let a = Math.atan2(car.position.z / rz, car.position.x / rx),
-      center = track(a, 0);
-    let off = Math.hypot(car.position.x - center.x, car.position.z - center.z);
-    if (off > width) {
-      speed *= Math.pow(0.08, dt);
-      if (off > width + 1.4) {
-        car.position.x =
-          center.x + ((car.position.x - center.x) * (width + 1.4)) / off;
-        car.position.z =
-          center.z + ((car.position.z - center.z) * (width + 1.4)) / off;
+      steps = Math.max(1, Math.ceil(dt * 100));
+    dt /= steps;
+    for (let sub = 0; sub < steps; sub++) {
+      const throttle = +keys.has("z") - +keys.has("s");
+      speed = Math.max(-4, Math.min(17, speed + throttle * 14 * dt));
+      speed *= Math.pow(throttle ? 0.98 : 0.32, dt);
+      let steer = +keys.has("q") - +keys.has("d");
+      angle +=
+        steer *
+        2.45 *
+        dt *
+        Math.min(1, Math.abs(speed) / 3) *
+        Math.sign(speed || 1);
+      car.rotation.y = angle;
+      car.position.x += Math.sin(angle) * speed * dt;
+      car.position.z += Math.cos(angle) * speed * dt;
+      let a = Math.atan2(car.position.z / rz, car.position.x / rx),
+        center = track(a, 0);
+      let off = Math.hypot(
+        car.position.x - center.x,
+        car.position.z - center.z,
+      );
+      if (off > width) {
+        speed *= Math.pow(0.08, dt);
+        if (off > width + 1.4) {
+          car.position.x =
+            center.x + ((car.position.x - center.x) * (width + 1.4)) / off;
+          car.position.z =
+            center.z + ((car.position.z - center.z) * (width + 1.4)) / off;
+        }
       }
+      let diff = a - prevAngle;
+      if (diff > Math.PI) diff -= Math.PI * 2;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      if (off < width + 0.6) progress -= diff;
+      prevAngle = a;
     }
-    let diff = a - prevAngle;
-    if (diff > Math.PI) diff -= Math.PI * 2;
-    if (diff < -Math.PI) diff += Math.PI * 2;
-    if (off < width + 0.6) progress -= diff;
-    prevAngle = a;
     let laps = Math.max(0, progress / (Math.PI * 2));
     $("#lap").textContent =
       Math.floor(laps) + " tour(s) · " + Math.floor((laps % 1) * 100) + "%";
@@ -6177,7 +6423,11 @@ arcade = function (k) {
 };
 
 ;
-styles.push(...items.slice(13).map((_, j) => slots11[j % 9]));
+styles.push(
+  ...items.slice(13, 40).map((_, j) => slots11[j % 9]),
+  "Plumes de jade",
+  "Cornes du néant",
+);
 const liveTips = [
   "30 s • Maintiens Z pour accélérer, Q et D pour compenser les virages, S pour freiner. Le kart suit la piste. Évite les bandes rouges. Un tour fait 250 m.",
   "24 s • ZQSD pour bouger, Espace pour charger. Pousse tes rivaux hors du cercle qui rétrécit. Chaque chute coûte 40 points.",
@@ -6335,6 +6585,10 @@ function realtime() {
     keys = 0,
     seq = Date.now(),
     data,
+    previous,
+    received = 0,
+    lastScore = "",
+    smoothed = null,
     idx = -1;
   page(
     '<div class="realtime"><canvas width="1100" height="660"></canvas><div class="livebar"><b>' +
@@ -6345,7 +6599,12 @@ function realtime() {
   let el = $(".realtime canvas"),
     ctx = g === 6 ? el.getContext("2d") : null;
   function post(obj = {}) {
-    if (id < 0 || signal.aborted) return;
+    if (
+      id < 0 ||
+      signal.aborted ||
+      ((g === 5 || g === 6) && obj.answer == null && obj.x == null)
+    )
+      return;
     api("input", { ...obj, keys, start: r.start, seq: ++seq }).catch(() => {});
   }
   const codes = {
@@ -6366,7 +6625,7 @@ function realtime() {
       ev,
       (e) => {
         let bit = codes[e.key.toLowerCase()];
-        if (bit && !e.repeat) {
+        if (g !== 5 && g !== 6 && bit && !e.repeat) {
           e.preventDefault();
           keys = ev === "keydown" ? keys | bit : keys & ~bit;
           post();
@@ -6395,14 +6654,50 @@ function realtime() {
         y: ((e.clientY - b.top) / b.height) * 12 - 6,
       });
     };
+  // Render between two authoritative snapshots. Never interpolate a fall or goal.
+  function sample() {
+    if (!previous || data.t - previous.t > 0.16 || data.t <= previous.t)
+      return data;
+    const alpha = Math.min(
+      1,
+      (performance.now() - received) / (1000 * (data.t - previous.t)),
+    );
+    const blend = (a, b) => a + (b - a) * alpha;
+    smoothed ??= {
+      ps: data.ps.map(() => ({})),
+      obs: data.obs?.map(() => ({})),
+      ball: {},
+    };
+    smoothed.t = blend(previous.t, data.t);
+    function xy(out, a, b) {
+      const warp = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 3;
+      out.x = warp ? b.x : blend(a.x, b.x);
+      out.y = warp ? b.y : blend(a.y, b.y);
+    }
+    data.ps.forEach((v, i) => {
+      const u = previous.ps[i],
+        out = smoothed.ps[i];
+      Object.assign(out, v);
+      if (v.prog < u.prog || v.out !== u.out) return;
+      xy(out, u, v);
+      for (const field of ["prog", "side", "air"])
+        out[field] = blend(u[field], v[field]);
+    });
+    if (data.ball) xy(smoothed.ball, previous.ball, data.ball);
+    data.obs?.forEach((v, i) => xy(smoothed.obs[i], previous.obs[i], v));
+    return smoothed;
+  }
   function update(d) {
+    if (data && d.seq <= data.seq) return;
+    previous = data;
+    received = performance.now();
     data = d;
     let left = (r.end - time()) / 1000;
     $("#ready11").textContent =
       time() < r.start ? Math.ceil((r.start - time()) / 1000) : "";
     $("#clock").textContent =
       Math.max(0, Math.min(left, (r.end - r.start) / 1000)).toFixed(1) + " s";
-    $("#results").innerHTML = d.ps
+    const scoreHTML = d.ps
       .map(
         (p, j) =>
           '<span style="color:' +
@@ -6416,6 +6711,10 @@ function realtime() {
           "</span>",
       )
       .join("　");
+    if (scoreHTML !== lastScore) {
+      $("#results").innerHTML = scoreHTML;
+      lastScore = scoreHTML;
+    }
     if (time() < r.start) return;
     if (g === 5 && d.quiz.i !== idx) {
       let q = d.quiz;
@@ -6435,7 +6734,10 @@ function realtime() {
     if (g === 5 && (d.quiz.won || d.ps[id]?.flag === idx || id < 0))
       $("#buzzer")
         .querySelectorAll("button")
-        .forEach((a) => (a.disabled = true));
+        .forEach((a, i) => {
+          a.disabled = true;
+          if (i === d.quiz.correct) a.classList.add("solution");
+        });
     if (g === 6) {
       let X = 550 + d.target.x * 55,
         Y = 330 + d.target.y * 55;
@@ -6453,9 +6755,81 @@ function realtime() {
       }
     }
   }
-  if (g !== 5 && g !== 6) arenaScene(el, r, Math.max(0, id), () => data);
+  if (g !== 5 && g !== 6) {
+    try {
+      arenaScene(el, r, Math.max(0, id), sample);
+    } catch {
+      dispose3D();
+      const flat = el.cloneNode(false);
+      el.replaceWith(flat);
+      const c = flat.getContext("2d");
+      function draw() {
+        if (signal.aborted || !flat.isConnected) return;
+        requestAnimationFrame(draw);
+        const d = sample();
+        if (!d) return;
+        if (flat.width !== flat.clientWidth) flat.width = flat.clientWidth;
+        if (flat.height !== flat.clientHeight) flat.height = flat.clientHeight;
+        c.resetTransform();
+        c.clearRect(0, 0, flat.width, flat.height);
+        c.translate(flat.width / 2, flat.height / 2);
+        const scale = Math.min(flat.width / 24, flat.height / 21);
+        c.scale(scale, scale);
+        c.fillStyle = "#223c62";
+        function circle(x, y, size, color) {
+          c.beginPath();
+          c.arc(x, y, size, 0, Math.PI * 2);
+          c.fillStyle = color;
+          c.fill();
+        }
+        const focus = d.ps[Math.max(id, 0)];
+        if (g === 1 || g === 7)
+          circle(0, 0, g === 1 ? 8 - 0.17 * d.t : 8, "#48396b");
+        else if (g === 4) {
+          for (let j = 0; j < 30; j++)
+            c.fillRect(-3.5, focus.prog - j * 9 - 3.2, 7, 7.2);
+        } else if (g === 0) {
+          c.fillRect(-5, -12, 10, 24);
+          c.fillStyle = "#ff8569";
+          for (const x of [-5, 4]) c.fillRect(x, -12, 1, 24);
+          c.fillStyle = "white";
+          for (let j = -5; j < 6; j++)
+            c.fillRect(0, j * 3 + (focus.prog % 3), 0.12, 1);
+        } else c.fillRect(-10, -6, 20, 12);
+        if (g === 2) {
+          c.fillStyle = "#1b705b";
+          c.fillRect(-10, -6, 20, 12);
+          c.strokeStyle = "#cafce2";
+          c.lineWidth = 0.07;
+          c.strokeRect(-10, -6, 20, 12);
+          c.fillStyle = "#cafce2";
+          c.fillRect(0, -6, 0.06, 12);
+          c.beginPath();
+          c.arc(0, 0, 1.94, 0, Math.PI * 2);
+          c.stroke();
+          c.fillStyle = "#53baff";
+          c.fillRect(-10.5, -2.33, 0.5, 4.66);
+          c.fillStyle = "#ff7575";
+          c.fillRect(10, -2.33, 0.5, 4.66);
+        }
+        d.obs?.forEach((v) => circle(v.x, v.y, 0.55, "#ff573f"));
+        if (d.ball) circle(d.ball.x, d.ball.y, 0.43, "white");
+        for (const v of d.ps) {
+          if (v.out > d.t) continue;
+          const x = g === 0 || g === 4 ? v.side : v.x,
+            y = g === 0 || g === 4 ? 4 + focus.prog - v.prog : v.y;
+          circle(x, y, 0.58 + v.air * 0.12, v.team % 2 ? "#ff7575" : "#53baff");
+          c.textAlign = "center";
+          c.font = "bold .7px sans-serif";
+          c.fillStyle = v.id === me ? "#ffdd60" : "white";
+          c.fillText(s.ps[v.id].n, x, y - 0.9);
+        }
+      }
+      draw();
+    }
+  }
   timer = setInterval(() => {
-    if (keys) post();
+    if (keys && g !== 5 && g !== 6) post();
     if (time() > r.end + 1000) request("poll").catch(() => {});
   }, 190);
   async function connect() {
@@ -6730,7 +7104,7 @@ function arenaScene(el, r, focus, get) {
         obj.position.set(p.side, p.air, -p.prog);
         obj.rotation.y = Pi;
       } else {
-        obj.position.lerp(new V.Vector3(p.x, 0, p.y), Math.min(1, dt * 22));
+        obj.position.set(p.x, 0, p.y);
         if (p.vx || p.vy) obj.rotation.y = Math.atan2(p.vx, p.vy);
       }
     });

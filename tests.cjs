@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const R = require("./rules.cjs"),
   A = require("./live.cjs");
 const { fresh, join, step, botDelay } = R;
-assert.equal(R.items.length, 40);
+assert.equal(R.items.length, 42);
 assert.equal(R.heroes.length, 20);
 let kinds = new Set(),
   chars = new Set(),
@@ -39,13 +39,14 @@ console.log(
   answers,
   "quiz",
 );
-for (let id = 0; id < 40; id++) {
+for (let id = 0; id < 42; id++) {
   let s = fresh();
   join(s, { id: id < 5 ? id * 4 : 0 });
   join(s, { id: 1 });
   step(s, 0, "start", 10);
   let p = s.ps[0];
   p.g = 30;
+  s.ps[1].pts = 100;
   p.pts = 5000;
   step(s, 0, "buy", id);
   assert.deepEqual(p.look, [id]);
@@ -55,7 +56,7 @@ for (let id = 0; id < 40; id++) {
   assert(s.path.length);
   assert.equal(s.path.at(-1), p.pos);
 }
-console.log("40 achats et lancers contrôlés");
+console.log("42 achats et lancers contrôlés");
 for (let g = 0; g < 8; g++)
   for (let f = 0; f < 4; f++) {
     let s = fresh();
@@ -208,6 +209,7 @@ console.log("32 combinaisons arcade / format simulées");
 }
 for (const id of [9, 21, 30, 39]) {
   const s = fresh();
+  s.map = 0; // Aucun gain mystère avant le premier carrefour.
   join(s, { id: 0 });
   join(s, { id: 1 });
   step(s, 0, "start", 10);
@@ -264,3 +266,83 @@ for (const [k, goal, price] of [
 }
 assert.deepEqual(R.outfit([17, 6], 0), [6, 0]);
 assert.deepEqual(R.outfit([0, 6], 17), [6, 17]);
+for (const [map, w] of R.worlds.entries()) {
+  const nodes = w.nodes;
+  assert.equal(nodes.filter((n) => n.v >= 12 && n.v !== 16).length, 3);
+  for (const [i, j] of w.edges)
+    assert(Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y) < 1.9);
+  for (const dest of [7, 0]) {
+    const s = fresh();
+    join(s, { id: 0 });
+    join(s, { id: 1 });
+    s.map = map;
+    step(s, 0, "start", 10);
+    const p = s.ps[0];
+    p.pos = w.edges.find(([i, j]) => j === dest)[0];
+    s.phase = "fork";
+    s.left = 2;
+    step(s, 0, "lane", 0);
+    assert.deepEqual(s.path, [dest, nodes[dest].ways[0]]);
+    assert.equal(p.pos, s.path.at(-1));
+    assert.equal(p.laps || 0, dest === 0 ? 1 : 0);
+    if (!dest) assert(p.pts >= 45);
+  }
+}
+for (const k of [40, 41]) {
+  const s = fresh();
+  for (let id = 0; id < 3; id++) join(s, { id });
+  step(s, 0, "start", 10);
+  const [p, r, l] = s.ps;
+  p.pts = 500;
+  r.pts = 200;
+  l.pts = 30;
+  step(s, 0, "buy", k);
+  assert.equal(r.g, k === 40 ? 5 : 6);
+  assert.equal(r.pts, k === 41 ? 188 : 200);
+  assert.equal(l.pts, 30);
+  assert.equal(l.g, 6);
+  assert.equal(R.offer(s, r, 22).points, 0);
+  assert.throws(() => step(s, 0, "buy", k));
+}
+for (const how of ["win", "lose", "late"]) {
+  const s = fresh();
+  join(s, { id: 0 });
+  join(s, { id: 1 });
+  step(s, 0, "start", 10);
+  s.phase = "brief";
+  s.test = "quiz";
+  s.cat = 0;
+  step(s, 0, "ready", null, 100);
+  const answer = s.quiz.opts.findIndex(
+    (x) => (x === s.quiz.right) === (how !== "lose"),
+  );
+  step(s, 0, "answer", answer, how === "late" ? s.until + 1 : s.until - 1);
+  assert.equal(s.verdict.correct, s.quiz.right);
+  assert.equal(s.verdict.ok, how === "win");
+  step(s, 0, "next");
+  assert(!s.verdict);
+}
+console.log("Boucles, pas restants, entraves et verdicts validés");
+{
+  const s = fresh();
+  join(s, { id: 0 });
+  join(s, { id: 1 });
+  A.prepare(s, [0, 1], 0, 1, 100);
+  const l = A.open(s, 100);
+  A.command(s, l, 0, { keys: 1 }, s.round.start - 200);
+  assert.equal(A.frame(s, l, s.round.start - 10).ps[0].prog, 0);
+  assert(A.frame(s, l, s.round.start + 500).ps[0].prog > 0);
+  A.prepare(s, [0, 1], 5, 1, 2000);
+  const buz = A.open(s, 2000);
+  const guess = { answer: buz.q[0].opts.indexOf(buz.q[0].right), index: 0 };
+  A.command(s, buz, 0, guess, s.round.start - 50);
+  assert.equal(A.frame(s, buz, s.round.start).quiz.correct, null);
+  A.command(s, buz, 1, guess, s.round.start + 50);
+  A.command(s, buz, 0, guess, s.round.start + 60);
+  const frame = A.frame(s, buz, s.round.start + 100);
+  assert.equal(frame.quiz.correct, guess.answer);
+  assert.deepEqual(
+    frame.ps.map((u) => u.points),
+    [0, 100],
+  );
+}

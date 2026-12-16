@@ -63,6 +63,7 @@ function tile11(w, k) {
       "A",
       "♦",
       "⚑",
+      "✧",
     ][k],
     128,
     147,
@@ -75,14 +76,27 @@ function tile11(w, k) {
   return new V.MeshBasicMaterial({ map });
 }
 // One voxel landmark for each map. Keep it above the path and hide it during throws.
-function landmark113(sc, w, places) {
-  const k = 12 + w,
-    base = places[worlds[w].nodes.findIndex((n) => n.v === k)];
+function landmark113(sc, k, base) {
+  const w = k - 12;
   const mesh = part11(sc, 0, 0, 0, (fill, put) => {
     const gold = "#ffbc36",
       white = "#fffac4",
       hot = "#ff5535";
-    if (w === 0) {
+    if (w === 5) {
+      for (let y = -10; y <= 10; y++) {
+        const a = Math.round(7 * (1 - Math.abs(y) / 11));
+        for (let x = -a; x <= a; x++)
+          fill(
+            x,
+            y,
+            -a + Math.abs(x),
+            1,
+            1,
+            1 + 2 * (a - Math.abs(x)),
+            x === 0 ? white : x > 0 ? "#ae52ff" : "#69faff",
+          );
+      }
+    } else if (w === 0) {
       for (let x = -5; x <= 5; x++)
         for (let y = -5; y <= 5; y++)
           for (let z = -5; z <= 5; z++)
@@ -126,7 +140,8 @@ function landmark113(sc, w, places) {
   mesh.scale.setScalar(w === 2 ? 0.14 : 0.12);
   const label = badge11(
     sc,
-    names[k],
+    names[k] +
+      [" +2 or", " −4 or max", " +75 pts", " +25 pts", "", " +30 pts"][w],
     base.x,
     base.y + 6.6,
     base.z,
@@ -134,7 +149,8 @@ function landmark113(sc, w, places) {
     4.4,
   );
   return (t, wide, hidden) => {
-    mesh.visible = label.visible = !hidden;
+    mesh.visible = !hidden;
+    label.visible = !hidden && !wide;
     mesh.position.copy(base);
     mesh.position.y += 4.65 + 0.19 * Math.sin(t * 2);
     mesh.rotation.y = t * 0.74;
@@ -524,7 +540,7 @@ function valley(e, w) {
       "uniform float range11;\n" +
       shader.fragmentShader.replace(
         "#include <clipping_planes_fragment>",
-        "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-1.6,range11+0.25,vViewPosition.z))*(1.-smoothstep(1.3,2.4,vViewPosition.y));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
+        "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-2.1,range11+0.65,vViewPosition.z))*(1.-smoothstep(1.3,2.4,vViewPosition.y));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
       );
   };
   return { places, foam, cut, orient, dome };
@@ -631,7 +647,7 @@ function board3(home = false, rolling = false, throwing = false) {
     pan.copy(z).multiplyScalar(0.42);
   }
   let zoom = (d) => {
-    radius = Math.min(260, Math.max(5, radius * Math.exp(d * 0.16)));
+    radius = Math.min(285, Math.max(5, radius * Math.exp(d * 0.16)));
   };
   if (!home) {
     on(el, "contextmenu", (ev) => ev.preventDefault());
@@ -689,13 +705,18 @@ function board3(home = false, rolling = false, throwing = false) {
       $("#zout").onclick = () => zoom(1);
       $("#pivot").onclick = () => (yaw += Pi / 2);
       $("#reset").onclick = () => {
+        if (wide) return $("#locate").click();
+        el.closest(".stage")?.classList.add("survey");
+        $("#reset").textContent = "Retour";
         wide = true;
         pitch = 1.51;
         yaw = Pi;
-        radius = Math.max(100, Math.min(260, 112 / cam.aspect));
+        radius = Math.max(100, Math.min(285, 125 / cam.aspect));
         pan.set(0, 0, 0);
       };
       $("#locate").onclick = () => {
+        el.closest(".stage")?.classList.remove("survey");
+        $("#reset").textContent = "Vue globale";
         wide = false;
         manual = false;
         pitch = 0.44;
@@ -705,7 +726,36 @@ function board3(home = false, rolling = false, throwing = false) {
       };
     }
   }
-  const landmark = landmark113(sc, w, places);
+  const landmarks = worlds[w].nodes.flatMap((node, i) =>
+    (node.v >= 12 && node.v <= 15) || node.v === 17
+      ? [landmark113(sc, node.v, places[i])]
+      : [],
+  );
+  const pins = [];
+  if (!home && !rolling) {
+    for (const [i, n] of worlds[w].nodes.entries()) {
+      if (n.v < 12 && i !== 0) continue;
+      const pin = document.createElement("span");
+      pin.className = "mapPin";
+      pin.textContent =
+        i === 0 ? "Départ +45" : i === 7 ? "Balise" : names[n.v];
+      el.parentElement.append(pin);
+      pins.push({ pin, point: places[i], v: new V.Vector3() });
+    }
+  }
+  if (!home)
+    for (const i of [0, 7]) {
+      const v = places[i];
+      badge11(
+        sc,
+        i ? "Balise · +3 or" : "Départ · +45 pts / tour",
+        v.x,
+        v.y + 5,
+        v.z,
+        "#ffec94",
+        4.8,
+      );
+    }
   const toss = throwing ? mapThrow(e, places[pos], places[s.path[0]]) : null;
   let current = -1;
   if (!home && !rolling && !fork) {
@@ -736,7 +786,7 @@ function board3(home = false, rolling = false, throwing = false) {
       icon.quaternion.copy(cam.quaternion);
       icon.rotateZ(0.18 * Math.sin(t * 5));
     }
-    landmark(t, wide, throwing && t < 2.35);
+    for (const mark of landmarks) mark(t, wide, throwing && t < 2.35);
     orient(yaw);
     dome.position.copy(cam.position);
     foam.position.x = Math.sin(t) * 0.45;
@@ -796,12 +846,20 @@ function board3(home = false, rolling = false, throwing = false) {
       target.z - radius * Math.cos(yaw) * Math.cos(pitch),
     );
     cam.lookAt(target);
+    if (wide) {
+      cam.updateMatrixWorld();
+      for (const { pin, point, v } of pins) {
+        v.copy(point).project(cam);
+        pin.style.left = (1 + v.x) * 50 + "%";
+        pin.style.top = (1 - v.y) * 50 + "%";
+      }
+    }
     const obstacle =
       wide || fork || home
         ? 0
         : Math.max(0, radius - 2.85) *
           (1 - V.MathUtils.smoothstep(pitch, 0.81, 1.1));
-    cut.value += (obstacle - cut.value) * (1 - Math.exp(-dt * 12));
+    cut.value += (obstacle - cut.value) * (1 - Math.exp(-dt * 8));
     sc.fog.near = wide ? radius + 15 : radius + 18;
     sc.fog.far = wide ? radius + 110 : radius + 85;
   });

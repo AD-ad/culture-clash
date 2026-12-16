@@ -233,7 +233,8 @@ const names = [
   "Lave",
   "Tour Eiffel",
   "Trésor",
-  "Arrivée",
+  "Balise",
+  "Éclat astral",
 ];
 const maps = [
   [
@@ -300,7 +301,7 @@ const itineraries = [
   ],
 ];
 function makeWorld(w) {
-  let rows = itineraries[w],
+  let rows = itineraries[w].map((row) => row.slice()),
     nodes = rows.map(([name, x, y], j) => ({
       name,
       x,
@@ -313,6 +314,15 @@ function makeWorld(w) {
     0, 5, 8, 2, 7, 4, 0, 9, 6, 3, 1, 7, 2, 8, 0, 6, 4, 1, 3, 5, 10, 7, 6, 1, 9,
     8, 0, 3, 2, 4, 7,
   ];
+  // Close the circuit along the outer ridge, preserving all old tile indices.
+  rows[7].push(
+    [
+      "0 26,3 23,0 13,0 6,0 0,3 0,11",
+      "0 22,1 14,0 7,0 0,4 0,12",
+      "0 26,2 21,0 9,0 1,1 0,10",
+      "0 21,0 12,0 5,0 0,4 0,12",
+    ][w],
+  );
   rows.forEach(([name, x, y, ...links], j) =>
     links.forEach((str, k) => {
       let [to, ...rest] = str.split(" "),
@@ -343,6 +353,11 @@ function makeWorld(w) {
           h === Math.ceil((steps - 1) / 2)
         )
           v = 12 + w;
+        if (
+          j === 7 &&
+          (h === Math.floor(steps / 3) || h === Math.floor((2 * steps) / 3))
+        )
+          v = h < steps / 2 ? (w === 3 ? 12 : 15) : 17;
         path.push(nodes.length);
         nodes.push({ x: xx, y: yy, v, ways: [], name: end.name });
       }
@@ -355,7 +370,7 @@ function makeWorld(w) {
       }
     }),
   );
-  nodes[7].ways.push(0);
+
   return { nodes, edges };
 }
 const worlds = maps.map((_, i) => makeWorld(i)),
@@ -367,7 +382,7 @@ function trace(w, pos, n, dir = 0) {
     pos = nodes[pos].ways[dir];
     dir = 0;
     path.push(pos);
-    if (nodes[pos].v === 11 || pos === 7) break;
+    if (nodes[pos].v === 11) break;
   }
   return path;
 }
@@ -419,7 +434,7 @@ const passive = [
   "Ignore les cases malus.",
   "+9 pts par échec.",
   "Garde sa série après un échec sur deux, dès le premier.",
-  "+3 or à chaque arrivée.",
+  "+3 or à chaque balise.",
   "+6 s sur les quiz.",
   "48 % de chances de retirer une mauvaise réponse.",
   "+12 pts par quiz réussi.",
@@ -606,6 +621,33 @@ collection12(
   "les faînes~Hêtre;les samares doubles en hélice~Érable;les olives~Olivier;les cabosses de cacao~Cacaoyer;les pistaches~Pistachier;les dattes~Palmier dattier;les noisettes~Noisetier;les châtaignes~Châtaignier;les noix de cajou~Anacardier;les prunes~Prunier",
 );
 
+// Épreuves à indices, en complément des questions directes.
+underground.push(
+  ...`Quel duo retrouve-t-on sur BÉNI ?|Irko et Kinara|Jwles et 8ruki|NeS et BU$HI|gapman et 8ruki
+Qui accompagne Laylow sur SIGN ?|FKA twigs|Jorja Smith|Lala &ce|Shay
+Qui pose avec 63OG sur YOLO ?|Ateyaba|Jwles|Luther|Mairo
+Quel morceau de twinsmatic invite SAKI225 ?|HAINE DE COOLER|MON TEMPS|22|Septmilleu
+Avec qui COEURCO partage-t-il SINATRA MACCHIATO ?|Idée Noire.|Kinara|Mairo|GAL
+Quel artiste réunit les titres VSOP et ROULE ?|Jwles|Irko|La Fève|NeS
+Qui partage MAIS T KI avec NeS ?|BU$HI|Ajna|LUCCI|Khali
+Qui retrouve-t-on avec GAL sur riche l’enfant ?|Caballero|JeanJass|63OG|Mairo
+Chez quel artiste retrouve-t-on à la fois Queso et D JAYYY ?|DEELEE S|Irko|Teklam|Luther
+Quel titre de Jeune Morty porte le nom d’une poupée ?|Barbie|Bratz|Polly Pocket|Blythe
+Qui signe DEAD HAND FREESTYLE ?|Irko|Samy|NeS|H JeuneCrack
+Quel titre réunit Gen et H JeuneCrack ?|La bombe|Manège|ODIEUX|Danger`.split(
+    "\n",
+  ),
+);
+[
+  "Quel terme de production désigne % ?|une boucle répétée~Loop;une courte signature sonore du beatmaker~Producer tag;un fragment prélevé dans un enregistrement~Sample;la vitesse en battements par minute~BPM;une piste de voix isolée sans instrumentale~A cappella;la version instrumentale d’un morceau de rap~Instru",
+  "Quel film relie ces deux indices — % ?|un hôtel et une toupie qui tourne~Inception;une luge et le mot Rosebud~Citizen Kane;un monolithe noir et HAL~2001, l’Odyssée de l’espace;une scène de douche et le motel Bates~Psychose;un pianiste nommé Sam et le café de Rick~Casablanca;une cité souterraine et la machine de Moloch~Metropolis;un test Voight-Kampff et des réplicants~Blade Runner;un train et un bain pour les esprits~Le Voyage de Chihiro",
+  "Quel terme d’art correspond à % ?|une peinture sur un enduit encore humide~Fresque;une image gravée sur bois~Xylographie;un dessin déformé lisible sous un angle précis~Anamorphose;une composition en trois panneaux~Triptyque;une transition douce et brumeuse des contours chez Léonard~Sfumato;une œuvre composée de tesselles~Mosaïque;une estampe tirée d’une pierre calcaire~Lithographie;une peinture monochrome en nuances de gris~Grisaille",
+  "Quelle ville est associée à % ?|la défenestration de 1618~Prague;la conférence de 1945 en Crimée~Yalta;le congrès européen de 1814-1815~Vienne;la signature du traité de juin 1919 avec l’Allemagne~Versailles;la chute du mur en novembre 1989~Berlin;la révolution de 1917 dans la capitale russe de l’époque~Petrograd;la prise de la Bastille~Paris;la signature du traité fondateur de la CEE en 1957~Rome",
+  "Quel détroit ou canal relie % ?|la mer Noire et la mer de Marmara~Bosphore;la mer Rouge et la Méditerranée~Canal de Suez;le golfe Persique et le golfe d’Oman~Ormuz;la Manche et la mer du Nord~Pas de Calais;la mer de Marmara et la mer Égée~Dardanelles;la mer Rouge et le golfe d’Aden~Bab-el-Mandeb;la Méditerranée et l’Atlantique entre Espagne et Maroc~Gibraltar",
+  "Quel phénomène explique % ?|le changement de hauteur d’un son quand sa source passe devant toi~Effet Doppler;le changement de direction d’un rayon passant de l’air à l’eau en biais~Réfraction;le passage direct d’un solide à l’état gazeux~Sublimation;la formation de rosée sur une vitre~Condensation;la séparation des couleurs par un prisme~Dispersion;le passage d’un liquide à l’état solide~Solidification;le déplacement d’eau à travers une membrane semi-perméable sous l’effet d’une différence de concentration~Osmose",
+  "Quelle discipline associe % ?|ski de fond et tir sur cible~Biathlon;saut à ski et ski de fond~Combiné nordique;natation, cyclisme et course à pied~Triathlon;dix épreuves d’athlétisme sur deux jours~Décathlon;escalade de vitesse, bloc et difficulté~Escalade sportive;figures sur un cheval au galop et musique~Voltige équestre",
+  "Quel animal est reconnaissable à % ?|sa défense torsadée et son habitat arctique~Narval;son bec de canard et sa ponte d’œufs en Australie~Ornithorynque;ses bras au nombre de huit et ses trois cœurs~Poulpe;ses branchies externes et sa vie dans les lacs de Mexico~Axolotl;ses écailles de kératine et sa capacité à se rouler en boule~Pangolin;son long doigt utilisé pour extraire les larves à Madagascar~Aye-aye",
+].forEach((row, i) => collection12(i, ...row.split("|")));
 const themeList = names.slice(0, 6).concat(plusThemes);
 const difficulty = ["Facile", "Intermédiaire", "Hardcore"];
 const secondsFor = (s) => [26, 20, 12][s.level];
@@ -649,7 +691,18 @@ for (let i = 13; i < 40; i++) {
   ]);
   costs.push(3 + 2 * bonus11(i));
 }
+items.push(
+  ["Tribut du corbeau", "Le rival le mieux classé perd 1 or."],
+  ["Marque du néant", "Le rival le mieux classé perd 12 points."],
+);
+costs.push(3, 5);
+function rival(s, p) {
+  return s.ps
+    .filter((u) => u !== p)
+    .sort((a, b) => b.pts - a.pts || b.g - a.g)[0];
+}
 function unlockAt(s, k) {
+  if (k >= 40) return k === 40 ? 100 : 200;
   if (k === 5) return threshold(s);
   if (k < 13) return 0;
   return [100, 200, 300][bonus11(k)];
@@ -667,13 +720,21 @@ function offer(s, p, k) {
     points,
     gold,
     used,
-    allowed: !used && !points && !gold,
+    allowed:
+      !used &&
+      !points &&
+      !gold &&
+      (k < 40 || (k === 40 ? rival(s, p)?.g > 0 : rival(s, p)?.pts >= 12)),
   };
 }
 // A collection piece and a standard accessory may occupy the same slot.
 function outfit(look = [], k) {
   const slot = (x) =>
-    x >= 13 ? (x - 13) % 9 : [4, -1, 6, 7, -4, -5, -6, -7, 5, -9, 3, 2, -12][x];
+    x >= 40
+      ? -40
+      : x >= 13
+        ? (x - 13) % 9
+        : [4, -1, 6, 7, -4, -5, -6, -7, 5, -9, 3, 2, -12][x];
   return [...look.filter((x) => slot(x) !== slot(k)), k];
 }
 const partyTasks = [
@@ -977,6 +1038,8 @@ function step(s, i, a, x, now = Date.now()) {
     s.event = "";
     s.since = now;
     delete s.quiz;
+    delete s.verdict;
+    delete s.hexNote;
     if (s.phase === "board") openBar(s, now);
   }
   if (f === "bar" && a === "secret") {
@@ -1117,6 +1180,14 @@ function step(s, i, a, x, now = Date.now()) {
       s.since = now;
       s.item = x;
       if (x === 5) p.legend = true;
+      if (x >= 40) {
+        const target = rival(s, p);
+        target.bestScore = Math.max(target.pts, target.bestScore || 0);
+        if (x === 40) target.g--;
+        else target.pts -= 12;
+        s.hexNote =
+          items[x][0] + " · " + target.n + (x === 40 ? " −1 or" : " −12 pts");
+      }
       return;
     }
     check(a === "roll");
@@ -1124,6 +1195,7 @@ function step(s, i, a, x, now = Date.now()) {
     s.origin = p.pos;
     s.d = 1 + rand(s.item === 9 ? 3 : 6);
     s.event = "Dé " + s.d + " • ";
+    if (s.hexNote) s.event += s.hexNote + " • ";
     if (p.id === 14) {
       p.g++;
       s.event += "Kits +1 or • ";
@@ -1152,6 +1224,17 @@ function step(s, i, a, x, now = Date.now()) {
   function move(n, dir) {
     s.path = trace(s.map, p.pos, n, dir);
     p.pos = s.path.at(-1);
+    if (s.path.includes(7)) {
+      const gold = p.id === 3 ? 6 : 3;
+      p.g += gold;
+      s.event += "Balise +" + gold + " or • ";
+    }
+    if (s.path.includes(0)) {
+      p.laps = (p.laps || 0) + 1;
+      p.pts += 45;
+      p.bestScore = Math.max(p.bestScore || 0, p.pts);
+      s.event += "Tour " + p.laps + " bouclé · +45 pts • ";
+    }
     if (s.variant === 4)
       for (const v of s.path)
         ps.forEach((u, j) => {
@@ -1173,12 +1256,11 @@ function step(s, i, a, x, now = Date.now()) {
     let c = routes[s.map][p.pos],
       safe = s.item === 8;
     s.event += names[c] + " ";
-    if (c === 16) {
-      let bonus = p.id === 3 ? 6 : 3;
-      p.g += bonus;
-      p.pts += 45;
-      s.event += "• +45 pts et +" + bonus + " or • Retour au départ";
-      p.pos = 0;
+    if (c === 16) c = 10;
+    if (c === 17) {
+      p.pts += 30;
+      p.g++;
+      s.event += "· +30 pts et +1 or";
       c = 10;
     }
     if (c === 12) {
@@ -1251,6 +1333,12 @@ function step(s, i, a, x, now = Date.now()) {
   if (f === "quiz") {
     check(a === "answer");
     let ok = now <= s.until && s.quiz.opts[x] === s.quiz.right;
+    s.verdict = {
+      ok,
+      late: now > s.until,
+      correct: s.quiz.right,
+      choice: s.quiz.opts[x] ?? null,
+    };
     result(
       (ok ? "Bien joué ! " : now > s.until ? "Temps écoulé. " : "Raté ! ") +
         s.quiz.right +
@@ -1493,7 +1581,7 @@ function reward(s, now, f, u, win, tie = false) {
   if (h === 12) g += win ? 4 : 1;
   if (h === 5) pts += win ? 90 : 30;
   if (b === 11 && f === "duel") pts += 18;
-  if (h >= 13) {
+  if (h >= 13 && h < 40) {
     let n = (h - 13) % 9,
       q = effect11(h)[0];
     if (

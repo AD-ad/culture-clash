@@ -157,7 +157,8 @@ function figure(root, p) {
   m.scale.setScalar(0.095);
   let bits = p.look || [],
     has = (n) => bits.includes(n),
-    equipped = (n) => bits.filter((x) => x >= 13 && (x - 13) % 9 === n).at(-1);
+    equipped = (n) =>
+      bits.filter((x) => x >= 13 && x < 40 && (x - 13) % 9 === n).at(-1);
   function eq(n) {
     let a = equipped(n);
     return a == null
@@ -247,6 +248,30 @@ function figure(root, p) {
       }
     }
     for (let i = 0; i <= v; i++) F(-v + 2 * i, 9, -6, 1, 2, 1, ice);
+    for (const dir of [-1, 1]) {
+      if (has(40))
+        for (let j = 0; j < 5; j++)
+          F(
+            dir * (7 + j),
+            5 + 2 * j,
+            -1,
+            1,
+            5,
+            3,
+            j % 2 ? "#40ebd4" : "#138e91",
+          );
+      if (has(41))
+        for (let j = 0; j < 4; j++)
+          F(
+            dir * (6 + j) - 1,
+            7 + 2 * j,
+            2,
+            3,
+            3,
+            3,
+            j === 3 ? "#ffd6ff" : "#b44afb",
+          );
+    }
     if (hat) {
       F(-7, 7, -5, 14, 4, 11, hat);
       F(-5, 11, -4, 10, 2, 9, hat);

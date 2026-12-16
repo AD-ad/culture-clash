@@ -192,8 +192,14 @@ setInterval(() => {
       r.live = null;
       data = { done: true };
     }
-    for (let res of r.peers || [])
-      if (!res.writableNeedDrain) res.write(JSON.stringify(data) + "\n");
+    if (r.peers?.size) {
+      const packet = JSON.stringify(data) + "\n";
+      for (const res of r.peers) {
+        if (data.done) res.end(packet);
+        else if (!res.writableNeedDrain) res.write(packet);
+      }
+      if (data.done) r.peers.clear();
+    }
   }
 }, 50).unref();
 let files = new Map();
