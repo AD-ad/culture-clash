@@ -1,8 +1,14 @@
+# TRINQUE • Mix
+
+Accueil sur / et API /mix. Un téléphone par personne, 3 à 12 joueurs. Les modes Mix, Entre potes et Arcade proposent respectivement 7, 8 et 6 manches. La démo joue avec deux bots. Les sessions sont en mémoire et expirent après deux heures sans activité. En cas de redémarrage, recréer une table. Les mini-jeux de rapidité et de mémoire sont mesurés côté client pour éviter de dépendre de la latence. Ce prototype est prévu entre amis, sans classement certifié. Aucun score ne dépend de la consommation.
+
+Les versions précédentes restent sur /verre et /alibi.
+
 # TRINQUE !
 
 Jeu de soirée 18+ pour 3 à 12 téléphones. Le verre circule selon les réponses secrètes. La première personne visitée deux fois peut répondre à voix haute, prendre une gorgée (soft ou alcool) ou passer. Le Miroir renvoie le piège et ne se consomme que lors du renvoi. Aucune récompense liée à la consommation. Les points comptent les pièges. Démo de trois manches avec deux votes simulés. Le serveur ne conserve aucun historique au redémarrage.
 
-Route principale / et API /toast. ALIBI reste accessible sur /alibi. Lancer `node test.mjs`, puis `node server.mjs`.
+Route /verre et API /toast. ALIBI reste accessible sur /alibi. Lancer `node test.mjs`, puis `node server.mjs`.
 
 # ALIBI
 Jeu de soirée en français pour 3 à 12 téléphones. Le mode solo simule deux votes et donne toujours la mission au joueur. Les boissons sont facultatives.

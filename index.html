@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ff5435"><title>TRINQUE ! • Le verre piégé</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffc45b"><title>TRINQUE ! • Soirée entre potes</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#241420;background:#ff5637;font:600 16px/1.26 system-ui,sans-serif;text-align:center;letter-spacing:-.02em}
 body:before{content:'';position:fixed;inset:0;background:radial-gradient(#9d261d36 1px,transparent 1.2px) 0 0/7px 7px;pointer-events:none}
@@ -17,7 +17,31 @@ header button{width:auto;margin:0}header{font-weight:900;font-size:14px}footer{f
 .hero{font-size:clamp(26px,4.6svh,38px)}.context{font-size:16px}.seal{font:1000 italic 55px/.9 Arial;letter-spacing:-.07em;transform:rotate(-5deg);color:#fff2d5;text-shadow:-2px 3px #241420}
 @media(max-height:700px){main{gap:9px;padding-top:10px;padding-bottom:10px}button,input{padding:12px}section{padding:13px}svg.art{height:16svh}.hero{font-size:25px}#clock{font-size:44px}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .24s ease-out}@keyframes pop{from{transform:scale(.9) rotate(-4deg);opacity:.5}}}
-#clock{font-size:21px}h1{font-size:clamp(43px,15.2vw,68px)}.glass{font-size:106px}.trail{overflow-wrap:anywhere;line-height:1.55}.how{font-size:15px;text-align:left}.list button{padding:12px 4px}.list:has(>:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}main{gap:12px}svg.art{margin-bottom:0}section h2{font-size:clamp(23px,3.55svh,30px)}@media(max-height:735px){main{gap:8px}section{padding:13px}} </style><script defer src="/effects.js"></script></head>
+#clock{font-size:21px}h1{font-size:clamp(43px,15.2vw,68px)}.glass{font-size:106px}.trail{overflow-wrap:anywhere;line-height:1.55}.how{font-size:15px;text-align:left}.list button{padding:12px 4px}.list:has(>:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}main{gap:12px}svg.art{margin-bottom:0}section h2{font-size:clamp(23px,3.55svh,30px)}@media(max-height:735px){main{gap:8px}section{padding:13px}} :root{--tone:#ffc45b}body{background:var(--tone);transition:background .28s}body:before{opacity:.42}
+h1{font-size:clamp(54px,16vw,76px);margin:0 0 15px;color:#ff6438;letter-spacing:-.08em}
+svg.art{height:clamp(125px,25svh,216px);margin:0 0 3px}
+main{width:min(100%,460px);min-height:100svh;gap:12px}
+header span{flex:1;text-align:left}header button.link{font-size:13px}
+button,input,section{border-radius:18px}button.dark{background:#21182b;box-shadow:0 4px #0e0814;color:white}
+section{padding:21px 14px}section p, .dare{font-size:15px;line-height:1.35}
+.badge{font-size:21px;font-weight:950;letter-spacing:-.06em;transform:rotate(-3deg);align-self:center;background:#fffaed;border:2px solid #21182b;border-radius:22px;padding:8px 18px}
+.switch{display:flex;gap:4px;padding:4px;border:2px solid #21182b;border-radius:18px;background:#fffaed}
+.switch button{border:0;font-size:14px;padding:6px;min-height:40px;margin:0;box-shadow:none;background:transparent}
+.switch button.dark{background:#21182b}
+.stop{height:clamp(130px,25svh,220px);font:950 34px system-ui}
+.stop span{display:block;color:var(--tone);font-size:50px}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px auto 0}
+.tile{font-size:36px;padding:10px}
+.tile.flash{color:#fff;background:#21182b;transform:scale(.9)}
+.t0{background:#ffcb60}.t1{background:#a1dbfa}.t2{background:#c9f376}.t3{background:#ff9870}
+.rules{display:grid;gap:12px;text-align:left;font-size:15px;margin:15px 0}
+.scores{gap:4px;padding:12px;font-size:15px}.scores .row{padding:4px 0;border-bottom:1px solid #0002;overflow-wrap:anywhere}.scores b{text-align:right}
+.dare{padding:12px;border:2px dashed;border-radius:15px}
+footer{opacity:.88}.links{display:flex;justify-content:space-evenly}
+.links button.link{width:auto}.list .person{background:#fff3d3}
+@media(max-height:720px){main{gap:9px}svg.art{height:19svh}button{padding:12px}section{padding:12px}section p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script defer src="/effects.js"></script></head>
 <body><main id="app"></main><aside id="notice"></aside><dialog id="box"><div id="body"></div><button onclick="box.close()">Fermer</button></dialog>
 <script>
 const $=id=>document.getElementById(id),app=$('app'),box=$('box')
@@ -40,16 +64,17 @@ const action=(txt,op,val=null,cls='')=>button(txt,`send('${op}',${val})`,cls)
 const row=(...items)=>'<div class="row">'+items.join('')+'</div>'
 const tag=t=>'<div class="tag">'+t+'</div>'
 const panel=(label,t,cls='')=>`<section class="${cls}"><small>${label}</small><h2>${t}</h2></section>`
-let auth=JSON.parse(localStorage.verreParty||'null'),state,deadline=0,key='',noticeTimer,loading=false,poll,seq=0,audio
+let auth=JSON.parse(localStorage.mixParty||'null'),state,deadline=0,key='',noticeTimer,loading=false,poll,seq=0,audio
 function notify(msg){$('notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').textContent='',2900)}
 function unlock(){try{audio??=new AudioContext();audio.resume()}catch{}}
 function ding(){
- if(!audio||audio.state!=='running')return
+ if(muted||!audio||audio.state!=='running')return
  try{const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=740;g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.start();o.stop(audio.currentTime+.24)}catch{}
 }
 function home(){
- clearTimeout(poll);box.close();seq++;auth=state=null;key='';localStorage.removeItem('verreParty')
- app.innerHTML=art+'<h1>TRINQUE !</h1><p style="margin-top:13px">Passe le verre à un pote.<br>Au deuxième passage, avoue ou trinque !</p>'+button('Créer une table','tableForm(false)','dark')+button('Rejoindre une table','tableForm(true)')+button('Tester seul · 3 manches',"unlock();send('create',null,{demo:true,name:'Moi'})",'lime')+'<footer>3 à 12 adultes · Avec ou sans alcool · Gorgées facultatives</footer><a href="/alibi">Rejouer à ALIBI</a>'
+ clearTimeout(poll);box.close();seq++;auth=state=null;key='';localStorage.removeItem('mixParty')
+ tint('#ffc45b');resetMini()
+ app.innerHTML=art+'<h1>TRINQUE !</h1><p>7 jeux pour se défier, se griller<br>et se voler des points.</p>'+button('Créer une table','tableForm(false)','dark')+button('Rejoindre avec un code','tableForm(true)')+button('Tester seul avec 2 bots',"unlock();send('create',null,{demo:true,name:'Moi'})",'lime')+'<div class="links">'+button('Comment jouer ?','info()','link')+'<button id="sound" class="link" onclick="sound()">'+(muted?'Son désactivé':'Son activé')+'</button></div><footer>3 à 12 adultes · Chacun sur son téléphone<br>Alcool ou soft · Gorgées facultatives</footer>'
 }
 function tableForm(join){
  app.innerHTML=tag(join?'Rejoindre':'Nouvelle table')+'<h2>Comment on t’appelle ?</h2><form onsubmit="enterTable(event,'+join+')" style="display:grid;gap:12px"><input aria-label="Pseudo" id="nick" maxlength="14" placeholder="Ton pseudo" required autocomplete="nickname">'+(join?'<input id="code" aria-label="Code" required maxlength="5" placeholder="CODE" autocomplete="off">':'')+'<button class="dark">'+(join?'Rejoindre':'Créer ma table')+'</button></form>'+button('Retour','home()','link')
@@ -68,76 +93,134 @@ async function send(op='state',value=null,extra={}){
  const id=++seq,start=performance.now()
  if(op!=='state')loading=true
  try{
- const d=await (await fetch('/toast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,op,value,rev:state?.rev,...extra}),signal:AbortSignal.timeout(9000)})).json()
+ const d=await (await fetch('/mix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,op,value,rev:state?.rev,...extra}),signal:AbortSignal.timeout(9000)})).json()
  if(id!==seq)return
  if(d.error){if(d.error==='Table fermée')home();notify(d.error);return}
  if(d.left){home();return}
- if(d.token){auth=d;localStorage.verreParty=JSON.stringify(d);history.replaceState(null,'','/');return}
- if(state?.phase!==d.phase){armed=false;box.close();if(['verdict','cheers'].includes(d.phase))ding()}
- deadline=performance.now()+d.leftMs-(performance.now()-start)/2
- const k=JSON.stringify({...d,leftMs:0})
+ if(d.token){auth=d;localStorage.mixParty=JSON.stringify(d);history.replaceState(null,'','/');return}
+ const fresh=state?.rev!==d.rev
+ if(fresh){resetMini();box.close();if(d.phase==='result')ding()}
+ deadline=performance.now()+Math.max(0,d.until-d.now)-(performance.now()-start)/2
+ const k=JSON.stringify({...d,now:0})
+ const rerender=fresh||d.phase!=='play'||d.answer!==state?.answer||d.host!==state?.host
  state=d
- if(k!==key){key=k;render();clock()}
- }catch{if(id===seq)notify(auth?'Reconnexion à la table…':'Connexion impossible. Réessaie.')}
- finally{if(id===seq){loading=false;if(auth)poll=setTimeout(()=>send(),!state?0:state.leftMs?Math.max(90,Math.min(700,deadline-performance.now()+20)):1250)}else if(!auth)loading=false}
+ if(k!==key&&rerender){key=k;render();if(fresh)window.scrollTo(0,0)}
+ clock()
+ }catch{if(id===seq)if(state?.phase==='play'){resetMini();render()}notify(auth?'Reconnexion à la table…':'Connexion impossible. Réessaie.')}
+ finally{if(id===seq){loading=false;if(auth)poll=setTimeout(()=>send(),!state?0:state.phase==='play'?Math.max(90,Math.min(700,deadline-performance.now()+20)):1250)}else if(!auth)loading=false}
 }
+const games={clock:['Chrono fantôme','◴','#BDA5FF'],memory:['Mémo flash','✿','#FBAEDB'],read:['Dans sa tête','◎','#9EEBDB'],vote:['Les dossiers','✷','#FFB287'],fact:['Mytho ou vrai','?!','#FFE270'],steal:['Le casse','♠','#C8F761'],duel:['Face à face','⚡','#9ED1FF']}
+const styles={mix:['Mix','7 manches · Tous les jeux, une fois chacun.'],friends:['Entre potes','8 manches · Dossiers, bluff, duels et dilemmes.'],arcade:['Arcade','6 manches · Chrono, mémoire et quiz.']}
+const tint=c=>document.body.style.setProperty('--tone',c)
+const answer=(text,v,c='')=>action(text,'answer',v,c)
+const card=(title,desc)=>'<section class="pop"><h2>'+title+'</h2><p>'+desc+'</p></section>'
+const people=()=>state.people.map((p,i)=>({...p,i})).filter(p=>!p.left)
+const named=i=>state.people[i]?.name||'Quelqu’un'
+let mini={},scheduled=[],previous='',muted=localStorage.mixMuted==='1'
+function later(fn,ms){scheduled.push(setTimeout(fn,ms))}
+function resetMini(){scheduled.forEach(clearTimeout);scheduled=[];mini={}}
+function info(){
+ $('body').innerHTML='<h2>Comment jouer ?</h2><div class="rules"><p>Chacun ouvre le lien sur son téléphone. Une seule personne crée la table et partage le code.</p><p>Chaque manche indique quoi faire et comment marquer. Les votes pour un dossier ou un duel sont anonymes. Les autres choix sont révélés au verdict. L’hôte passe au jeu suivant après les résultats.</p><p>En cas de gage, réponds, relève le défi ou prends une gorgée si tu veux. Tu peux toujours passer. Le score dépend uniquement du jeu.</p><p>Le classement récompense le meilleur total. Les ex æquo gagnent ensemble.</p></div><a href="/verre">Le verre piégé</a> · <a href="/alibi">ALIBI</a>';box.showModal()
+}
+function sound(){muted=!muted;localStorage.mixMuted=muted?'1':'0';unlock();ding();$('sound').textContent=muted?'Son désactivé':'Son activé'}
 function clock(){
- route();if(!$('clock'))return
- let ms=Math.max(0,deadline-performance.now()),max={choose:30,verdict:45,cheers:state.outcome==="truth"?15:4}[state.phase]||10
- $('clock').textContent=Math.ceil(ms/1000)+' s'
- $('bar').style.transform='scaleX('+Math.min(1,ms/(max*1000))+')'
+ if(!state||state.phase!=='play')return
+ const ms=Math.max(0,deadline-performance.now())
+ if($('secs'))$('secs').textContent=Math.ceil(ms/1000)+' s'
+ if($('bar'))$('bar').style.transform='scaleX('+ms/(state.card.kind==='duel'?90000:45000)+')'
+ if($('closeRound'))$('closeRound').hidden=ms>(state.card.kind==='duel'?64000:29000)
+ if($('ready'))$('ready').textContent=people().filter(p=>p.ready).length+' / '+people().length+' prêts'
+ if($('elapsed')&&mini.start)$('elapsed').textContent=performance.now()-mini.start<900?((performance.now()-mini.start)/1000).toFixed(1)+' s':'?'
 }
-setInterval(clock,100)
-let armed=false,lastHop=-1
-function armMirror(){armed=!armed;render();clock()}
-function route(){
- if(!$('route'))return
- const {path,people:P,target,block}=state
- const hop=Math.max(0,Math.min(path.length-1,Math.floor((1500+path.length*1050-(deadline-performance.now()))/1050)))
- if(lastHop===hop)return
- lastHop=hop
- const end=hop===path.length-1
- const who=path[hop]
- if(hop>0)ding()
- $('route').innerHTML='<div class="glass pop">'+(end&&block?'🪞':'🍹')+'</div>'+panel(end&&target!==null?(block?'Miroir ! Retour à l’expéditeur':'Deuxième passage !'):hop===0?'Le verre part de':'Le verre passe à',P[who].name,end&&target!==null?'lime pop':'pop')+'<p class="trail">'+path.slice(0,hop+1).map(i=>P[i].name).join(' → ')+'</p>'+(end&&target===null?'<p>Pas de boucle, personne ne trinque.</p>':'')
+setInterval(clock,60)
+function startTimer(){
+ unlock();mini.start=performance.now()
+ $('secs').style.visibility='hidden';$('bar').style.visibility='hidden'
+ $('arena').innerHTML='<button class="stop dark" onclick="stopTimer()"><span id="elapsed">0</span>STOP</button>'
+}
+function stopTimer(){
+ if(!mini.start)return
+ const ms=Math.min(30000,Math.round(performance.now()-mini.start));mini.start=null
+ $('arena').innerHTML='<p>'+ (ms/1000).toFixed(2)+' secondes</p>'
+ send('answer',ms)
+}
+const icons=['★','●','▲','♥']
+function startMemo(){
+ unlock();mini.index=0;mini.show=true
+ $('arena').innerHTML='<p id="instruction">Regarde les 5 symboles.</p><div class="pad">'+icons.map((c,i)=>button(c,'hit('+i+')','tile t'+i)).join('')+'</div>'
+ const tiles=document.querySelectorAll('.tile')
+ state.card.seq.forEach((v,i)=>{
+ later(()=>{tiles[v].classList.add('flash');ding()},350+i*740)
+ later(()=>tiles[v].classList.remove('flash'),850+i*740)
+ })
+ later(()=>{mini.show=false;$('instruction').textContent='À toi ! 0 / 5'},4050)
+}
+function hit(i){
+ if(mini.show||mini.sent)return
+ if(i===state.card.seq[mini.index]){
+  mini.index++;$('instruction').textContent='Bien vu ! '+mini.index+' / 5';ding()
+  if(mini.index<5)return
+ }
+ mini.sent=true
+ $('arena').innerHTML='<h2>'+mini.index+' / 5</h2>'
+ send('answer',mini.index)
+}
+function playUI(){
+ const {card:c,me,answer:v,demo}=state
+ const k=c.kind
+ const pair=k==='duel'&&c.pair.includes(me)
+ if(v!==null&&!pair)return card(v===-1?'Tour passé':'C’est validé !',v===-1?'Tu rejoins la prochaine manche.':k==='clock'?'Ton temps · '+(v/1000).toFixed(2)+' s':k==='memory'?v+' bonnes touches sur 5':'Verdict dès que tout le monde a joué.')+'<p>En attente des autres joueurs…</p>'
+ let h=''
+ if(k==='clock')h=card('Arrête à '+c.seconds+' secondes.','Le chrono disparaît après le départ. Compte dans ta tête. Le plus proche gagne 1 point.')+'<div id="arena">'+button('Démarrer','startTimer()','dark')+'</div>'
+ if(k==='memory')h=card('Retiens la suite.','Regarde les 5 symboles puis reproduis la suite. La meilleure série gagne 1 point.')+'<div id="arena">'+button('Voir la séquence','startMemo()','dark')+'</div>'
+ if(k==='vote')h=card(c.q,'Vote en secret. Si ton choix arrive en tête, tu gagnes 1 point. La table découvre alors son dossier.')+'<div class="list">'+people().filter(p=>p.i!==me).map(p=>answer(p.name,p.i)).join('')+'</div>'
+ if(k==='read')h=card(me===c.lead?'Tu préfères quoi ?':'Que va choisir '+named(c.lead)+' ?',me===c.lead?'Choisis en secret. Si quelqu’un te devine, vous gagnez 1 point chacun.':'Devine sa réponse pour gagner 1 point.')+c.opts.map((x,i)=>answer(x,i,i?'dark':'')).join('')
+ if(k==='fact')h=card(c.q,'Vrai ou faux ? 1 point par bonne réponse.')+row(answer('Faux',0),answer('Vrai',1,'dark'))
+ if(k==='steal')h=card('Tu partages ou tu voles ?','Tous loyaux = 1 point chacun. Un voleur seul empoche 3 points et les autres zéro. Plusieurs voleurs ? Seuls les loyaux marquent 1 point.')+answer('Je partage',0)+answer('Je vole la mise',1,'dark')
+ if(k==='duel'){
+ h=card(c.pair.map(named).join(' vs '),c.q)+'<p>'+named(c.pair[0])+' commence, puis '+named(c.pair[1])+'. 15 secondes chacun.</p>'
+ h+=pair?'<p>La table vote pour son favori. Le gagnant marque 1 point.</p>':(demo?'<footer>Démo · Imagine leurs prestations.</footer>':'')+'<small>Après les deux passages, vote pour le meilleur.</small>'+row(...c.pair.map(i=>answer(named(i),i===c.pair[0]?0:1)))
+ }
+ return h+(pair?'':answer('Passer',-1,'link'))
 }
 function render(){
- const {phase:f,me,people:P,host,demo,turn,total,pick,spent,starter,target,question,truth}=state
- const who=P[target]?.name
- let h='<header><span>'+(demo?'DÉMO · '+(turn||0)+'/3':f==='lobby'?'TABLE · '+auth.code:'MANCHE '+turn+' / '+total)+'</span>'+button('Quitter','exitTable()','link')+'</header>'
- const timer='<div class="track"><div id="bar"></div></div><div id="clock"></div>'
+ const {phase:f,me,host,demo,n,total,card:c,result:r}=state
+ const P=people()
+ const head=demo?'SOLO '+(f==='play'||f==='result'?n+'/'+total:''):f==='lobby'?'TABLE · '+auth.code:f==='end'?'FIN DE SOIRÉE':'MANCHE '+n+' / '+total
+ let h='<header><span>'+head+'</span>'+button('Règles','info()','link')+button('Quitter','exitTable()','link')+'</header>'
+ tint('#ffc45b')
  if(f==='lobby'){
- h+=demo?tag('Lou et Sam sont simulés'):'<section><small>Code à partager</small><div class="digits">'+auth.code+'</div>'+row(button('Inviter','shareTable()','pink'),button('QR code','scan()','lime'),button('Copier','copy()'))+'</section><div class="list">'+P.map((p,i)=>'<div class="person">'+(p.online?'● ':'○ ')+p.name+(i===me?' · toi':'')+'</div>').join('')+'</div>'
- h+='<section class="how"><b>🍹 Chacun passe le verre en secret.</b><p>Le verre suit vos choix. La première personne qui le reçoit deux fois avoue ou prend 1 gorgée.</p><p>🪞 Le Miroir renvoie le piège à la personne qui t’a servi. Une fois par partie.</p></section>'
- h+=host?(P.length>=3?action(demo?'Tester avec Lou et Sam':'Lancer la partie','start',null,'dark'):'<p>Encore '+(3-P.length)+' à inviter</p>'):'<p>En attente de l’hôte…</p>'
- }else if(f==='choose'){
- h+=panel('Passe le verre en secret',question,'pop')
- h+='<p>🍹 Départ · '+P[starter].name+(starter===me?' (toi)':'')+'</p>'
- if(pick===null){
-  if(!spent)h+=button(armed?'🪞 Miroir armé ✓ · Annuler':'🪞 Activer mon Miroir','armMirror()',armed?'lime':'pink')+'<footer>Au deuxième passage, renvoie le verre à ton pote. Utilisé uniquement si tu es piégé.</footer>'
-  h+='<small>Touche le nom de ton choix</small><div class="list">'+P.map((p,i)=>i===me||p.left?'':button(p.name,`send('pick',${i},{mirror:armed})`)).join('')+'</div>'
- }else h+=panel(state.armed?'Miroir armé • Choix enregistré':'Choix enregistré','Toi → '+P[pick].name,'lime')+'<p>'+P.filter(p=>p.ready&&!p.left).length+' / '+P.filter(p=>!p.left).length+' choix · Révélation automatique</p>'
- h+=timer
- }else if(f==='reveal'){
- h+=tag('Suivez le verre')+'<div id="route"></div><footer>Deuxième passage = piégé</footer>';lastHop=-1
- }else if(f==='verdict'){
- h+=tag(state.block?'🪞 Miroir !':'🍹 Piégé !')+'<h2>'+(target===me?'À toi de choisir':who+' doit choisir')+'</h2>'+panel('Avoue ou prends 1 gorgée',truth)
- if(me===target)h+=button('Je réponds à voix haute',"send('answer','truth')",'lime')+button('Je prends 1 gorgée',"send('answer','sip')",'dark')+button('Je passe',"send('answer','pass')",'link')
- else h+='<p>Le choix s’affiche sur le téléphone de '+who+'.</p>'
- h+=timer
- }else if(f==='cheers'){
- const txt={sip:'trinque !',truth:'balance son dossier !',pass:'passe son tour.',bot:'passe son tour.'}
- h+=panel('Verdict',who+' '+txt[state.outcome],'lime')+(state.outcome==='truth'?'<p>'+truth+'</p>':'')+timer
- }else if(f==='end'){
- const sorted=P.filter(p=>!p.left).sort((a,b)=>b.traps-a.traps)
- h+='<div class="seal">FIN DE PARTIE</div>'+panel('As du piège',sorted.filter(p=>p.traps===sorted[0].traps).map(p=>p.name).join(' & '),'lime')+'<section><small>Pièges réussis</small>'+sorted.map(p=>row('<span>'+p.name+'</span>','<b>'+p.traps+'</b>')).join('')+'</section>'
- if(demo)h+=button('Créer une vraie table',"home();tableForm(false)",'dark')
- if(host)h+=action('Rejouer','start',null,demo?'':'dark')+(demo?'':action('Retour à la table','reset'))
- else h+='<p>En attente de l’hôte</p>'
- if(typeof confetti==='function')confetti({particleCount:70,disableForReducedMotion:true,spread:95})
+ h+=demo?'<h2>Lou et Sam jouent avec toi.</h2><p>Deux joueurs simulés pour essayer les sept jeux.</p>':'<section class="ticket"><small>Invite tes potes</small><div class="digits">'+auth.code+'</div>'+row(button('Partager','shareTable()','dark'),button('QR code','scan()'),button('Copier','copy()'))+'</section>'
+ h+='<div class="list">'+P.map(p=>'<div class="person">'+(p.online?'● ':'○ ')+p.name+(p.i===me?' · toi':'')+'</div>').join('')+'</div>'
+ if(host&&!demo)h+='<div class="switch">'+Object.entries(styles).map(([v,[s]])=>button(s,`send('style','${v}')`,v===state.style?'dark':'')).join('')+'</div>'
+ h+='<p>'+styles[state.style][1]+'</p>'
+ h+=host?(P.length>=3?action(demo?'Essayer les jeux':'Lancer la partie','start',null,'dark'):'<p>Encore '+(3-P.length)+' à inviter</p>'):'<p>L’hôte lance la partie.</p>'
+ }else if(f==='play'||f==='result'){
+ const [label,icon,color]=games[c.kind];tint(color)
+ h+='<div class="badge">'+icon+'　'+label+'</div>'
+ if(f==='play'){
+ h+='<div class="track"><div id="bar"></div></div>'+row('<small id="ready"></small>','<small id="secs"></small>')+playUI()
+ if(host)h+='<div hidden id="closeRound">'+button('Clore avec les réponses reçues',"if(confirm('Clore cette manche ?'))send('close')",'link')+'</div>'
+ }else{
+ const report=r.details.length
+ h+=card(r.title,r.note)
+ if(r.target)h+='<div class="dare"><b>'+r.target+'</b> · '+(c.kind==='vote'?'réponds au dossier':r.dare)+', prends une gorgée ou passe.</div>'
+ h+='<section class="scores">'+P.slice().sort((x,y)=>y.score-x.score).map(p=>row('<span>'+p.name+'</span>','<b>'+(r.winners.includes(p.i)?'(+'+r.points+')　':'')+p.score+' pts</b>')).join('')+'</section>'
+ if(report)h+=button('Voir les résultats', "openReport()",'link')
+ h+=host?action(n===total?'Voir le podium':'Jeu suivant →','next',null,'dark'):'<p>L’hôte lance la suite.</p>'
  }
- app.innerHTML=h+'<footer>18+ · Alcool ou soft · Tu peux toujours passer</footer>'
- route()
+ }else if(f==='end'){
+ P.sort((a,b)=>b.score-a.score)
+ h+=tag('Palmarès')+card(P.filter(x=>x.score===P[0].score).map(p=>p.name).join(' & '),'En tête avec '+P[0].score+' points')+'<section class="scores">'+P.map(p=>row('<span>'+p.name+'</span>','<b>'+p.score+' pts</b>')).join('')+'</section>'
+ if(demo)h+=button('Créer une vraie table',"home();tableForm(false)",'dark')
+ h+=host?action('Rejouer','start',null,'dark')+(demo?'':action('Changer de mode','reset')):'<p>En attente de l’hôte</p>'
+ if(typeof confetti==='function')confetti({particleCount:80,disableForReducedMotion:true,spread:95})
+ }
+ app.innerHTML=h+'<footer>18+ · Alcool ou soft · Gorgées facultatives</footer>'
+ clock()
+}
+function openReport(){
+ $('body').innerHTML='<h2>Résultats</h2><div class="scores">'+state.result.details.map(([i,d])=>row('<span>'+named(i)+'</span>','<b>'+d+'</b>')).join('')+'</div>';box.showModal()
 }
 const invited=location.hash.slice(1).toUpperCase()
 if(invited.length===5&&auth?.code!==invited){home();tableForm(true)}else if(auth){app.innerHTML='<p>Retour à la table…</p>';send()}else home()

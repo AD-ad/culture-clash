@@ -1,0 +1,144 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ff5435"><title>TRINQUE ! • Le verre piégé</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#241420;background:#ff5637;font:600 16px/1.26 system-ui,sans-serif;text-align:center;letter-spacing:-.02em}
+body:before{content:'';position:fixed;inset:0;background:radial-gradient(#9d261d36 1px,transparent 1.2px) 0 0/7px 7px;pointer-events:none}
+main{width:min(100%,460px);min-height:100svh;margin:auto;padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative}
+h1,h2,p{margin:0}h1{font:1000 italic clamp(54px,9.3svh,85px)/.8 Arial,sans-serif;letter-spacing:-.092em;color:#ffefce;transform:rotate(-6deg);-webkit-text-stroke:2px #241420;text-shadow:-3px 5px #241420;padding-right:10px}
+h2{font:950 clamp(24px,3.8svh,34px)/1.07 system-ui;letter-spacing:-.055em;overflow-wrap:anywhere}button,input,section,dialog{border:2px solid #241420;border-radius:20px;font:inherit;color:inherit;width:100%;padding:16px;background:#fff2d5}
+button{font-weight:850;font-size:17px;cursor:pointer;box-shadow:0 4px #241420;touch-action:manipulation;margin-bottom:4px;line-height:1.15;overflow-wrap:anywhere;min-height:47px}button:active{transform:translateY(3px);box-shadow:none}.dark{color:#fff3ce;background:#241420;box-shadow:0 4px #6b292b}.lime{background:#d6ff63}.pink{background:#ffb4d7}
+.link,a{background:none;border:none;box-shadow:none;min-height:34px;padding:4px;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:inherit}input{text-align:center;background:#ffead8b0;font-size:18px}input::placeholder{color:#674448}section{display:grid;gap:10px;box-shadow:0 5px #241420;padding:22px 16px;margin-bottom:5px}
+.row,header{display:flex;gap:8px;align-items:center;justify-content:space-between}.row>*{min-width:0}.row button{padding:13px 6px;font-size:15px}
+small,.tag{font-weight:900;text-transform:uppercase;letter-spacing:1.5px;font-size:11px}.tag{border:2px solid #241420;border-radius:40px;padding:7px 12px;align-self:center;background:#ffbfdd}
+header button{width:auto;margin:0}header{font-weight:900;font-size:14px}footer{font-size:12px;font-weight:650}svg.art{width:100%;height:clamp(115px,23svh,230px);margin:0 auto -12px}
+#code{text-transform:uppercase;letter-spacing:5px;font-weight:900}.digits{font:1000 43px/1 monospace;letter-spacing:4px}dialog{max-width:min(360px,92vw);max-height:90svh;padding:20px}dialog::backdrop{background:#241420c9}dialog svg{width:100%;height:auto}dialog button{margin-top:14px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.person{background:#fff2d5;padding:11px 6px;border-radius:12px;overflow-wrap:anywhere;font-size:15px}
+#notice{position:fixed;bottom:15px;background:#241420;color:white;left:5%;width:90%;padding:14px;border-radius:15px;z-index:5}#notice:empty{display:none}
+#clock{font:950 56px/.96 Arial;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.track{height:10px;background:#24142025;border-radius:12px;overflow:hidden}.track div{background:#241420;height:100%;transform-origin:left}
+.hero{font-size:clamp(26px,4.6svh,38px)}.context{font-size:16px}.seal{font:1000 italic 55px/.9 Arial;letter-spacing:-.07em;transform:rotate(-5deg);color:#fff2d5;text-shadow:-2px 3px #241420}
+@media(max-height:700px){main{gap:9px;padding-top:10px;padding-bottom:10px}button,input{padding:12px}section{padding:13px}svg.art{height:16svh}.hero{font-size:25px}#clock{font-size:44px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .24s ease-out}@keyframes pop{from{transform:scale(.9) rotate(-4deg);opacity:.5}}}
+#clock{font-size:21px}h1{font-size:clamp(43px,15.2vw,68px)}.glass{font-size:106px}.trail{overflow-wrap:anywhere;line-height:1.55}.how{font-size:15px;text-align:left}.list button{padding:12px 4px}.list:has(>:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}main{gap:12px}svg.art{margin-bottom:0}section h2{font-size:clamp(23px,3.55svh,30px)}@media(max-height:735px){main{gap:8px}section{padding:13px}} </style><script defer src="/effects.js"></script></head>
+<body><main id="app"></main><aside id="notice"></aside><dialog id="box"><div id="body"></div><button onclick="box.close()">Fermer</button></dialog>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),box=$('box')
+const art=`<svg class="art" viewBox="0 0 340 210" aria-hidden="true">
+<path fill="#ffbad8" stroke="#241420" stroke-width="3" d="M56 168L87 135 23 119 95 102 58 47 128 72 140 10 174 60 225 11 219 69 297 46 248 102 323 128 240 138 275 188 197 164 152 203 139 163Z"/>
+<g stroke="#241420" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="rotate(12 170 110)">
+<path d="M119 62h113l-16 127h-82Z" fill="#fff2d5"/>
+<path d="M125 95q22-16 50-2t51-3l-12 94h-78Z" fill="#ff8037"/>
+<path d="M179 106l22-90h50" fill="none" stroke-width="12"/><path d="M179 106l22-90h50" fill="none" stroke="#fff2d5" stroke-width="5"/>
+<path d="M127 102h102l9 23-19 18-31-5-12-19-12 19-25 3-16-18Z" fill="#241420"/>
+<path d="M145 111l-9 12m21-12-9 12m63-12-8 12" stroke="white"/>
+<path d="M164 151q16 17 30-2" fill="none"/>
+<path d="M131 20a42 42 0 1 0 32 48l-39-8Z" fill="#d6ff63"/><path d="M122 59L98 42m24 17-28 15m28-15-1 33" stroke-width="3"/>
+</g><path fill="#d6ff63" d="M73 9l5 15 15 5-15 5-5 16-5-16-15-5 15-5zM282 115l5 14 14 5-14 5-5 14-5-14-14-5 14-5Z"/>
+<path fill="none" d="M261 52l15-18m-5 36 28-15M78 77 48 65m22 31-31 1"/></g></svg>
+`
+const button=(txt,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${txt}</button>`
+const action=(txt,op,val=null,cls='')=>button(txt,`send('${op}',${val})`,cls)
+const row=(...items)=>'<div class="row">'+items.join('')+'</div>'
+const tag=t=>'<div class="tag">'+t+'</div>'
+const panel=(label,t,cls='')=>`<section class="${cls}"><small>${label}</small><h2>${t}</h2></section>`
+let auth=JSON.parse(localStorage.verreParty||'null'),state,deadline=0,key='',noticeTimer,loading=false,poll,seq=0,audio
+function notify(msg){$('notice').textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').textContent='',2900)}
+function unlock(){try{audio??=new AudioContext();audio.resume()}catch{}}
+function ding(){
+ if(!audio||audio.state!=='running')return
+ try{const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=740;g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.start();o.stop(audio.currentTime+.24)}catch{}
+}
+function home(){
+ clearTimeout(poll);box.close();seq++;auth=state=null;key='';localStorage.removeItem('verreParty')
+ app.innerHTML=art+'<h1>TRINQUE !</h1><p style="margin-top:13px">Passe le verre à un pote.<br>Au deuxième passage, avoue ou trinque !</p>'+button('Créer une table','tableForm(false)','dark')+button('Rejoindre une table','tableForm(true)')+button('Tester seul · 3 manches',"unlock();send('create',null,{demo:true,name:'Moi'})",'lime')+'<footer>3 à 12 adultes · Avec ou sans alcool · Gorgées facultatives</footer><a href="/alibi">Rejouer à ALIBI</a>'
+}
+function tableForm(join){
+ app.innerHTML=tag(join?'Rejoindre':'Nouvelle table')+'<h2>Comment on t’appelle ?</h2><form onsubmit="enterTable(event,'+join+')" style="display:grid;gap:12px"><input aria-label="Pseudo" id="nick" maxlength="14" placeholder="Ton pseudo" required autocomplete="nickname">'+(join?'<input id="code" aria-label="Code" required maxlength="5" placeholder="CODE" autocomplete="off">':'')+'<button class="dark">'+(join?'Rejoindre':'Créer ma table')+'</button></form>'+button('Retour','home()','link')
+ if(join)$('code').value=location.hash.slice(1,6).toUpperCase()
+ $('nick').value=localStorage.verreName||''
+}
+function enterTable(e,join){e.preventDefault();unlock();const name=$('nick').value.trim();localStorage.verreName=name;send(join?'join':'create',null,{name,code:join?$('code').value.toUpperCase().trim():''})}
+function link(){return location.origin+'/verre#'+auth.code}
+async function copy(){try{await navigator.clipboard.writeText(link());notify('Lien copié')}catch{prompt('Copie ce lien',link())}}
+function shareTable(){if(navigator.share)navigator.share({title:'TRINQUE !',url:link()}).catch(e=>{if(e.name!=='AbortError')copy()});else copy()}
+function scan(){if(typeof qrcode!=='function')return copy();const q=qrcode(0,'M');q.addData(link());q.make();$('body').innerHTML='<h2>Scanne pour jouer</h2>'+q.createSvgTag(5,20)+auth.code;box.showModal()}
+function exitTable(){if(state.demo||state.phase==='lobby'||confirm('Quitter la table ?'))send('leave')}
+async function send(op='state',value=null,extra={}){
+ if(loading&&op!=='state')return
+ clearTimeout(poll)
+ const id=++seq,start=performance.now()
+ if(op!=='state')loading=true
+ try{
+ const d=await (await fetch('/toast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,op,value,rev:state?.rev,...extra}),signal:AbortSignal.timeout(9000)})).json()
+ if(id!==seq)return
+ if(d.error){if(d.error==='Table fermée')home();notify(d.error);return}
+ if(d.left){home();return}
+ if(d.token){auth=d;localStorage.verreParty=JSON.stringify(d);history.replaceState(null,'','/verre');return}
+ if(state?.phase!==d.phase){armed=false;box.close();if(['verdict','cheers'].includes(d.phase))ding()}
+ deadline=performance.now()+d.leftMs-(performance.now()-start)/2
+ const k=JSON.stringify({...d,leftMs:0})
+ state=d
+ if(k!==key){key=k;render();clock()}
+ }catch{if(id===seq)notify(auth?'Reconnexion à la table…':'Connexion impossible. Réessaie.')}
+ finally{if(id===seq){loading=false;if(auth)poll=setTimeout(()=>send(),!state?0:state.leftMs?Math.max(90,Math.min(700,deadline-performance.now()+20)):1250)}else if(!auth)loading=false}
+}
+function clock(){
+ route();if(!$('clock'))return
+ let ms=Math.max(0,deadline-performance.now()),max={choose:30,verdict:45,cheers:state.outcome==="truth"?15:4}[state.phase]||10
+ $('clock').textContent=Math.ceil(ms/1000)+' s'
+ $('bar').style.transform='scaleX('+Math.min(1,ms/(max*1000))+')'
+}
+setInterval(clock,100)
+let armed=false,lastHop=-1
+function armMirror(){armed=!armed;render();clock()}
+function route(){
+ if(!$('route'))return
+ const {path,people:P,target,block}=state
+ const hop=Math.max(0,Math.min(path.length-1,Math.floor((1500+path.length*1050-(deadline-performance.now()))/1050)))
+ if(lastHop===hop)return
+ lastHop=hop
+ const end=hop===path.length-1
+ const who=path[hop]
+ if(hop>0)ding()
+ $('route').innerHTML='<div class="glass pop">'+(end&&block?'🪞':'🍹')+'</div>'+panel(end&&target!==null?(block?'Miroir ! Retour à l’expéditeur':'Deuxième passage !'):hop===0?'Le verre part de':'Le verre passe à',P[who].name,end&&target!==null?'lime pop':'pop')+'<p class="trail">'+path.slice(0,hop+1).map(i=>P[i].name).join(' → ')+'</p>'+(end&&target===null?'<p>Pas de boucle, personne ne trinque.</p>':'')
+}
+function render(){
+ const {phase:f,me,people:P,host,demo,turn,total,pick,spent,starter,target,question,truth}=state
+ const who=P[target]?.name
+ let h='<header><span>'+(demo?'DÉMO · '+(turn||0)+'/3':f==='lobby'?'TABLE · '+auth.code:'MANCHE '+turn+' / '+total)+'</span>'+button('Quitter','exitTable()','link')+'</header>'
+ const timer='<div class="track"><div id="bar"></div></div><div id="clock"></div>'
+ if(f==='lobby'){
+ h+=demo?tag('Lou et Sam sont simulés'):'<section><small>Code à partager</small><div class="digits">'+auth.code+'</div>'+row(button('Inviter','shareTable()','pink'),button('QR code','scan()','lime'),button('Copier','copy()'))+'</section><div class="list">'+P.map((p,i)=>'<div class="person">'+(p.online?'● ':'○ ')+p.name+(i===me?' · toi':'')+'</div>').join('')+'</div>'
+ h+='<section class="how"><b>🍹 Chacun passe le verre en secret.</b><p>Le verre suit vos choix. La première personne qui le reçoit deux fois avoue ou prend 1 gorgée.</p><p>🪞 Le Miroir renvoie le piège à la personne qui t’a servi. Une fois par partie.</p></section>'
+ h+=host?(P.length>=3?action(demo?'Tester avec Lou et Sam':'Lancer la partie','start',null,'dark'):'<p>Encore '+(3-P.length)+' à inviter</p>'):'<p>En attente de l’hôte…</p>'
+ }else if(f==='choose'){
+ h+=panel('Passe le verre en secret',question,'pop')
+ h+='<p>🍹 Départ · '+P[starter].name+(starter===me?' (toi)':'')+'</p>'
+ if(pick===null){
+  if(!spent)h+=button(armed?'🪞 Miroir armé ✓ · Annuler':'🪞 Activer mon Miroir','armMirror()',armed?'lime':'pink')+'<footer>Au deuxième passage, renvoie le verre à ton pote. Utilisé uniquement si tu es piégé.</footer>'
+  h+='<small>Touche le nom de ton choix</small><div class="list">'+P.map((p,i)=>i===me||p.left?'':button(p.name,`send('pick',${i},{mirror:armed})`)).join('')+'</div>'
+ }else h+=panel(state.armed?'Miroir armé • Choix enregistré':'Choix enregistré','Toi → '+P[pick].name,'lime')+'<p>'+P.filter(p=>p.ready&&!p.left).length+' / '+P.filter(p=>!p.left).length+' choix · Révélation automatique</p>'
+ h+=timer
+ }else if(f==='reveal'){
+ h+=tag('Suivez le verre')+'<div id="route"></div><footer>Deuxième passage = piégé</footer>';lastHop=-1
+ }else if(f==='verdict'){
+ h+=tag(state.block?'🪞 Miroir !':'🍹 Piégé !')+'<h2>'+(target===me?'À toi de choisir':who+' doit choisir')+'</h2>'+panel('Avoue ou prends 1 gorgée',truth)
+ if(me===target)h+=button('Je réponds à voix haute',"send('answer','truth')",'lime')+button('Je prends 1 gorgée',"send('answer','sip')",'dark')+button('Je passe',"send('answer','pass')",'link')
+ else h+='<p>Le choix s’affiche sur le téléphone de '+who+'.</p>'
+ h+=timer
+ }else if(f==='cheers'){
+ const txt={sip:'trinque !',truth:'balance son dossier !',pass:'passe son tour.',bot:'passe son tour.'}
+ h+=panel('Verdict',who+' '+txt[state.outcome],'lime')+(state.outcome==='truth'?'<p>'+truth+'</p>':'')+timer
+ }else if(f==='end'){
+ const sorted=P.filter(p=>!p.left).sort((a,b)=>b.traps-a.traps)
+ h+='<div class="seal">FIN DE PARTIE</div>'+panel('As du piège',sorted.filter(p=>p.traps===sorted[0].traps).map(p=>p.name).join(' & '),'lime')+'<section><small>Pièges réussis</small>'+sorted.map(p=>row('<span>'+p.name+'</span>','<b>'+p.traps+'</b>')).join('')+'</section>'
+ if(demo)h+=button('Créer une vraie table',"home();tableForm(false)",'dark')
+ if(host)h+=action('Rejouer','start',null,demo?'':'dark')+(demo?'':action('Retour à la table','reset'))
+ else h+='<p>En attente de l’hôte</p>'
+ if(typeof confetti==='function')confetti({particleCount:70,disableForReducedMotion:true,spread:95})
+ }
+ app.innerHTML=h+'<footer>18+ · Alcool ou soft · Tu peux toujours passer</footer>'
+ route()
+}
+const invited=location.hash.slice(1).toUpperCase()
+if(invited.length===5&&auth?.code!==invited){home();tableForm(true)}else if(auth){app.innerHTML='<p>Retour à la table…</p>';send()}else home()
+</script></body></html>

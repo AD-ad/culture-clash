@@ -1,6 +1,6 @@
 import {randomInt,randomUUID} from 'node:crypto'
 const rooms=new Map()
-const cards=[
+export const cards=[
  [
   "Qui pourrait retourner avec son ex en un seul vocal ?",
   "Quel message te ferait craquer ?"

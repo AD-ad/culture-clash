@@ -109,3 +109,44 @@ for(let size=3;size<=12;size++){
  assert.equal(state(0).target,null)
  console.log('TRINQUE',size,'OK')
 }
+
+import {mix} from './mix.mjs'
+for(let size=3;size<=12;size++){
+ let time=100000
+ const a=[mix({op:'create',name:'A'},time)]
+ for(let i=1;i<size;i++)a.push(mix({op:'join',code:a[0].code,name:'P'+i},time))
+ const s=i=>mix({...a[i],op:'state'},time)
+ const act=(i,op,value)=>mix({...a[i],op,rev:s(i).rev,value},time)
+ for(const style of ['mix','friends','arcade']){
+  act(0,'style',style);act(0,'start')
+  const seen=new Set()
+  const dareSet=new Set()
+  while(s(0).phase!=='end'){
+   const {card:c,rev}=s(0)
+   seen.add(c.kind)
+   const start=s(0).people.map(p=>p.score)
+   for(let i=0;i<size;i++){
+    if(c.pair?.includes(i))continue
+    assert.equal(s(i).answer,null)
+    assert.equal(s(i).result,null)
+    const v=c.kind==='clock'?c.seconds*1000+i:c.kind==='memory'?Math.max(0,5-i):c.kind==='vote'?(i?0:1):c.kind==='steal'?Number(i===0):i%2
+    act(i,'answer',v)
+    assert.throws(()=>mix({...a[i],op:'answer',rev,value:v},time))
+   }
+   const z=s(0)
+   assert.equal(z.phase,'result')
+   if(c.kind==='steal')assert.equal(z.people[0].score-start[0],3)
+   if(['clock','memory'].includes(c.kind))assert.deepEqual(z.result.winners,[0])
+   if(z.result.dare){assert(!dareSet.has(z.result.dare));dareSet.add(z.result.dare)}
+   assert.throws(()=>act(1,'next'))
+   act(0,'next')
+  }
+  assert.equal(seen.size,{mix:7,friends:4,arcade:3}[style])
+  act(0,'reset')
+ }
+ act(0,'start')
+ time+=95000
+ assert.equal(s(1).phase,'result')
+ assert.equal(s(1).host,true)
+ console.log('Mix OK',size)
+}
