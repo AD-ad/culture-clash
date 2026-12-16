@@ -876,10 +876,10 @@ function landscape(
 const portraits = new Map();
 const styles = [
   "Bouclier azur",
-  "Cristal flottant",
-  "Griffes de feu",
-  "Couronne rubis",
-  "Onde sonore",
+  "Cristal violet",
+  "Sceptre de feu",
+  "Couronne dorée",
+  "Écouteurs dorés",
   "Auréole solaire",
   "Visière bicolore",
   "Pendentif sablier",
@@ -1261,7 +1261,7 @@ const book = [
   ],
   [
     "Enchaîne les victoires",
-    "Une victoire vaut 100 points et 2 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 0 or et coupe la série. Un duel nul donne 50 points et 1 or à chacun.",
+    "Une victoire vaut 100 points et 3 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 1 or et coupe la série. Un duel nul donne 50 points et 2 or à chacun.",
     "05 / Séries",
   ],
   [
@@ -1271,7 +1271,7 @@ const book = [
   ],
   [
     "Équipe ton champion",
-    "Tu commences avec 5 or. Avant chaque lancer, achète au maximum un objet pour ce tour. Chaque objet ajoute un accessoire visible jusqu’au podium. Ton objet de classe est exclusif. L’objet légendaire Éclipse se débloque au seuil affiché et coûte 16 or. Tu peux l’utiliser une fois par partie.",
+    "Tu commences avec 6 or. Les collections se débloquent à 100, 200 et 300 points. Les points restent acquis pour les déblocages. Seul l’or est dépensé. Avant chaque lancer, achète au maximum un objet pour ce tour. Chaque objet ajoute un accessoire visible jusqu’au podium. Ton objet de classe est exclusif. L’objet légendaire Éclipse se débloque au seuil affiché et coûte 10 or. Tu peux l’utiliser une fois par partie.",
     "07 / Boutique",
   ],
   [
@@ -1533,7 +1533,7 @@ function lobby() {
           "</div><small>Éclipse • " +
           (s.ps.length < 2
             ? "seuil calculé dès 2 joueurs"
-            : threshold(s) + " pts + 16 or") +
+            : threshold(s) + " pts + 10 or") +
           "</small>" +
           go(
             "Lancer la partie →",
@@ -1832,7 +1832,7 @@ function shop(pg = 0, filter = -1) {
   if (dlg.open) dlg.close();
   dlg.innerHTML =
     '<div class="stack market"><div class="row">' +
-    cap("Boutique · " + p.g + " or") +
+    cap("Boutique · " + p.pts + " pts · " + p.g + " or") +
     btn("Retour", "closeBox()", "small") +
     '</div><div class="filters"><select aria-label="Classe des objets" onchange="shop(0,+this.value)">' +
     ["Tout · prix croissant", ...classes, "Universel", "Légendaire"]
@@ -1851,11 +1851,28 @@ function shop(pg = 0, filter = -1) {
     (total > 1
       ? pager("‹", pg - 1) + (pg + 1) + "/" + total + pager("›", pg + 1)
       : "") +
-    '</div><small>Effet ce tour · Style permanent · +5 pts si victoire avec deux pièces de la même collection à l’achat.</small><div class="wares">' +
+    '</div><small>Les points débloquent, seul l’or est dépensé. Effet ce tour · Style conservé par emplacement.</small><div class="wares">' +
     visible
       .slice(pg * size, (pg + 1) * size)
       .map((k) => {
-        let cost = costs[k];
+        const {
+          price: cost,
+          goal,
+          points,
+          gold,
+          used,
+          allowed,
+        } = offer(s, p, k);
+        const reason = used
+          ? "Déjà utilisée"
+          : allowed
+            ? goal
+              ? "Débloqué · " + goal + " pts"
+              : "Disponible"
+            : "Manque " +
+              [points && points + " pts", gold && gold + " or"]
+                .filter(Boolean)
+                .join(" et ");
         return act(
           '<canvas width="180"  height="151" data-wear="' +
             k +
@@ -1872,15 +1889,13 @@ function shop(pg = 0, filter = -1) {
             "</small><p>" +
             items[k][1] +
             "</p>" +
-            (k === 5
-              ? p.legend
-                ? "Déjà utilisée"
-                : p.pts + " / " + threshold(s) + " pts"
-              : ""),
+            '<span class="marketStatus">' +
+            reason +
+            "</span>",
           "buy",
           k,
           "",
-          p.g < cost || (k === 5 && (p.legend || p.pts < threshold(s))),
+          !allowed,
         );
       })
       .join("") +
@@ -1893,15 +1908,7 @@ function shop(pg = 0, filter = -1) {
           observer.unobserve(e);
           paintHero(e, {
             ...p,
-            look: [
-              ...(p.look || []).filter(
-                (n) =>
-                  n < 13 ||
-                  +e.dataset.wear < 13 ||
-                  n % 9 !== +e.dataset.wear % 9,
-              ),
-              +e.dataset.wear,
-            ],
+            look: outfit(p.look, +e.dataset.wear),
           });
         }
     },
@@ -2004,7 +2011,7 @@ function render() {
       p.g +
       " or · Éclipse à " +
       threshold(s) +
-      " pts</small>" +
+      " pts · 10 or</small>" +
       btn("Inventaire", "bag(" + (mode === "local" ? i : me) + ")", "small") +
       (own
         ? (s.item == null
@@ -2882,6 +2889,7 @@ function engine(el, world) {
       life.abort();
       scene3.traverse((o) => {
         if (o.material?.map) o.material.map.dispose();
+        if (o.isInstancedMesh) o.dispose();
         o.geometry?.dispose();
         o.material?.dispose();
       });

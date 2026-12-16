@@ -213,6 +213,7 @@ for (const id of [9, 21, 30, 39]) {
   step(s, 0, "start", 10);
   let p = s.ps[0];
   p.g = 20;
+  p.bestScore = 300;
   step(s, 0, "buy", id);
   step(s, 0, "roll");
   const expected = id === 9 ? s.d * 5 : 9 + 3 * ((id - 21) / 9);
@@ -229,9 +230,9 @@ for (const id of [9, 21, 30, 39]) {
   p.g = 100;
   assert.throws(() => step(s, 0, "buy", 5));
   p.pts = 5000;
-  p.g = 15;
+  p.g = 9;
   assert.throws(() => step(s, 0, "buy", 5));
-  p.g = 16;
+  p.g = 10;
   step(s, 0, "buy", 5);
   assert.equal(p.g, 0);
   p.g = 100;
@@ -239,3 +240,27 @@ for (const id of [9, 21, 30, 39]) {
   assert.throws(() => step(s, 0, "buy", 5));
 }
 console.log("Dé de poche, 3 auras et seuil légendaire vérifiés");
+for (const [k, goal, price] of [
+  [13, 100, 3],
+  [22, 200, 5],
+  [31, 300, 7],
+  [5, 300, 10],
+]) {
+  const s = fresh();
+  join(s, { id: 0 });
+  join(s, { id: 1 });
+  step(s, 0, "start", 10);
+  const p = s.ps[0];
+  p.pts = goal - 1;
+  p.g = price;
+  assert.throws(() => step(s, 0, "buy", k));
+  p.pts = goal;
+  p.g--;
+  assert.throws(() => step(s, 0, "buy", k));
+  p.g++;
+  step(s, 0, "buy", k);
+  assert.equal(p.g, 0);
+  assert.equal(p.pts, goal);
+}
+assert.deepEqual(R.outfit([17, 6], 0), [6, 0]);
+assert.deepEqual(R.outfit([0, 6], 17), [6, 17]);

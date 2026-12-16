@@ -389,7 +389,7 @@ function lanes(s) {
     };
   });
 }
-const costs = [4, 4, 4, 4, 4, 16, 5, 3, 4, 3, 5, 4, 3];
+const costs = [4, 4, 4, 4, 4, 10, 5, 3, 4, 3, 5, 4, 3];
 const frozen = (s) => s.pause != null;
 const classes = ["Gardien", "Arcaniste", "Duelliste", "Filou", "Virtuose"],
   colors = ["#64dcff", "#b599ff", "#ff836c", "#56ebad", "#ffce5c"];
@@ -466,7 +466,7 @@ const rand = (n) => Math.floor(Math.random() * n),
   };
 const rank = (i) => Math.floor(i / 4),
   threshold = (s) =>
-    Math.max(300, Math.ceil((s.min * 0.85) / s.ps.length) * 100),
+    Math.min(800, Math.max(300, Math.ceil((s.min * 0.5) / s.ps.length) * 100)),
   actor = (s) =>
     s.phase === "consent" && s.confirmed?.[0]
       ? s.r
@@ -649,6 +649,33 @@ for (let i = 13; i < 40; i++) {
   ]);
   costs.push(3 + 2 * bonus11(i));
 }
+function unlockAt(s, k) {
+  if (k === 5) return threshold(s);
+  if (k < 13) return 0;
+  return [100, 200, 300][bonus11(k)];
+}
+function offer(s, p, k) {
+  const goal = unlockAt(s, k),
+    price = costs[k],
+    best = Math.max(p.pts, p.bestScore || 0);
+  const points = Math.max(0, goal - best),
+    gold = Math.max(0, price - p.g),
+    used = k === 5 && !!p.legend;
+  return {
+    goal,
+    price,
+    points,
+    gold,
+    used,
+    allowed: !used && !points && !gold,
+  };
+}
+// A collection piece and a standard accessory may occupy the same slot.
+function outfit(look = [], k) {
+  const slot = (x) =>
+    x >= 13 ? (x - 13) % 9 : [4, -1, 6, 7, -4, -5, -6, -7, 5, -9, 3, 2, -12][x];
+  return [...look.filter((x) => slot(x) !== slot(k)), k];
+}
 const partyTasks = [
   "Fais deviner un morceau en le fredonnant.",
   "Imite un autre joueur pendant dix secondes, avec son accord.",
@@ -786,7 +813,7 @@ function join(s, x) {
       .slice(0, 14) || heroes[x.id];
   if (s.ps.some((a) => a.n.toLowerCase() === n.toLowerCase()))
     throw Error("Pseudo déjà pris.");
-  s.ps.push({ id: x.id, n, pts: 0, g: 5, pos: 0, st: 0, fail: 0 });
+  s.ps.push({ id: x.id, n, pts: 0, g: 6, pos: 0, st: 0, fail: 0 });
 }
 const zinc = [
   ["Dédicace", 0, "Distribue 1 gorgée virtuelle au rival de ton choix."],
@@ -1083,17 +1110,10 @@ function step(s, i, a, x, now = Date.now()) {
           (x === rank(p.id) ||
             (Number.isInteger(x) && x >= 5 && x < items.length)),
       );
-      let price = costs[x];
-      check(p.g >= price && (x !== 5 || (!p.legend && p.pts >= threshold(s))));
-      p.look = [
-        ...new Set([
-          ...(p.look || []).filter(
-            (y) => y < 13 || x < 13 || (y - 13) % 9 !== (x - 13) % 9,
-          ),
-          x,
-        ]),
-      ];
-      p.g -= price;
+      const order = offer(s, p, x);
+      check(order.allowed);
+      p.look = outfit(p.look, x);
+      p.g -= order.price;
       s.since = now;
       s.item = x;
       if (x === 5) p.legend = true;
@@ -1353,7 +1373,12 @@ function botAction(s, now = Date.now()) {
   if (!p?.bot || !botDelay(s) || now - s.since < botDelay(s) - 100)
     throw Error("Tour indisponible.");
   if (f === "board") {
-    if (s.variant === 4 && !s.shot && s.ps.some((u) => !u.bot)) {
+    if (
+      s.variant === 4 &&
+      !s.shot &&
+      s.ps.some((u) => !u.bot) &&
+      (p.legend || p.pts + 160 < threshold(s) || p.g >= costs[5] + 4)
+    ) {
       const j = nearby(s, i)[0].j;
       const opts = [0, 0];
       if (p.g >= 3) opts.push(1);
@@ -1363,12 +1388,14 @@ function botAction(s, now = Date.now()) {
       return act("zinc", { k: opts[rand(opts.length)], j });
     }
     let k = rank(p.id),
-      legend = p.pts >= threshold(s) && !p.legend;
+      legend = !offer(s, p, 5).points && !p.legend;
     if (s.item == null) {
       if (legend && p.g >= costs[5]) return act("buy", 5);
       if (
         !legend &&
-        (p.legend || p.pts + 160 < threshold(s) || p.g >= 21) &&
+        (p.legend ||
+          p.pts + 160 < threshold(s) ||
+          p.g >= costs[5] + costs[k]) &&
         p.g >= 4
       ) {
         if (
@@ -1432,7 +1459,7 @@ function reward(s, now, f, u, win, tie = false) {
   let b = u.id,
     h = u === p ? s.item : null,
     pts = win ? 100 : tie ? 50 : 0,
-    g = win ? 2 : tie ? 1 : 0;
+    g = win ? 3 : tie ? 2 : 1;
   if (win) {
     u.st++;
     pts += Math.min(60, (u.st - 1) * 20) * (h === 4 ? 1.5 : 1);
@@ -1493,6 +1520,7 @@ function reward(s, now, f, u, win, tie = false) {
     )
       pts += 5;
   }
+  u.bestScore = Math.max(u.bestScore || 0, u.pts, u.pts + pts);
   u.pts += pts;
   u.g += g;
   return (
@@ -1507,6 +1535,10 @@ function reward(s, now, f, u, win, tie = false) {
   );
 }
 module.exports = {
+  offer,
+  outfit,
+  threshold,
+  costs,
   question12,
   reward,
   fresh,

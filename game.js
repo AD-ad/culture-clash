@@ -390,7 +390,7 @@ function lanes(s) {
     };
   });
 }
-const costs = [4, 4, 4, 4, 4, 16, 5, 3, 4, 3, 5, 4, 3];
+const costs = [4, 4, 4, 4, 4, 10, 5, 3, 4, 3, 5, 4, 3];
 const frozen = (s) => s.pause != null;
 const classes = ["Gardien", "Arcaniste", "Duelliste", "Filou", "Virtuose"],
   colors = ["#64dcff", "#b599ff", "#ff836c", "#56ebad", "#ffce5c"];
@@ -467,7 +467,7 @@ const rand = (n) => Math.floor(Math.random() * n),
   };
 const rank = (i) => Math.floor(i / 4),
   threshold = (s) =>
-    Math.max(300, Math.ceil((s.min * 0.85) / s.ps.length) * 100),
+    Math.min(800, Math.max(300, Math.ceil((s.min * 0.5) / s.ps.length) * 100)),
   actor = (s) =>
     s.phase === "consent" && s.confirmed?.[0]
       ? s.r
@@ -650,6 +650,33 @@ for (let i = 13; i < 40; i++) {
   ]);
   costs.push(3 + 2 * bonus11(i));
 }
+function unlockAt(s, k) {
+  if (k === 5) return threshold(s);
+  if (k < 13) return 0;
+  return [100, 200, 300][bonus11(k)];
+}
+function offer(s, p, k) {
+  const goal = unlockAt(s, k),
+    price = costs[k],
+    best = Math.max(p.pts, p.bestScore || 0);
+  const points = Math.max(0, goal - best),
+    gold = Math.max(0, price - p.g),
+    used = k === 5 && !!p.legend;
+  return {
+    goal,
+    price,
+    points,
+    gold,
+    used,
+    allowed: !used && !points && !gold,
+  };
+}
+// A collection piece and a standard accessory may occupy the same slot.
+function outfit(look = [], k) {
+  const slot = (x) =>
+    x >= 13 ? (x - 13) % 9 : [4, -1, 6, 7, -4, -5, -6, -7, 5, -9, 3, 2, -12][x];
+  return [...look.filter((x) => slot(x) !== slot(k)), k];
+}
 const partyTasks = [
   "Fais deviner un morceau en le fredonnant.",
   "Imite un autre joueur pendant dix secondes, avec son accord.",
@@ -787,7 +814,7 @@ function join(s, x) {
       .slice(0, 14) || heroes[x.id];
   if (s.ps.some((a) => a.n.toLowerCase() === n.toLowerCase()))
     throw Error("Pseudo déjà pris.");
-  s.ps.push({ id: x.id, n, pts: 0, g: 5, pos: 0, st: 0, fail: 0 });
+  s.ps.push({ id: x.id, n, pts: 0, g: 6, pos: 0, st: 0, fail: 0 });
 }
 const zinc = [
   ["Dédicace", 0, "Distribue 1 gorgée virtuelle au rival de ton choix."],
@@ -1084,17 +1111,10 @@ function step(s, i, a, x, now = Date.now()) {
           (x === rank(p.id) ||
             (Number.isInteger(x) && x >= 5 && x < items.length)),
       );
-      let price = costs[x];
-      check(p.g >= price && (x !== 5 || (!p.legend && p.pts >= threshold(s))));
-      p.look = [
-        ...new Set([
-          ...(p.look || []).filter(
-            (y) => y < 13 || x < 13 || (y - 13) % 9 !== (x - 13) % 9,
-          ),
-          x,
-        ]),
-      ];
-      p.g -= price;
+      const order = offer(s, p, x);
+      check(order.allowed);
+      p.look = outfit(p.look, x);
+      p.g -= order.price;
       s.since = now;
       s.item = x;
       if (x === 5) p.legend = true;
@@ -1354,7 +1374,12 @@ function botAction(s, now = Date.now()) {
   if (!p?.bot || !botDelay(s) || now - s.since < botDelay(s) - 100)
     throw Error("Tour indisponible.");
   if (f === "board") {
-    if (s.variant === 4 && !s.shot && s.ps.some((u) => !u.bot)) {
+    if (
+      s.variant === 4 &&
+      !s.shot &&
+      s.ps.some((u) => !u.bot) &&
+      (p.legend || p.pts + 160 < threshold(s) || p.g >= costs[5] + 4)
+    ) {
       const j = nearby(s, i)[0].j;
       const opts = [0, 0];
       if (p.g >= 3) opts.push(1);
@@ -1364,12 +1389,14 @@ function botAction(s, now = Date.now()) {
       return act("zinc", { k: opts[rand(opts.length)], j });
     }
     let k = rank(p.id),
-      legend = p.pts >= threshold(s) && !p.legend;
+      legend = !offer(s, p, 5).points && !p.legend;
     if (s.item == null) {
       if (legend && p.g >= costs[5]) return act("buy", 5);
       if (
         !legend &&
-        (p.legend || p.pts + 160 < threshold(s) || p.g >= 21) &&
+        (p.legend ||
+          p.pts + 160 < threshold(s) ||
+          p.g >= costs[5] + costs[k]) &&
         p.g >= 4
       ) {
         if (
@@ -1433,7 +1460,7 @@ function reward(s, now, f, u, win, tie = false) {
   let b = u.id,
     h = u === p ? s.item : null,
     pts = win ? 100 : tie ? 50 : 0,
-    g = win ? 2 : tie ? 1 : 0;
+    g = win ? 3 : tie ? 2 : 1;
   if (win) {
     u.st++;
     pts += Math.min(60, (u.st - 1) * 20) * (h === 4 ? 1.5 : 1);
@@ -1494,6 +1521,7 @@ function reward(s, now, f, u, win, tie = false) {
     )
       pts += 5;
   }
+  u.bestScore = Math.max(u.bestScore || 0, u.pts, u.pts + pts);
   u.pts += pts;
   u.g += g;
   return (
@@ -1983,6 +2011,75 @@ function tile11(w, k) {
   map.anisotropy = 4;
   return new V.MeshBasicMaterial({ map });
 }
+// One voxel landmark for each map. Keep it above the path and hide it during throws.
+function landmark113(sc, w, places) {
+  const k = 12 + w,
+    base = places[worlds[w].nodes.findIndex((n) => n.v === k)];
+  const mesh = part11(sc, 0, 0, 0, (fill, put) => {
+    const gold = "#ffbc36",
+      white = "#fffac4",
+      hot = "#ff5535";
+    if (w === 0) {
+      for (let x = -5; x <= 5; x++)
+        for (let y = -5; y <= 5; y++)
+          for (let z = -5; z <= 5; z++)
+            if (x * x + y * y + z * z < 27)
+              put(x, y, z, y === 1 || y === -3 ? "#b5faff" : "#7367fd");
+      for (let n = 0; n < 100; n++)
+        put(
+          Math.round(9 * Math.cos((n * TA) / 100)),
+          Math.round(2 * Math.cos((n * TA) / 100)),
+          Math.round(8 * Math.sin((n * TA) / 100)),
+          gold,
+        );
+    } else if (w === 1) {
+      for (let y = 0; y < 13; y++) {
+        const r = Math.floor((13 - y) * 0.39);
+        fill(-r, y - 5, -r, 2 * r + 1, 1, 2 * r + 1, y > 9 ? gold : hot);
+      }
+      fill(-2, -4, -5, 5, 6, 6, gold);
+      fill(-1, -4, -6, 3, 4, 4, white);
+      fill(4, 4, 0, 2, 4, 2, hot);
+      fill(-5, 2, 0, 2, 3, 2, gold);
+    } else if (w === 2) {
+      for (let y = 0; y < 19; y++) {
+        const r = Math.max(0, Math.round(6 * (1 - y / 18) ** 2));
+        for (const x of [-r, r])
+          for (const z of [-r, r])
+            fill(x, y - 8, z, 2, 1, 2, y % 3 ? gold : white);
+        if (y === 4 || y === 9 || y === 15)
+          fill(-r - 1, y - 8, -r - 1, 2 * r + 4, 1, 2 * r + 4, white);
+      }
+      fill(0, 10, 0, 1, 4, 1, gold);
+    } else {
+      fill(-7, -5, -5, 14, 9, 10, "#964327");
+      fill(-6, 4, -4, 12, 2, 8, "#dd7042");
+      for (const x of [-6, 4]) fill(x, -5, -6, 2, 11, 12, gold);
+      fill(-7, 0, -6, 14, 1, 12, gold);
+      fill(-2, -2, -7, 4, 4, 14, white);
+      fill(-1, -1, -8, 2, 2, 16, "#503230");
+    }
+  });
+  mesh.scale.setScalar(w === 2 ? 0.14 : 0.12);
+  const label = badge11(
+    sc,
+    names[k],
+    base.x,
+    base.y + 6.6,
+    base.z,
+    "#ffdf77",
+    4.4,
+  );
+  return (t, wide, hidden) => {
+    mesh.visible = label.visible = !hidden;
+    mesh.position.copy(base);
+    mesh.position.y += 4.65 + 0.19 * Math.sin(t * 2);
+    mesh.rotation.y = t * 0.74;
+    label.scale.setScalar(wide ? 16 : 4.4);
+    label.scale.y *= 0.211;
+  };
+}
+
 function valley(e, w) {
   const { scene3: sc, cam } = e,
     R = diceSeed(443 + w),
@@ -2005,6 +2102,35 @@ function valley(e, w) {
   sc.children.find((o) => o.isHemisphereLight).intensity = 1.86;
   let sky = [0x55468a, 0xffac79, 0x6f75b4, 0x96ddff][w];
   sc.background = new V.Color(sky);
+  const canopy = new V.SphereGeometry(290, 32, 16);
+  const colors = [],
+    vtx = canopy.attributes.position;
+  const horizon = new V.Color(sky),
+    top = new V.Color([0x170e45, 0xaa3057, 0x151d59, 0x3098f6][w]);
+  for (let i = 0; i < vtx.count; i++) {
+    const c = horizon
+      .clone()
+      .lerp(top, Math.min(1, Math.max(0, vtx.getY(i) / 152)));
+    colors.push(c.r, c.g, c.b);
+  }
+  canopy.setAttribute("color", new V.Float32BufferAttribute(colors, 3));
+  const dome = new V.Mesh(
+    canopy,
+    new V.MeshBasicMaterial({
+      side: V.BackSide,
+      vertexColors: true,
+      depthWrite: false,
+      fog: false,
+    }),
+  );
+  dome.renderOrder = -2;
+  sc.add(dome);
+  const rim = new V.DirectionalLight(
+    [0x99ddff, 0xff8844, 0xffacda, 0xffeba1][w],
+    0.65,
+  );
+  rim.position.set(45, 21, -45);
+  sc.add(rim);
   sc.fog = new V.Fog(sky, 25, 103);
   cam.far = 450;
   cam.updateProjectionMatrix();
@@ -2276,6 +2402,7 @@ function valley(e, w) {
   let mats = names.map((n, i) => tile11(w, i)),
     geo = new V.PlaneGeometry(2.42, 2.42);
   geo.rotateX(-Pi / 2);
+  const tiles = names.map(() => []);
   places.forEach((p, i) => {
     let { x, y, z } = p,
       k = nodes[i].v;
@@ -2283,11 +2410,29 @@ function valley(e, w) {
     box(x, y - 0.58, z, 2.76, 0.94, 2.76, "#643e39");
     box(x, y - 0.38, z, 2.88, 0.5, 2.88, tileColor[k]);
     box(x, y - 0.096, z, 2.75, 0.18, 2.75, "#fff0c4");
-    let m = new V.Mesh(geo, mats[k]);
-    m.position.copy(p);
-    m.position.y += 0.023;
-    sc.add(m);
+    tiles[k].push(new V.Matrix4().makeTranslation(x, y + 0.028, z));
   });
+  tiles.forEach((transforms, k) => {
+    if (!transforms.length) {
+      mats[k].map.dispose();
+      mats[k].dispose();
+      return;
+    }
+    const group = new V.InstancedMesh(geo, mats[k], transforms.length);
+    transforms.forEach((m, i) => group.setMatrixAt(i, m));
+    group.computeBoundingSphere();
+    sc.add(group);
+  });
+  let orientation = null;
+  function orient(yaw) {
+    const quadrant = Math.round(yaw / (Pi / 2));
+    if (orientation === quadrant) return;
+    orientation = quadrant;
+    for (const mat of mats) {
+      mat.map.center.set(0.5, 0.5);
+      mat.map.rotation = Pi + (quadrant * Pi) / 2;
+    }
+  }
   let terrain = B.mesh(sc),
     cut = { value: 0 };
   // Grain pixelisé en projection monde, répété sans requête réseau.
@@ -2316,10 +2461,10 @@ function valley(e, w) {
       "uniform float range11;\n" +
       shader.fragmentShader.replace(
         "#include <clipping_planes_fragment>",
-        "#include <clipping_planes_fragment>\nif(vViewPosition.z<range11 && vViewPosition.y<2.0)discard;",
+        "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-1.6,range11+0.25,vViewPosition.z))*(1.-smoothstep(1.3,2.4,vViewPosition.y));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
       );
   };
-  return { places, foam, cut };
+  return { places, foam, cut, orient, dome };
 }
 function board3(home = false, rolling = false, throwing = false) {
   let el = $("#map");
@@ -2333,7 +2478,7 @@ function board3(home = false, rolling = false, throwing = false) {
   }
   active3D = e;
   let { scene3: sc, cam, on, loop } = e,
-    { places, foam, cut } = valley(e, w),
+    { places, foam, cut, orient, dome } = valley(e, w),
     ps = home ? [{ pos: 0, id: 0, n: "Atlas", look: [8] }] : s.ps,
     j = home ? 0 : s.turn % ps.length,
     p = ps[j],
@@ -2350,9 +2495,11 @@ function board3(home = false, rolling = false, throwing = false) {
       let siblings = ps.filter((r, k) => k !== j && r.pos === u.pos),
         n = siblings.indexOf(u);
       if (u.pos === pos || siblings.length > 1) {
-        let l = (n % 2 ? 1 : -1) * (2.66 + 2 * Math.floor(n / 2));
-        f.position.x += Math.cos(rot(pos)) * l;
-        f.position.z -= Math.sin(rot(pos)) * l;
+        const angle =
+          rot(u.pos) + (Math.PI * 2 * n) / siblings.length + Math.PI / 2;
+        f.scale.setScalar(siblings.length > 2 ? 0.46 : 0.58);
+        f.position.x += Math.sin(angle) * 1.24;
+        f.position.z += Math.cos(angle) * 1.24;
       }
     }
     if (!home)
@@ -2367,6 +2514,7 @@ function board3(home = false, rolling = false, throwing = false) {
       );
     return f;
   });
+  if (throwing) team.forEach((m) => (m.visible = false));
   const effects = [];
   if (!home && s.variant === 4) {
     function addPixel(k, v, h) {
@@ -2494,6 +2642,7 @@ function board3(home = false, rolling = false, throwing = false) {
       };
     }
   }
+  const landmark = landmark113(sc, w, places);
   const toss = throwing ? mapThrow(e, places[pos], places[s.path[0]]) : null;
   let current = -1;
   if (!home && !rolling && !fork) {
@@ -2524,6 +2673,9 @@ function board3(home = false, rolling = false, throwing = false) {
       icon.quaternion.copy(cam.quaternion);
       icon.rotateZ(0.18 * Math.sin(t * 5));
     }
+    landmark(t, wide, throwing && t < 2.35);
+    orient(yaw);
+    dome.position.copy(cam.position);
     foam.position.x = Math.sin(t) * 0.45;
     if (toss) {
       toss(t);
@@ -2532,6 +2684,7 @@ function board3(home = false, rolling = false, throwing = false) {
         cut.value = 3.1;
         return;
       }
+      if (!f.visible) team.forEach((m) => (m.visible = true));
       t -= 2.35;
     }
     if (rolling) {
@@ -2580,8 +2733,12 @@ function board3(home = false, rolling = false, throwing = false) {
       target.z - radius * Math.cos(yaw) * Math.cos(pitch),
     );
     cam.lookAt(target);
-    cut.value =
-      wide || fork || home || pitch > 0.95 ? 0 : Math.max(0, radius - 2.85);
+    const obstacle =
+      wide || fork || home
+        ? 0
+        : Math.max(0, radius - 2.85) *
+          (1 - V.MathUtils.smoothstep(pitch, 0.81, 1.1));
+    cut.value += (obstacle - cut.value) * (1 - Math.exp(-dt * 12));
     sc.fog.near = wide ? radius + 15 : radius + 18;
     sc.fog.far = wide ? radius + 110 : radius + 85;
   });
@@ -3467,10 +3624,10 @@ function landscape(
 const portraits = new Map();
 const styles = [
   "Bouclier azur",
-  "Cristal flottant",
-  "Griffes de feu",
-  "Couronne rubis",
-  "Onde sonore",
+  "Cristal violet",
+  "Sceptre de feu",
+  "Couronne dorée",
+  "Écouteurs dorés",
   "Auréole solaire",
   "Visière bicolore",
   "Pendentif sablier",
@@ -3852,7 +4009,7 @@ const book = [
   ],
   [
     "Enchaîne les victoires",
-    "Une victoire vaut 100 points et 2 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 0 or et coupe la série. Un duel nul donne 50 points et 1 or à chacun.",
+    "Une victoire vaut 100 points et 3 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 1 or et coupe la série. Un duel nul donne 50 points et 2 or à chacun.",
     "05 / Séries",
   ],
   [
@@ -3862,7 +4019,7 @@ const book = [
   ],
   [
     "Équipe ton champion",
-    "Tu commences avec 5 or. Avant chaque lancer, achète au maximum un objet pour ce tour. Chaque objet ajoute un accessoire visible jusqu’au podium. Ton objet de classe est exclusif. L’objet légendaire Éclipse se débloque au seuil affiché et coûte 16 or. Tu peux l’utiliser une fois par partie.",
+    "Tu commences avec 6 or. Les collections se débloquent à 100, 200 et 300 points. Les points restent acquis pour les déblocages. Seul l’or est dépensé. Avant chaque lancer, achète au maximum un objet pour ce tour. Chaque objet ajoute un accessoire visible jusqu’au podium. Ton objet de classe est exclusif. L’objet légendaire Éclipse se débloque au seuil affiché et coûte 10 or. Tu peux l’utiliser une fois par partie.",
     "07 / Boutique",
   ],
   [
@@ -4124,7 +4281,7 @@ function lobby() {
           "</div><small>Éclipse • " +
           (s.ps.length < 2
             ? "seuil calculé dès 2 joueurs"
-            : threshold(s) + " pts + 16 or") +
+            : threshold(s) + " pts + 10 or") +
           "</small>" +
           go(
             "Lancer la partie →",
@@ -4423,7 +4580,7 @@ function shop(pg = 0, filter = -1) {
   if (dlg.open) dlg.close();
   dlg.innerHTML =
     '<div class="stack market"><div class="row">' +
-    cap("Boutique · " + p.g + " or") +
+    cap("Boutique · " + p.pts + " pts · " + p.g + " or") +
     btn("Retour", "closeBox()", "small") +
     '</div><div class="filters"><select aria-label="Classe des objets" onchange="shop(0,+this.value)">' +
     ["Tout · prix croissant", ...classes, "Universel", "Légendaire"]
@@ -4442,11 +4599,28 @@ function shop(pg = 0, filter = -1) {
     (total > 1
       ? pager("‹", pg - 1) + (pg + 1) + "/" + total + pager("›", pg + 1)
       : "") +
-    '</div><small>Effet ce tour · Style permanent · +5 pts si victoire avec deux pièces de la même collection à l’achat.</small><div class="wares">' +
+    '</div><small>Les points débloquent, seul l’or est dépensé. Effet ce tour · Style conservé par emplacement.</small><div class="wares">' +
     visible
       .slice(pg * size, (pg + 1) * size)
       .map((k) => {
-        let cost = costs[k];
+        const {
+          price: cost,
+          goal,
+          points,
+          gold,
+          used,
+          allowed,
+        } = offer(s, p, k);
+        const reason = used
+          ? "Déjà utilisée"
+          : allowed
+            ? goal
+              ? "Débloqué · " + goal + " pts"
+              : "Disponible"
+            : "Manque " +
+              [points && points + " pts", gold && gold + " or"]
+                .filter(Boolean)
+                .join(" et ");
         return act(
           '<canvas width="180"  height="151" data-wear="' +
             k +
@@ -4463,15 +4637,13 @@ function shop(pg = 0, filter = -1) {
             "</small><p>" +
             items[k][1] +
             "</p>" +
-            (k === 5
-              ? p.legend
-                ? "Déjà utilisée"
-                : p.pts + " / " + threshold(s) + " pts"
-              : ""),
+            '<span class="marketStatus">' +
+            reason +
+            "</span>",
           "buy",
           k,
           "",
-          p.g < cost || (k === 5 && (p.legend || p.pts < threshold(s))),
+          !allowed,
         );
       })
       .join("") +
@@ -4484,15 +4656,7 @@ function shop(pg = 0, filter = -1) {
           observer.unobserve(e);
           paintHero(e, {
             ...p,
-            look: [
-              ...(p.look || []).filter(
-                (n) =>
-                  n < 13 ||
-                  +e.dataset.wear < 13 ||
-                  n % 9 !== +e.dataset.wear % 9,
-              ),
-              +e.dataset.wear,
-            ],
+            look: outfit(p.look, +e.dataset.wear),
           });
         }
     },
@@ -4595,7 +4759,7 @@ function render() {
       p.g +
       " or · Éclipse à " +
       threshold(s) +
-      " pts</small>" +
+      " pts · 10 or</small>" +
       btn("Inventaire", "bag(" + (mode === "local" ? i : me) + ")", "small") +
       (own
         ? (s.item == null
@@ -5473,6 +5637,7 @@ function engine(el, world) {
       life.abort();
       scene3.traverse((o) => {
         if (o.material?.map) o.material.map.dispose();
+        if (o.isInstancedMesh) o.dispose();
         o.geometry?.dispose();
         o.material?.dispose();
       });

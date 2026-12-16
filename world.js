@@ -74,6 +74,75 @@ function tile11(w, k) {
   map.anisotropy = 4;
   return new V.MeshBasicMaterial({ map });
 }
+// One voxel landmark for each map. Keep it above the path and hide it during throws.
+function landmark113(sc, w, places) {
+  const k = 12 + w,
+    base = places[worlds[w].nodes.findIndex((n) => n.v === k)];
+  const mesh = part11(sc, 0, 0, 0, (fill, put) => {
+    const gold = "#ffbc36",
+      white = "#fffac4",
+      hot = "#ff5535";
+    if (w === 0) {
+      for (let x = -5; x <= 5; x++)
+        for (let y = -5; y <= 5; y++)
+          for (let z = -5; z <= 5; z++)
+            if (x * x + y * y + z * z < 27)
+              put(x, y, z, y === 1 || y === -3 ? "#b5faff" : "#7367fd");
+      for (let n = 0; n < 100; n++)
+        put(
+          Math.round(9 * Math.cos((n * TA) / 100)),
+          Math.round(2 * Math.cos((n * TA) / 100)),
+          Math.round(8 * Math.sin((n * TA) / 100)),
+          gold,
+        );
+    } else if (w === 1) {
+      for (let y = 0; y < 13; y++) {
+        const r = Math.floor((13 - y) * 0.39);
+        fill(-r, y - 5, -r, 2 * r + 1, 1, 2 * r + 1, y > 9 ? gold : hot);
+      }
+      fill(-2, -4, -5, 5, 6, 6, gold);
+      fill(-1, -4, -6, 3, 4, 4, white);
+      fill(4, 4, 0, 2, 4, 2, hot);
+      fill(-5, 2, 0, 2, 3, 2, gold);
+    } else if (w === 2) {
+      for (let y = 0; y < 19; y++) {
+        const r = Math.max(0, Math.round(6 * (1 - y / 18) ** 2));
+        for (const x of [-r, r])
+          for (const z of [-r, r])
+            fill(x, y - 8, z, 2, 1, 2, y % 3 ? gold : white);
+        if (y === 4 || y === 9 || y === 15)
+          fill(-r - 1, y - 8, -r - 1, 2 * r + 4, 1, 2 * r + 4, white);
+      }
+      fill(0, 10, 0, 1, 4, 1, gold);
+    } else {
+      fill(-7, -5, -5, 14, 9, 10, "#964327");
+      fill(-6, 4, -4, 12, 2, 8, "#dd7042");
+      for (const x of [-6, 4]) fill(x, -5, -6, 2, 11, 12, gold);
+      fill(-7, 0, -6, 14, 1, 12, gold);
+      fill(-2, -2, -7, 4, 4, 14, white);
+      fill(-1, -1, -8, 2, 2, 16, "#503230");
+    }
+  });
+  mesh.scale.setScalar(w === 2 ? 0.14 : 0.12);
+  const label = badge11(
+    sc,
+    names[k],
+    base.x,
+    base.y + 6.6,
+    base.z,
+    "#ffdf77",
+    4.4,
+  );
+  return (t, wide, hidden) => {
+    mesh.visible = label.visible = !hidden;
+    mesh.position.copy(base);
+    mesh.position.y += 4.65 + 0.19 * Math.sin(t * 2);
+    mesh.rotation.y = t * 0.74;
+    label.scale.setScalar(wide ? 16 : 4.4);
+    label.scale.y *= 0.211;
+  };
+}
+
 function valley(e, w) {
   const { scene3: sc, cam } = e,
     R = diceSeed(443 + w),
@@ -96,6 +165,35 @@ function valley(e, w) {
   sc.children.find((o) => o.isHemisphereLight).intensity = 1.86;
   let sky = [0x55468a, 0xffac79, 0x6f75b4, 0x96ddff][w];
   sc.background = new V.Color(sky);
+  const canopy = new V.SphereGeometry(290, 32, 16);
+  const colors = [],
+    vtx = canopy.attributes.position;
+  const horizon = new V.Color(sky),
+    top = new V.Color([0x170e45, 0xaa3057, 0x151d59, 0x3098f6][w]);
+  for (let i = 0; i < vtx.count; i++) {
+    const c = horizon
+      .clone()
+      .lerp(top, Math.min(1, Math.max(0, vtx.getY(i) / 152)));
+    colors.push(c.r, c.g, c.b);
+  }
+  canopy.setAttribute("color", new V.Float32BufferAttribute(colors, 3));
+  const dome = new V.Mesh(
+    canopy,
+    new V.MeshBasicMaterial({
+      side: V.BackSide,
+      vertexColors: true,
+      depthWrite: false,
+      fog: false,
+    }),
+  );
+  dome.renderOrder = -2;
+  sc.add(dome);
+  const rim = new V.DirectionalLight(
+    [0x99ddff, 0xff8844, 0xffacda, 0xffeba1][w],
+    0.65,
+  );
+  rim.position.set(45, 21, -45);
+  sc.add(rim);
   sc.fog = new V.Fog(sky, 25, 103);
   cam.far = 450;
   cam.updateProjectionMatrix();
@@ -367,6 +465,7 @@ function valley(e, w) {
   let mats = names.map((n, i) => tile11(w, i)),
     geo = new V.PlaneGeometry(2.42, 2.42);
   geo.rotateX(-Pi / 2);
+  const tiles = names.map(() => []);
   places.forEach((p, i) => {
     let { x, y, z } = p,
       k = nodes[i].v;
@@ -374,11 +473,29 @@ function valley(e, w) {
     box(x, y - 0.58, z, 2.76, 0.94, 2.76, "#643e39");
     box(x, y - 0.38, z, 2.88, 0.5, 2.88, tileColor[k]);
     box(x, y - 0.096, z, 2.75, 0.18, 2.75, "#fff0c4");
-    let m = new V.Mesh(geo, mats[k]);
-    m.position.copy(p);
-    m.position.y += 0.023;
-    sc.add(m);
+    tiles[k].push(new V.Matrix4().makeTranslation(x, y + 0.028, z));
   });
+  tiles.forEach((transforms, k) => {
+    if (!transforms.length) {
+      mats[k].map.dispose();
+      mats[k].dispose();
+      return;
+    }
+    const group = new V.InstancedMesh(geo, mats[k], transforms.length);
+    transforms.forEach((m, i) => group.setMatrixAt(i, m));
+    group.computeBoundingSphere();
+    sc.add(group);
+  });
+  let orientation = null;
+  function orient(yaw) {
+    const quadrant = Math.round(yaw / (Pi / 2));
+    if (orientation === quadrant) return;
+    orientation = quadrant;
+    for (const mat of mats) {
+      mat.map.center.set(0.5, 0.5);
+      mat.map.rotation = Pi + (quadrant * Pi) / 2;
+    }
+  }
   let terrain = B.mesh(sc),
     cut = { value: 0 };
   // Grain pixelisé en projection monde, répété sans requête réseau.
@@ -407,10 +524,10 @@ function valley(e, w) {
       "uniform float range11;\n" +
       shader.fragmentShader.replace(
         "#include <clipping_planes_fragment>",
-        "#include <clipping_planes_fragment>\nif(vViewPosition.z<range11 && vViewPosition.y<2.0)discard;",
+        "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-1.6,range11+0.25,vViewPosition.z))*(1.-smoothstep(1.3,2.4,vViewPosition.y));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
       );
   };
-  return { places, foam, cut };
+  return { places, foam, cut, orient, dome };
 }
 function board3(home = false, rolling = false, throwing = false) {
   let el = $("#map");
@@ -424,7 +541,7 @@ function board3(home = false, rolling = false, throwing = false) {
   }
   active3D = e;
   let { scene3: sc, cam, on, loop } = e,
-    { places, foam, cut } = valley(e, w),
+    { places, foam, cut, orient, dome } = valley(e, w),
     ps = home ? [{ pos: 0, id: 0, n: "Atlas", look: [8] }] : s.ps,
     j = home ? 0 : s.turn % ps.length,
     p = ps[j],
@@ -441,9 +558,11 @@ function board3(home = false, rolling = false, throwing = false) {
       let siblings = ps.filter((r, k) => k !== j && r.pos === u.pos),
         n = siblings.indexOf(u);
       if (u.pos === pos || siblings.length > 1) {
-        let l = (n % 2 ? 1 : -1) * (2.66 + 2 * Math.floor(n / 2));
-        f.position.x += Math.cos(rot(pos)) * l;
-        f.position.z -= Math.sin(rot(pos)) * l;
+        const angle =
+          rot(u.pos) + (Math.PI * 2 * n) / siblings.length + Math.PI / 2;
+        f.scale.setScalar(siblings.length > 2 ? 0.46 : 0.58);
+        f.position.x += Math.sin(angle) * 1.24;
+        f.position.z += Math.cos(angle) * 1.24;
       }
     }
     if (!home)
@@ -458,6 +577,7 @@ function board3(home = false, rolling = false, throwing = false) {
       );
     return f;
   });
+  if (throwing) team.forEach((m) => (m.visible = false));
   const effects = [];
   if (!home && s.variant === 4) {
     function addPixel(k, v, h) {
@@ -585,6 +705,7 @@ function board3(home = false, rolling = false, throwing = false) {
       };
     }
   }
+  const landmark = landmark113(sc, w, places);
   const toss = throwing ? mapThrow(e, places[pos], places[s.path[0]]) : null;
   let current = -1;
   if (!home && !rolling && !fork) {
@@ -615,6 +736,9 @@ function board3(home = false, rolling = false, throwing = false) {
       icon.quaternion.copy(cam.quaternion);
       icon.rotateZ(0.18 * Math.sin(t * 5));
     }
+    landmark(t, wide, throwing && t < 2.35);
+    orient(yaw);
+    dome.position.copy(cam.position);
     foam.position.x = Math.sin(t) * 0.45;
     if (toss) {
       toss(t);
@@ -623,6 +747,7 @@ function board3(home = false, rolling = false, throwing = false) {
         cut.value = 3.1;
         return;
       }
+      if (!f.visible) team.forEach((m) => (m.visible = true));
       t -= 2.35;
     }
     if (rolling) {
@@ -671,8 +796,12 @@ function board3(home = false, rolling = false, throwing = false) {
       target.z - radius * Math.cos(yaw) * Math.cos(pitch),
     );
     cam.lookAt(target);
-    cut.value =
-      wide || fork || home || pitch > 0.95 ? 0 : Math.max(0, radius - 2.85);
+    const obstacle =
+      wide || fork || home
+        ? 0
+        : Math.max(0, radius - 2.85) *
+          (1 - V.MathUtils.smoothstep(pitch, 0.81, 1.1));
+    cut.value += (obstacle - cut.value) * (1 - Math.exp(-dt * 12));
     sc.fog.near = wide ? radius + 15 : radius + 18;
     sc.fog.far = wide ? radius + 110 : radius + 85;
   });
