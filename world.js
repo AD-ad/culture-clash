@@ -1,4 +1,10 @@
-let quality11 = localStorage.getItem("cc-quality") || "Normal";
+let quality11 =
+  localStorage.getItem("cc-quality") ||
+  (navigator.hardwareConcurrency <= 4 ||
+  navigator.deviceMemory <= 4 ||
+  innerWidth < 760
+    ? "Éco"
+    : "Normal");
 function badge11(parent, text, x, y, z, f = "#ffffff", width = 3) {
   let cn = document.createElement("canvas");
   cn.width = 512;
@@ -91,7 +97,8 @@ function valley(e, w) {
   let sky = [0x55468a, 0xffac79, 0x6f75b4, 0x96ddff][w];
   sc.background = new V.Color(sky);
   sc.fog = new V.Fog(sky, 25, 103);
-  cam.far = 350;
+  cam.far = 450;
+  cam.updateProjectionMatrix();
   const ground = ["#7868af", "#784347", "#647998", "#81c850"][w],
     rock = ["#514984", "#52323b", "#424570", "#a76a43"][w],
     sea = ["#403566", "#ff6529", "#3a6693", "#29c4d2"][w];
@@ -207,6 +214,24 @@ function valley(e, w) {
       box(x + dir * 2.53, y + 2, z, 0.24, 0.99, 1.1, "#ffdc62");
     }
   }
+  function distRoute(x, z) {
+    let d = Infinity;
+    for (const [i, j] of worlds[w].edges) {
+      const a = places[i],
+        b = places[j],
+        dx = b.x - a.x,
+        dz = b.z - a.z;
+      const t = Math.max(
+        0,
+        Math.min(
+          1,
+          ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1),
+        ),
+      );
+      d = Math.min(d, (x - a.x - t * dx) ** 2 + (z - a.z - t * dz) ** 2);
+    }
+    return d;
+  }
   let houses = [],
     gap = (x, z) =>
       Math.abs(x + 17 + Math.sin(z * 0.145) * 4) < 3.15 ||
@@ -214,10 +239,7 @@ function valley(e, w) {
   for (let x = -58; x < 59; x += 2)
     for (let z = -42; z < 43; z += 2) {
       let y = Math.floor(H(x, z) * 2) / 2,
-        d = places.reduce(
-          (r, p) => Math.min(r, (p.x - x) ** 2 + (p.z - z) ** 2),
-          9999,
-        );
+        d = distRoute(x, z);
       if (
         gap(x, z) ||
         Math.abs(z) > 37 + Math.sin(x * 0.2) * 4 ||
@@ -225,7 +247,7 @@ function valley(e, w) {
         (w === 0 && d > 36)
       )
         continue;
-      box(x, (y - 2.6) / 2, z, 2, y + 2.6, 2, rock, 59, 0.8 + R() * 0.24);
+      box(x, (y - 3.04) / 2, z, 2, y + 2.16, 2, rock, 59, 0.8 + R() * 0.24);
       box(x, y - 0.22, z, 2, 0.44, 2, ground, 55, 0.8 + R() * 0.35);
       if (d < 6 || Math.hypot(x + 44, z - 12) < 6.7) continue;
       if (Math.hypot(x - places[0].x, z - places[0].z) < 10) {
@@ -250,7 +272,7 @@ function valley(e, w) {
       let q = R();
       if (
         w >= 2 &&
-        d > 24 &&
+        d > 55 &&
         d < 105 &&
         q < 0.11 &&
         houses.every((a) => Math.hypot(x - a[0], z - a[1]) > 9)
@@ -260,7 +282,7 @@ function valley(e, w) {
         continue;
       }
       if (houses.some((a) => Math.hypot(x - a[0], z - a[1]) < 4.2)) continue;
-      if (d > 15 && q > 0.84) {
+      if (d > 25 && q > 0.84) {
         if (w < 2) {
           box(x, y + 1, z, 1.5, 2.5, 1.5, rock);
           box(x, y + 2.6, z, 0.82, 1, 0.82, w ? "#f95623" : "#bd9fff");
@@ -285,7 +307,7 @@ function valley(e, w) {
         }
     }
   // Porte de la mine, lampes et contreforts près du village
-  let X = -44,
+  let X = distRoute(-44, 12) > 100 ? -44 : -62,
     Z = 12,
     Y = H(X, Z);
   for (let l = 0; l < 7; l++) {
@@ -317,19 +339,20 @@ function valley(e, w) {
       yaw = Math.atan2(v.x, v.z),
       bridge = gap((a.x + b.x) / 2, (a.z + b.z) / 2);
     for (let t = 0; t < 10; t++) {
-      let p = a.clone().lerp(b, t / 10),
+      let p = a.clone().lerp(b, (t + 0.5) / 10),
         dx = Math.sin(yaw),
         dz = Math.cos(yaw);
       let pt = (u, l) => [
         p.x + dz * u + dx * l,
-        p.y - 0.33,
+        p.y - 0.33 - (l * (b.y - a.y)) / Math.max(0.1, Math.hypot(v.x, v.z)),
         p.z - dx * u + dz * l,
       ];
+      const half = Math.hypot(v.x, v.z) / 20;
       B.face(
-        pt(-1.28, 0.27),
-        pt(1.28, 0.27),
-        pt(1.28, -0.27),
-        pt(-1.28, -0.27),
+        pt(-1.28, half),
+        pt(1.28, half),
+        pt(1.28, -half),
+        pt(-1.28, -half),
         bridge ? "#ac6238" : "#f6ce8e",
         0.82 + R() * 0.19,
       );
@@ -353,6 +376,7 @@ function valley(e, w) {
     box(x, y - 0.096, z, 2.75, 0.18, 2.75, "#fff0c4");
     let m = new V.Mesh(geo, mats[k]);
     m.position.copy(p);
+    m.position.y += 0.023;
     sc.add(m);
   });
   let terrain = B.mesh(sc),
@@ -388,7 +412,7 @@ function valley(e, w) {
   };
   return { places, foam, cut };
 }
-function board3(home = false, rolling = false) {
+function board3(home = false, rolling = false, throwing = false) {
   let el = $("#map");
   if (!V || !el) return false;
   let e,
@@ -434,6 +458,22 @@ function board3(home = false, rolling = false) {
       );
     return f;
   });
+  const effects = [];
+  if (!home && s.variant === 4) {
+    function addPixel(k, v, h) {
+      const icon = part11(sc, 0, 0, 0, (_, put) =>
+        pixelArt(k, (x, y, c) => put(x - 4, 4 - y, 0, c)),
+      );
+      icon.scale.setScalar(0.125);
+      effects.push({ icon, v, h });
+    }
+    ps.forEach((u, i) => {
+      if (u.trap != null) addPixel(2, places[u.trap], 1.2);
+      if (u.mirror || u.fizz) addPixel(u.mirror ? 4 : 5, team[i].position, 4.7);
+    });
+    if (s.shot && s.shot.k !== 4 && s.shot.k !== 5)
+      addPixel(s.shot.k, team[j].position, 2.4);
+  }
   let f = team[j],
     yaw = rot(pos),
     pitch = 0.44,
@@ -471,18 +511,30 @@ function board3(home = false, rolling = false) {
     pan.copy(z).multiplyScalar(0.42);
   }
   let zoom = (d) => {
-    radius = Math.min(135, Math.max(6, radius + d * (wide ? 5 : 1.75)));
+    radius = Math.min(260, Math.max(5, radius * Math.exp(d * 0.16)));
   };
   if (!home) {
     on(el, "contextmenu", (ev) => ev.preventDefault());
+    const touches = new Map();
+    const span = () => {
+      const [a, b] = [...touches.values()];
+      return Math.max(5, Math.hypot(a[0] - b[0], a[1] - b[1]));
+    };
     on(el, "pointerdown", (ev) => {
+      touches.set(ev.pointerId, [ev.clientX, ev.clientY]);
       drag = true;
       px = ev.clientX;
       py = ev.clientY;
       el.setPointerCapture(ev.pointerId);
     });
     on(el, "pointermove", (ev) => {
-      if (!drag) return;
+      if (!drag || !touches.has(ev.pointerId)) return;
+      const prev = touches.size === 2 ? span() : 0;
+      touches.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (prev) {
+        zoom(Math.log(prev / span()) / 0.16);
+        return;
+      }
       let dx = ev.clientX - px,
         dy = ev.clientY - py;
       manual = true;
@@ -498,7 +550,11 @@ function board3(home = false, rolling = false) {
       py = ev.clientY;
     });
     for (let a of ["pointerup", "pointercancel"])
-      on(el, a, () => (drag = false));
+      on(el, a, (ev) => {
+        touches.delete(ev.pointerId);
+        drag = touches.size > 0;
+        if (drag) [px, py] = touches.values().next().value;
+      });
     on(
       el,
       "wheel",
@@ -516,7 +572,7 @@ function board3(home = false, rolling = false) {
         wide = true;
         pitch = 1.51;
         yaw = Pi;
-        radius = 104;
+        radius = Math.max(100, Math.min(260, 112 / cam.aspect));
         pan.set(0, 0, 0);
       };
       $("#locate").onclick = () => {
@@ -529,6 +585,7 @@ function board3(home = false, rolling = false) {
       };
     }
   }
+  const toss = throwing ? mapThrow(e, places[pos], places[s.path[0]]) : null;
   let current = -1;
   if (!home && !rolling && !fork) {
     let path = trace(w, pos, s.item === 9 ? 3 : 6);
@@ -548,7 +605,26 @@ function board3(home = false, rolling = false) {
   loop((now, dt) => {
     start ??= now;
     let t = (now - start) * 0.001;
+    for (const { icon, v, h } of effects) {
+      icon.position.copy(v);
+      icon.position.y += h + 0.15 * Math.sin(t * 4);
+      if (h === 2.4) {
+        icon.position.x += 1.36 * Math.cos(yaw);
+        icon.position.z -= 1.36 * Math.sin(yaw);
+      }
+      icon.quaternion.copy(cam.quaternion);
+      icon.rotateZ(0.18 * Math.sin(t * 5));
+    }
     foam.position.x = Math.sin(t) * 0.45;
+    if (toss) {
+      toss(t);
+      if (t < 2.35) {
+        f.userData.tick(t, 0);
+        cut.value = 3.1;
+        return;
+      }
+      t -= 2.35;
+    }
     if (rolling) {
       let step = t / 0.44,
         n = Math.floor(step),
@@ -582,8 +658,12 @@ function board3(home = false, rolling = false) {
       f.rotation.y = rot(0) + 0.1;
       pan.set(2.06 * Math.cos(yaw), 0, -2.06 * Math.sin(yaw));
     }
+    if (!wide && !home && radius > 23)
+      pitch = Math.max(pitch, Math.min(1.37, 0.54 + (radius - 23) / 60));
     let target = wide ? new V.Vector3() : f.position.clone();
     target.add(pan);
+    target.x = Math.max(-65, Math.min(65, target.x));
+    target.z = Math.max(-52, Math.min(52, target.z));
     target.y += home ? 1.62 : 2.55;
     cam.position.set(
       target.x - radius * Math.sin(yaw) * Math.cos(pitch),
@@ -592,9 +672,9 @@ function board3(home = false, rolling = false) {
     );
     cam.lookAt(target);
     cut.value =
-      wide || fork || home || pitch > 0.95 ? 0 : Math.min(radius - 2.85, 13);
-    sc.fog.near = wide ? 105 : radius + 18;
-    sc.fog.far = wide ? 195 : radius + 85;
+      wide || fork || home || pitch > 0.95 ? 0 : Math.max(0, radius - 2.85);
+    sc.fog.near = wide ? radius + 15 : radius + 18;
+    sc.fog.far = wide ? radius + 110 : radius + 85;
   });
   return true;
 }

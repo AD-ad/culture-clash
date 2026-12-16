@@ -239,7 +239,7 @@ const names = [
 const maps = [
   [
     "Orbite",
-    "Traverse les astéroïdes. La comète donne 4 or et un quiz au choix.",
+    "Traverse les astéroïdes. La comète donne 2 or et un quiz au choix.",
     "#ad96ff",
   ],
   [
@@ -254,7 +254,7 @@ const maps = [
   ],
   [
     "Îles corail",
-    "Ouvre le coffre pour gagner entre 2 et 6 or et 25 pts.",
+    "Ouvre le coffre pour gagner entre 1 et 3 or et 25 pts.",
     "#55ebcd",
   ],
 ];
@@ -390,7 +390,7 @@ function lanes(s) {
     };
   });
 }
-const costs = [4, 4, 4, 4, 4, 10, 5, 3, 4, 3, 5, 4, 3];
+const costs = [4, 4, 4, 4, 4, 16, 5, 3, 4, 3, 5, 4, 3];
 const frozen = (s) => s.pause != null;
 const classes = ["Gardien", "Arcaniste", "Duelliste", "Filou", "Virtuose"],
   colors = ["#64dcff", "#b599ff", "#ff836c", "#56ebad", "#ffce5c"];
@@ -451,10 +451,10 @@ const items = [
   ["50/50", "Quiz au choix avec deux réponses."],
   ["Sablier", "Quiz au choix avec 8 secondes de plus."],
   ["Paratonnerre", "Bloque les pertes de lave, de malus et de mystère."],
-  ["Dé de poche", "Lance un dé de 1 à 3 pour viser une case proche."],
+  ["Dé de poche", "Dé de 1 à 3. +5 pts par unité au lancer."],
   ["Assurance", "Conserve ta série en cas de défaite."],
   ["Pari", "Victoire +35 pts. Défaite −15 pts, sans passer sous zéro."],
-  ["Bourse", "Récupère 5 or si tu gagnes, 2 sinon."],
+  ["Bourse", "Récupère 4 or si tu gagnes, 1 sinon."],
 ];
 const rand = (n) => Math.floor(Math.random() * n),
   mix = (a) => {
@@ -467,7 +467,7 @@ const rand = (n) => Math.floor(Math.random() * n),
   };
 const rank = (i) => Math.floor(i / 4),
   threshold = (s) =>
-    Math.max(100, Math.round((s.min * 0.55) / s.ps.length) * 100),
+    Math.max(300, Math.ceil((s.min * 0.85) / s.ps.length) * 100),
   actor = (s) =>
     s.phase === "consent" && s.confirmed?.[0]
       ? s.r
@@ -524,8 +524,90 @@ Quel pigment donne leur couleur verte aux feuilles ?|Chlorophylle|Mélanine|Caro
 Quel groupe comprend les salamandres ?|Amphibiens|Reptiles|Mammifères|Poissons
 De quelle famille botanique fait partie le bambou ?|Poacées|Rosacées|Fabacées|Astéracées`,
 ].map((t) => t.split("\n"));
-const themeList = names.slice(0, 6).concat(plusThemes);
 deck.push(...extraDeck);
+// Les distracteurs sont tirés uniquement dans la même famille.
+function collection12(category, prompt, source) {
+  const pairs = source.split(";").map((row) => row.split("~"));
+  pairs.forEach(([clue, answer], i) => {
+    const other = [...new Set(pairs.map((r) => r[1]))].filter(
+      (a) => a !== answer,
+    );
+    deck[category].push(
+      [
+        prompt.replace("%", clue),
+        answer,
+        ...[0, 1, 2].map((j) => other[(i * 3 + j) % other.length]),
+      ].join("|"),
+    );
+  });
+}
+collection12(
+  0,
+  "Qui interprète « % » ?",
+  "BALAFRES~Khali;Barbie~Jeune Morty;VSOP~Jwles;DEAD HAND FREESTYLE~Irko;LES AILES~Laylow;Queso~DEELEE S;2026~La Fève;ODIEUX~SAKI225;AM PM~Ateyaba;DAILY JUNKIE~Green Montana;LYCA & LEBARA~COEURCO;Septmille~LUCCI;Vis-à-vis avec Yvnnis~DEELEE S;Robot~Ajna;Manège~Teklam",
+);
+collection12(
+  0,
+  "Qui partage le morceau « % » ?",
+  "ADIBOU avec Jwles~8ruki;22 avec gapman~8ruki;SIGN avec Laylow~FKA twigs;YOLO avec 63OG~Ateyaba;La bombe avec Gen~H JeuneCrack;BÉNI avec Irko~Kinara;MON TEMPS avec twinsmatic~63OG;MAIS T KI avec NeS~BU$HI;Comme si j’étais la mer avec JeanJass~GAL;AL BABA BISTRO FREESTYLE avec Mairo~neophron",
+);
+collection12(
+  1,
+  "Qui a réalisé « % » ?",
+  "La Haine~Mathieu Kassovitz;Parasite~Bong Joon-ho;Get Out~Jordan Peele;Le Voyage de Chihiro~Hayao Miyazaki;Premier Contact~Denis Villeneuve;Cléo de 5 à 7~Agnès Varda;Titanic~James Cameron;Pulp Fiction~Quentin Tarantino;Moonlight~Barry Jenkins;Barbie~Greta Gerwig;In the Mood for Love~Wong Kar-wai;La Cité de Dieu (avec Kátia Lund)~Fernando Meirelles",
+);
+collection12(
+  1,
+  "Dans quel film rencontre-t-on % ?",
+  "Marty McFly~Retour vers le futur;Tyler Durden~Fight Club;Ellen Ripley~Alien;Travis Bickle~Taxi Driver;Maximus Decimus Meridius~Gladiator;Amélie Poulain~Le Fabuleux Destin d’Amélie Poulain;Keyser Söze~Usual Suspects;Vincent Vega~Pulp Fiction;Boo et Sulli~Monstres et Cie",
+);
+collection12(
+  2,
+  "Qui a créé « % » ?",
+  "Les Demoiselles d’Avignon~Pablo Picasso;La Nuit étoilée~Vincent van Gogh;Les Ménines~Diego Velázquez;Le Penseur~Auguste Rodin;La Persistance de la mémoire~Salvador Dalí;Les Nymphéas~Claude Monet;Impression, soleil levant~Claude Monet;American Gothic~Grant Wood;Le Fils de l’homme~René Magritte;La Jeune Fille à la perle~Johannes Vermeer",
+);
+collection12(
+  2,
+  "Qui a écrit « % » ?",
+  "L’Écume des jours~Boris Vian;Bel-Ami~Guy de Maupassant;Les Fleurs du mal~Charles Baudelaire;1984~George Orwell;Germinal~Émile Zola;L’Étranger~Albert Camus;Frankenstein~Mary Shelley;Le Comte de Monte-Cristo~Alexandre Dumas;La Peste~Albert Camus;Jane Eyre~Charlotte Brontë",
+);
+collection12(
+  3,
+  "En quelle année a eu lieu % ?",
+  "la bataille de Waterloo~1815;le sacre de Napoléon Ier~1804;la bataille de Marignan~1515;le premier pas humain sur la Lune~1969;la signature de l’armistice de la Grande Guerre~1918;le début de la Première Guerre mondiale~1914;la chute de Constantinople~1453;la proclamation de la IIIe République française~1870;le naufrage du Titanic~1912;la réunification allemande~1990;la signature du traité de Maastricht~1992;la bataille de Hastings~1066;la révolution des Œillets au Portugal~1974;la crise des missiles de Cuba~1962;la bataille de Verdun~1916;la première élection de Nelson Mandela à la présidence sud-africaine~1994",
+);
+collection12(
+  4,
+  "Quelle ville est traversée par % ?",
+  "la Tamise~Londres;le Tage~Lisbonne;le Tibre~Rome;la Vltava (Moldau)~Prague;la Seine~Paris;le Manzanares~Madrid;le Danube~Budapest;le Nil~Le Caire;la Spree~Berlin;la Liffey~Dublin",
+);
+collection12(
+  4,
+  "Dans quel pays se trouve % ?",
+  "la ville de Porto~Portugal;le site de Pétra~Jordanie;le temple d’Angkor Vat~Cambodge;la cité de Dubrovnik~Croatie;le mont Fuji~Japon;la ville de Medellín~Colombie;la cité de Tombouctou~Mali;la ville de Fès~Maroc;le salar d’Uyuni~Bolivie;la ville de Québec~Canada",
+);
+collection12(
+  5,
+  "Quel élément a pour symbole % ?",
+  "Au~Or;Ag~Argent;Fe~Fer;Na~Sodium;Cu~Cuivre;He~Hélium;Hg~Mercure;O~Oxygène;W~Tungstène;Sn~Étain",
+);
+collection12(
+  5,
+  "Quelle unité mesure % ?",
+  "une puissance~Watt;une fréquence~Hertz;une force~Newton;une énergie~Joule;une tension électrique~Volt;une pression~Pascal;une résistance électrique~Ohm;une intensité électrique~Ampère;une charge électrique~Coulomb",
+);
+collection12(
+  6,
+  "Dans quel sport retrouve-t-on % ?",
+  "le maillot jaune du Tour de France~Cyclisme;le lancer franc à un point~Basket-ball;un ippon sur un tatami olympique~Judo;le Tournoi des Six Nations~Rugby à XV;le maillot de libero au filet~Volley-ball;les épreuves du concours complet équestre~Équitation;le birdie sur un par 4~Golf;la nage papillon~Natation;la règle des trois prises au bâton~Baseball;le tournoi de Wimbledon~Tennis;le maillot à pois du Tour~Cyclisme;la Coupe Stanley~Hockey sur glace",
+);
+collection12(
+  7,
+  "Quel arbre produit % ?",
+  "les faînes~Hêtre;les samares doubles en hélice~Érable;les olives~Olivier;les cabosses de cacao~Cacaoyer;les pistaches~Pistachier;les dattes~Palmier dattier;les noisettes~Noisetier;les châtaignes~Châtaignier;les noix de cajou~Anacardier;les prunes~Prunier",
+);
+
+const themeList = names.slice(0, 6).concat(plusThemes);
 const difficulty = ["Facile", "Intermédiaire", "Hardcore"];
 const secondsFor = (s) => [26, 20, 12][s.level];
 const rare = ["Commun", "Rare", "Épique", "Légendaire"];
@@ -555,7 +637,7 @@ function effect11(i) {
     [16 + 5 * a, " pts si série de 2 ou plus"],
     [15 + 6 * a, " pts si quiz réussi"],
     [14 + 4 * a, " pts de victoire si derrière au score"],
-    [9 + 3 * a, " pts garantis"],
+    [9 + 3 * a, " pts au lancer"],
   ][n];
 }
 for (let i = 13; i < 40; i++) {
@@ -598,6 +680,18 @@ const dilemmas = [
   "Pour tes vacances ?|Festival|Road trip",
   "La meilleure revanche ?|Un duel|Un quiz",
 ];
+function question12(s, bank) {
+  const recent = (s.pool.seen ??= []);
+  const used = new Set(recent);
+  const rest = bank.filter((x) => !used.has(x));
+  const line = rest.length
+    ? rest[rand(rest.length)]
+    : bank.reduce((a, b) => (recent.indexOf(a) < recent.indexOf(b) ? a : b));
+  const i = recent.indexOf(line);
+  if (i >= 0) recent.splice(i, 1);
+  recent.push(line);
+  return line;
+}
 function openBar(s, now) {
   if (s.variant !== 4 || s.turn % s.ps.length || !s.ps.some((p) => !p.bot))
     return;
@@ -611,11 +705,7 @@ function openBar(s, now) {
     q = "Quel signe vas-tu jouer ?";
     opts = ["Pierre", "Feuille", "Ciseaux"];
   } else {
-    if (!s.pool.trivia?.length)
-      s.pool.trivia = mix(
-        deck.flat().filter((line) => line.split("|").length === 5),
-      );
-    [q, right, ...opts] = s.pool.trivia.pop().split("|");
+    [q, right, ...opts] = question12(s, deck.flat()).split("|");
     opts = mix([right, ...opts]);
   }
   s.phase = "bar";
@@ -697,8 +787,108 @@ function join(s, x) {
       .slice(0, 14) || heroes[x.id];
   if (s.ps.some((a) => a.n.toLowerCase() === n.toLowerCase()))
     throw Error("Pseudo déjà pris.");
-  s.ps.push({ id: x.id, n, pts: 0, g: 6, pos: 0, st: 0, fail: 0 });
+  s.ps.push({ id: x.id, n, pts: 0, g: 5, pos: 0, st: 0, fail: 0 });
 }
+const zinc = [
+  ["Dédicace", 0, "Distribue 1 gorgée virtuelle au rival de ton choix."],
+  [
+    "Batte du Zinc",
+    3,
+    "Envoie 3 gorgées au rival le plus proche en nombre de cases. À égalité, choisis.",
+  ],
+  [
+    "Bouteille brisée",
+    2,
+    "Pose un piège à confettis ici. Le premier rival à traverser cette case reçoit 3 gorgées. Un piège actif par joueur.",
+  ],
+  [
+    "Clan Campbell",
+    4,
+    "Tournée générale ! Distribue 1 gorgée à chaque rival, ou 2 si vous êtes deux.",
+  ],
+  [
+    "Seringue de Stalingrad",
+    2,
+    "Bouclier néon. Renvoie le prochain envoi à son auteur, une seule fois.",
+  ],
+  [
+    "Boost alcool & soda",
+    3,
+    "Envoie 1 gorgée au rival choisi et gagne 6 secondes sur ton prochain quiz individuel.",
+  ],
+];
+function nearby(s, i) {
+  const nodes = worlds[s.map].nodes,
+    adj = nodes.map((n) => [...n.ways]);
+  nodes.forEach((n, j) => n.ways.forEach((k) => adj[k].push(j)));
+  const q = [s.ps[i].pos],
+    d = [];
+  d[q[0]] = 0;
+  for (const v of q)
+    for (const k of adj[v])
+      if (d[k] == null) {
+        q.push(k);
+        d[k] = d[v] + 1;
+      }
+  return s.ps
+    .map((p, j) => ({ j, d: d[p.pos] }))
+    .filter((x) => x.j !== i)
+    .sort((a, b) => a.d - b.d);
+}
+function serve(s, from, to, n) {
+  const bounce = s.ps[to].mirror;
+  if (bounce) {
+    delete s.ps[to].mirror;
+    [from, to] = [to, from];
+  }
+  const u = s.ps[from],
+    v = s.ps[to];
+  u.sent = (u.sent || 0) + n;
+  v.taken = (v.taken || 0) + n;
+  return (bounce ? "Renvoi ! " : "") + u.n + " → " + v.n + " +" + n;
+}
+function useZinc(s, i, x, now, check) {
+  const p = s.ps[i],
+    k = x?.k,
+    j = x?.j;
+  check(
+    s.variant === 4 &&
+      !s.shot &&
+      Number.isInteger(k) &&
+      !!zinc[k] &&
+      p.g >= zinc[k][1],
+  );
+  if ([0, 1, 5].includes(k)) {
+    check(Number.isInteger(j) && !!s.ps[j] && j !== i);
+    if (k === 1) {
+      const ds = nearby(s, i);
+      check(ds.some((v) => v.j === j && v.d === ds[0].d));
+    }
+  }
+  if (k === 2) check(!s.ps.some((u) => u.trap === p.pos) && p.trap == null);
+  if (k === 4) check(!p.mirror);
+  if (k === 5) check(!p.fizz);
+  p.g -= zinc[k][1];
+  s.since = now;
+  let effects = [];
+  if (k === 2) {
+    p.trap = p.pos;
+    effects.push(p.n + " · Piège posé");
+  } else if (k === 4) {
+    p.mirror = true;
+    effects.push(p.n + " · Renvoi armé");
+  } else if (k === 3)
+    s.ps.forEach((_, a) => {
+      if (a !== i) effects.push(serve(s, i, a, s.ps.length === 2 ? 2 : 1));
+    });
+  else {
+    effects.push(serve(s, i, j, k === 1 ? 3 : 1));
+    if (k === 5) p.fizz = true;
+  }
+  s.shot = { k, info: effects.join(" • ") };
+  s.lastShot = zinc[k][0] + " · " + s.shot.info;
+}
+
 function step(s, i, a, x, now = Date.now()) {
   const check = (b) => {
       if (!b) throw Error("Action indisponible.");
@@ -753,6 +943,7 @@ function step(s, i, a, x, now = Date.now()) {
     resume();
     s.until = null;
     s.confirmed = null;
+    delete s.shot;
     s.turn++;
     s.phase = s.turn % N === 0 && now >= s.end ? "end" : "board";
     s.item = null;
@@ -844,11 +1035,11 @@ function step(s, i, a, x, now = Date.now()) {
     let deep = false;
     if (c === 0) {
       s.rapCount = (s.rapCount || 0) + 1;
-      deep = s.rapCount % 5 === 0;
+      deep = s.rapCount % 3 === 0;
     }
-    let [q, right, ...bad] = (
-      deep ? draw(88, underground) : draw(10 + c, deck[c])
-    ).split("|");
+    let [q, right, ...bad] = question12(s, deep ? underground : deck[c]).split(
+      "|",
+    );
     let opts = mix([
       right,
       ...mix(bad).slice(
@@ -875,7 +1066,9 @@ function step(s, i, a, x, now = Date.now()) {
         ? effect11(s.item)[0] * 1000
         : 0) +
       (p.id === 4 ? 6000 : 0) +
-      (s.item === 7 ? 8000 : 0);
+      (s.item === 7 ? 8000 : 0) +
+      (p.fizz ? 6000 : 0);
+    delete p.fizz;
     return;
   }
   const gain = (u, win, tie = false) => reward(s, now, f, u, win, tie);
@@ -884,6 +1077,7 @@ function step(s, i, a, x, now = Date.now()) {
     phase("result");
   }
   if (f === "board") {
+    if (a === "zinc") return useZinc(s, i, x, now, check);
     if (a === "buy") {
       check(
         s.item == null &&
@@ -911,7 +1105,21 @@ function step(s, i, a, x, now = Date.now()) {
     s.origin = p.pos;
     s.d = 1 + rand(s.item === 9 ? 3 : 6);
     s.event = "Dé " + s.d + " • ";
-    if (p.id === 14) p.g++;
+    if (p.id === 14) {
+      p.g++;
+      s.event += "Kits +1 or • ";
+    }
+    const bonus =
+      s.item === 9
+        ? s.d * 5
+        : s.item >= 13 && (s.item - 13) % 9 === 8
+          ? effect11(s.item)[0]
+          : 0;
+    if (bonus) {
+      p.pts += bonus;
+      s.event += items[s.item][0] + " +" + bonus + " pts • ";
+    }
+    s.rollNote = s.event;
     move(s.d, 0);
     return;
   }
@@ -925,6 +1133,15 @@ function step(s, i, a, x, now = Date.now()) {
   function move(n, dir) {
     s.path = trace(s.map, p.pos, n, dir);
     p.pos = s.path.at(-1);
+    if (s.variant === 4)
+      for (const v of s.path)
+        ps.forEach((u, j) => {
+          if (j !== t && u.trap === v) {
+            delete u.trap;
+            s.lastShot = "Confettis ! " + serve(s, j, t, 3);
+            s.event += s.lastShot + " • ";
+          }
+        });
     if (routes[s.map][p.pos] === 11) {
       s.left = Math.max(1, n - s.path.length);
       s.event += worlds[s.map].nodes[p.pos].name;
@@ -946,8 +1163,8 @@ function step(s, i, a, x, now = Date.now()) {
       c = 10;
     }
     if (c === 12) {
-      p.g += 4;
-      s.event += "· +4 or";
+      p.g += 2;
+      s.event += "· +2 or";
       c = 10;
     }
     if (c === 13) {
@@ -963,7 +1180,7 @@ function step(s, i, a, x, now = Date.now()) {
       c = 10;
     }
     if (c === 15) {
-      let gold = 2 + rand(5);
+      let gold = 1 + rand(3);
       p.pts += 25;
       p.g += gold;
       s.event += "· +25 pts et +" + gold + " or";
@@ -972,8 +1189,8 @@ function step(s, i, a, x, now = Date.now()) {
     if (c === 8) {
       let m = rand(4);
       if (safe && m === 2) m = 3;
-      s.event += ["· +5 or", "· +50 pts", "· −2 or", "· +3 or et +25 pts"][m];
-      p.g = Math.max(0, p.g + [5, 0, -2, 3][m]) + (p.id === 13 ? 5 : 0);
+      s.event += ["· +3 or", "· +50 pts", "· −2 or", "· +1 or et +25 pts"][m];
+      p.g = Math.max(0, p.g + [3, 0, -2, 1][m]) + (p.id === 13 ? 5 : 0);
       p.pts += [0, 50, 0, 25][m] + (p.id === 7 ? 32 : 0);
       c = 10;
     }
@@ -988,7 +1205,7 @@ function step(s, i, a, x, now = Date.now()) {
       }
       c = rand(6);
     }
-    if (s.variant === 4 && c === 6 && !p.bot) {
+    if (s.variant === 4 && c === 6 && !p.bot && ![1, 6, 7].includes(s.item)) {
       s.task = draw(93, partyTasks);
       s.test = "task";
       phase("brief");
@@ -1004,7 +1221,7 @@ function step(s, i, a, x, now = Date.now()) {
       s.seed = rand(1000000);
       s.kind = draw(7, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
       phase("pick");
-    } else quiz(c < 6 && rand(7) === 0 ? 6 + rand(2) : c);
+    } else quiz(c);
     return;
   }
   if (f === "choose") {
@@ -1137,13 +1354,22 @@ function botAction(s, now = Date.now()) {
   if (!p?.bot || !botDelay(s) || now - s.since < botDelay(s) - 100)
     throw Error("Tour indisponible.");
   if (f === "board") {
+    if (s.variant === 4 && !s.shot && s.ps.some((u) => !u.bot)) {
+      const j = nearby(s, i)[0].j;
+      const opts = [0, 0];
+      if (p.g >= 3) opts.push(1);
+      if (!p.mirror && p.g >= 2) opts.push(4);
+      if (p.g >= 4 && s.ps.length > 2) opts.push(3);
+      if (p.g >= 3 && !p.fizz) opts.push(5);
+      return act("zinc", { k: opts[rand(opts.length)], j });
+    }
     let k = rank(p.id),
       legend = p.pts >= threshold(s) && !p.legend;
     if (s.item == null) {
-      if (legend && p.g >= 10) return act("buy", 5);
+      if (legend && p.g >= costs[5]) return act("buy", 5);
       if (
         !legend &&
-        (p.legend || p.pts + 160 < threshold(s) || p.g >= 14) &&
+        (p.legend || p.pts + 160 < threshold(s) || p.g >= 21) &&
         p.g >= 4
       ) {
         if (
@@ -1207,7 +1433,7 @@ function reward(s, now, f, u, win, tie = false) {
   let b = u.id,
     h = u === p ? s.item : null,
     pts = win ? 100 : tie ? 50 : 0,
-    g = win ? 4 : 2;
+    g = win ? 2 : tie ? 1 : 0;
   if (win) {
     u.st++;
     pts += Math.min(60, (u.st - 1) * 20) * (h === 4 ? 1.5 : 1);
@@ -1238,7 +1464,7 @@ function reward(s, now, f, u, win, tie = false) {
     if (h === 0) pts += 32;
   }
   if (h === 11) pts += win ? 35 : tie ? 0 : -Math.min(15, u.pts);
-  if (h === 12) g += win ? 5 : 2;
+  if (h === 12) g += win ? 4 : 1;
   if (h === 5) pts += win ? 90 : 30;
   if (b === 11 && f === "duel") pts += 18;
   if (h >= 13) {
@@ -1254,7 +1480,7 @@ function reward(s, now, f, u, win, tie = false) {
         win && u.st >= 2,
         win && f === "quiz",
         win && s.behind.includes(t),
-        true,
+        false,
       ][n]
     )
       pts += q;
@@ -1272,6 +1498,7 @@ function reward(s, now, f, u, win, tie = false) {
   u.g += g;
   return (
     u.n +
+    (h != null ? " · " + items[h][0] : "") +
     (pts < 0 ? "  " : "  +") +
     pts +
     " pts · +" +
@@ -1680,7 +1907,13 @@ function paintHero(el, p) {
 }
 
 ;
-let quality11 = localStorage.getItem("cc-quality") || "Normal";
+let quality11 =
+  localStorage.getItem("cc-quality") ||
+  (navigator.hardwareConcurrency <= 4 ||
+  navigator.deviceMemory <= 4 ||
+  innerWidth < 760
+    ? "Éco"
+    : "Normal");
 function badge11(parent, text, x, y, z, f = "#ffffff", width = 3) {
   let cn = document.createElement("canvas");
   cn.width = 512;
@@ -1773,7 +2006,8 @@ function valley(e, w) {
   let sky = [0x55468a, 0xffac79, 0x6f75b4, 0x96ddff][w];
   sc.background = new V.Color(sky);
   sc.fog = new V.Fog(sky, 25, 103);
-  cam.far = 350;
+  cam.far = 450;
+  cam.updateProjectionMatrix();
   const ground = ["#7868af", "#784347", "#647998", "#81c850"][w],
     rock = ["#514984", "#52323b", "#424570", "#a76a43"][w],
     sea = ["#403566", "#ff6529", "#3a6693", "#29c4d2"][w];
@@ -1889,6 +2123,24 @@ function valley(e, w) {
       box(x + dir * 2.53, y + 2, z, 0.24, 0.99, 1.1, "#ffdc62");
     }
   }
+  function distRoute(x, z) {
+    let d = Infinity;
+    for (const [i, j] of worlds[w].edges) {
+      const a = places[i],
+        b = places[j],
+        dx = b.x - a.x,
+        dz = b.z - a.z;
+      const t = Math.max(
+        0,
+        Math.min(
+          1,
+          ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1),
+        ),
+      );
+      d = Math.min(d, (x - a.x - t * dx) ** 2 + (z - a.z - t * dz) ** 2);
+    }
+    return d;
+  }
   let houses = [],
     gap = (x, z) =>
       Math.abs(x + 17 + Math.sin(z * 0.145) * 4) < 3.15 ||
@@ -1896,10 +2148,7 @@ function valley(e, w) {
   for (let x = -58; x < 59; x += 2)
     for (let z = -42; z < 43; z += 2) {
       let y = Math.floor(H(x, z) * 2) / 2,
-        d = places.reduce(
-          (r, p) => Math.min(r, (p.x - x) ** 2 + (p.z - z) ** 2),
-          9999,
-        );
+        d = distRoute(x, z);
       if (
         gap(x, z) ||
         Math.abs(z) > 37 + Math.sin(x * 0.2) * 4 ||
@@ -1907,7 +2156,7 @@ function valley(e, w) {
         (w === 0 && d > 36)
       )
         continue;
-      box(x, (y - 2.6) / 2, z, 2, y + 2.6, 2, rock, 59, 0.8 + R() * 0.24);
+      box(x, (y - 3.04) / 2, z, 2, y + 2.16, 2, rock, 59, 0.8 + R() * 0.24);
       box(x, y - 0.22, z, 2, 0.44, 2, ground, 55, 0.8 + R() * 0.35);
       if (d < 6 || Math.hypot(x + 44, z - 12) < 6.7) continue;
       if (Math.hypot(x - places[0].x, z - places[0].z) < 10) {
@@ -1932,7 +2181,7 @@ function valley(e, w) {
       let q = R();
       if (
         w >= 2 &&
-        d > 24 &&
+        d > 55 &&
         d < 105 &&
         q < 0.11 &&
         houses.every((a) => Math.hypot(x - a[0], z - a[1]) > 9)
@@ -1942,7 +2191,7 @@ function valley(e, w) {
         continue;
       }
       if (houses.some((a) => Math.hypot(x - a[0], z - a[1]) < 4.2)) continue;
-      if (d > 15 && q > 0.84) {
+      if (d > 25 && q > 0.84) {
         if (w < 2) {
           box(x, y + 1, z, 1.5, 2.5, 1.5, rock);
           box(x, y + 2.6, z, 0.82, 1, 0.82, w ? "#f95623" : "#bd9fff");
@@ -1967,7 +2216,7 @@ function valley(e, w) {
         }
     }
   // Porte de la mine, lampes et contreforts près du village
-  let X = -44,
+  let X = distRoute(-44, 12) > 100 ? -44 : -62,
     Z = 12,
     Y = H(X, Z);
   for (let l = 0; l < 7; l++) {
@@ -1999,19 +2248,20 @@ function valley(e, w) {
       yaw = Math.atan2(v.x, v.z),
       bridge = gap((a.x + b.x) / 2, (a.z + b.z) / 2);
     for (let t = 0; t < 10; t++) {
-      let p = a.clone().lerp(b, t / 10),
+      let p = a.clone().lerp(b, (t + 0.5) / 10),
         dx = Math.sin(yaw),
         dz = Math.cos(yaw);
       let pt = (u, l) => [
         p.x + dz * u + dx * l,
-        p.y - 0.33,
+        p.y - 0.33 - (l * (b.y - a.y)) / Math.max(0.1, Math.hypot(v.x, v.z)),
         p.z - dx * u + dz * l,
       ];
+      const half = Math.hypot(v.x, v.z) / 20;
       B.face(
-        pt(-1.28, 0.27),
-        pt(1.28, 0.27),
-        pt(1.28, -0.27),
-        pt(-1.28, -0.27),
+        pt(-1.28, half),
+        pt(1.28, half),
+        pt(1.28, -half),
+        pt(-1.28, -half),
         bridge ? "#ac6238" : "#f6ce8e",
         0.82 + R() * 0.19,
       );
@@ -2035,6 +2285,7 @@ function valley(e, w) {
     box(x, y - 0.096, z, 2.75, 0.18, 2.75, "#fff0c4");
     let m = new V.Mesh(geo, mats[k]);
     m.position.copy(p);
+    m.position.y += 0.023;
     sc.add(m);
   });
   let terrain = B.mesh(sc),
@@ -2070,7 +2321,7 @@ function valley(e, w) {
   };
   return { places, foam, cut };
 }
-function board3(home = false, rolling = false) {
+function board3(home = false, rolling = false, throwing = false) {
   let el = $("#map");
   if (!V || !el) return false;
   let e,
@@ -2116,6 +2367,22 @@ function board3(home = false, rolling = false) {
       );
     return f;
   });
+  const effects = [];
+  if (!home && s.variant === 4) {
+    function addPixel(k, v, h) {
+      const icon = part11(sc, 0, 0, 0, (_, put) =>
+        pixelArt(k, (x, y, c) => put(x - 4, 4 - y, 0, c)),
+      );
+      icon.scale.setScalar(0.125);
+      effects.push({ icon, v, h });
+    }
+    ps.forEach((u, i) => {
+      if (u.trap != null) addPixel(2, places[u.trap], 1.2);
+      if (u.mirror || u.fizz) addPixel(u.mirror ? 4 : 5, team[i].position, 4.7);
+    });
+    if (s.shot && s.shot.k !== 4 && s.shot.k !== 5)
+      addPixel(s.shot.k, team[j].position, 2.4);
+  }
   let f = team[j],
     yaw = rot(pos),
     pitch = 0.44,
@@ -2153,18 +2420,30 @@ function board3(home = false, rolling = false) {
     pan.copy(z).multiplyScalar(0.42);
   }
   let zoom = (d) => {
-    radius = Math.min(135, Math.max(6, radius + d * (wide ? 5 : 1.75)));
+    radius = Math.min(260, Math.max(5, radius * Math.exp(d * 0.16)));
   };
   if (!home) {
     on(el, "contextmenu", (ev) => ev.preventDefault());
+    const touches = new Map();
+    const span = () => {
+      const [a, b] = [...touches.values()];
+      return Math.max(5, Math.hypot(a[0] - b[0], a[1] - b[1]));
+    };
     on(el, "pointerdown", (ev) => {
+      touches.set(ev.pointerId, [ev.clientX, ev.clientY]);
       drag = true;
       px = ev.clientX;
       py = ev.clientY;
       el.setPointerCapture(ev.pointerId);
     });
     on(el, "pointermove", (ev) => {
-      if (!drag) return;
+      if (!drag || !touches.has(ev.pointerId)) return;
+      const prev = touches.size === 2 ? span() : 0;
+      touches.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (prev) {
+        zoom(Math.log(prev / span()) / 0.16);
+        return;
+      }
       let dx = ev.clientX - px,
         dy = ev.clientY - py;
       manual = true;
@@ -2180,7 +2459,11 @@ function board3(home = false, rolling = false) {
       py = ev.clientY;
     });
     for (let a of ["pointerup", "pointercancel"])
-      on(el, a, () => (drag = false));
+      on(el, a, (ev) => {
+        touches.delete(ev.pointerId);
+        drag = touches.size > 0;
+        if (drag) [px, py] = touches.values().next().value;
+      });
     on(
       el,
       "wheel",
@@ -2198,7 +2481,7 @@ function board3(home = false, rolling = false) {
         wide = true;
         pitch = 1.51;
         yaw = Pi;
-        radius = 104;
+        radius = Math.max(100, Math.min(260, 112 / cam.aspect));
         pan.set(0, 0, 0);
       };
       $("#locate").onclick = () => {
@@ -2211,6 +2494,7 @@ function board3(home = false, rolling = false) {
       };
     }
   }
+  const toss = throwing ? mapThrow(e, places[pos], places[s.path[0]]) : null;
   let current = -1;
   if (!home && !rolling && !fork) {
     let path = trace(w, pos, s.item === 9 ? 3 : 6);
@@ -2230,7 +2514,26 @@ function board3(home = false, rolling = false) {
   loop((now, dt) => {
     start ??= now;
     let t = (now - start) * 0.001;
+    for (const { icon, v, h } of effects) {
+      icon.position.copy(v);
+      icon.position.y += h + 0.15 * Math.sin(t * 4);
+      if (h === 2.4) {
+        icon.position.x += 1.36 * Math.cos(yaw);
+        icon.position.z -= 1.36 * Math.sin(yaw);
+      }
+      icon.quaternion.copy(cam.quaternion);
+      icon.rotateZ(0.18 * Math.sin(t * 5));
+    }
     foam.position.x = Math.sin(t) * 0.45;
+    if (toss) {
+      toss(t);
+      if (t < 2.35) {
+        f.userData.tick(t, 0);
+        cut.value = 3.1;
+        return;
+      }
+      t -= 2.35;
+    }
     if (rolling) {
       let step = t / 0.44,
         n = Math.floor(step),
@@ -2264,8 +2567,12 @@ function board3(home = false, rolling = false) {
       f.rotation.y = rot(0) + 0.1;
       pan.set(2.06 * Math.cos(yaw), 0, -2.06 * Math.sin(yaw));
     }
+    if (!wide && !home && radius > 23)
+      pitch = Math.max(pitch, Math.min(1.37, 0.54 + (radius - 23) / 60));
     let target = wide ? new V.Vector3() : f.position.clone();
     target.add(pan);
+    target.x = Math.max(-65, Math.min(65, target.x));
+    target.z = Math.max(-52, Math.min(52, target.z));
     target.y += home ? 1.62 : 2.55;
     cam.position.set(
       target.x - radius * Math.sin(yaw) * Math.cos(pitch),
@@ -2274,9 +2581,9 @@ function board3(home = false, rolling = false) {
     );
     cam.lookAt(target);
     cut.value =
-      wide || fork || home || pitch > 0.95 ? 0 : Math.min(radius - 2.85, 13);
-    sc.fog.near = wide ? 105 : radius + 18;
-    sc.fog.far = wide ? 195 : radius + 85;
+      wide || fork || home || pitch > 0.95 ? 0 : Math.max(0, radius - 2.85);
+    sc.fog.near = wide ? radius + 15 : radius + 18;
+    sc.fog.far = wide ? radius + 110 : radius + 85;
   });
   return true;
 }
@@ -3492,7 +3799,7 @@ function sceneMap() {
     cap(maps[s.map][0]) +
     '<div class="bar"><button class="small" id="zout">−</button><button class="small" id="zin">+</button><button class="small" id="locate">Mon pion</button><button class="small" id="pivot">Tourner</button><button class="small" id="reset">Vue globale</button></div></div>' +
     map +
-    '<small>Maintiens et glisse pour tourner la caméra · Molette pour zoomer</small><p class="center">' +
+    '<small>Glisse pour tourner · Clic droit pour explorer · Molette ou pincement pour zoomer</small><p class="center">' +
     maps[s.map][1] +
     "</p></div>"
   );
@@ -3545,7 +3852,7 @@ const book = [
   ],
   [
     "Enchaîne les victoires",
-    "Une victoire vaut 100 points et 4 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 2 or et coupe la série. Un duel nul donne 50 points et 2 or à chacun.",
+    "Une victoire vaut 100 points et 2 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 0 or et coupe la série. Un duel nul donne 50 points et 1 or à chacun.",
     "05 / Séries",
   ],
   [
@@ -3555,7 +3862,7 @@ const book = [
   ],
   [
     "Équipe ton champion",
-    "Tu commences avec 6 or. Avant chaque lancer, achète au maximum un objet pour ce tour. Chaque objet ajoute un accessoire visible jusqu’au podium. Ton objet de classe est exclusif. L’objet légendaire Éclipse se débloque au seuil affiché et coûte 10 or. Tu peux l’utiliser une fois par partie.",
+    "Tu commences avec 5 or. Avant chaque lancer, achète au maximum un objet pour ce tour. Chaque objet ajoute un accessoire visible jusqu’au podium. Ton objet de classe est exclusif. L’objet légendaire Éclipse se débloque au seuil affiché et coûte 16 or. Tu peux l’utiliser une fois par partie.",
     "07 / Boutique",
   ],
   [
@@ -3685,13 +3992,21 @@ function selectHero() {
       cap("20 champions • 5 classes") +
       '<h2>Choisis ton <em>main</em></h2><div class="roster">' +
       heroes
-        .map((h, j) =>
-          btn(
-            art(j) + h,
-            "focusHero(" + j + ")",
-            "portrait",
-            taken.includes(j),
-          ),
+        .map(
+          (h, j) =>
+            (j % 4 === 0
+              ? '<div class="roleName" style="color:' +
+                colors[rank(j)] +
+                '">' +
+                classes[rank(j)] +
+                "</div>"
+              : "") +
+            btn(
+              art(j) + h,
+              "focusHero(" + j + ")",
+              "portrait",
+              taken.includes(j),
+            ),
         )
         .join("") +
       '</div></div><div class="card stack"><div id="focus"></div><input maxlength="14" placeholder="Ton pseudo" value="' +
@@ -3809,7 +4124,7 @@ function lobby() {
           "</div><small>Éclipse • " +
           (s.ps.length < 2
             ? "seuil calculé dès 2 joueurs"
-            : threshold(s) + " pts + 10 or") +
+            : threshold(s) + " pts + 16 or") +
           "</small>" +
           go(
             "Lancer la partie →",
@@ -4086,24 +4401,50 @@ const score = () =>
     )
     .join("") +
   "</div>";
-function shop() {
-  let p = s.ps[actor(s)];
+function shop(pg = 0, filter = -1) {
+  const pocket = innerWidth <= 760;
+  const p = s.ps[actor(s)],
+    role = rank(p.id);
+  const group = (k) =>
+    k < 5
+      ? k
+      : k === 5
+        ? 6
+        : k < 13
+          ? 5
+          : [0, 2, 3, 1, 0, 4, 1, 3, 4][(k - 13) % 9];
+  const visible = [role, ...Array.from({ length: 35 }, (_, i) => i + 5)]
+    .filter((k) => filter === -1 || group(k) === filter)
+    .sort((a, b) => costs[a] - costs[b] || a - b);
+  const size = pocket ? 3 : 40,
+    total = Math.ceil(visible.length / size);
+  const pager = (arrow, n) =>
+    btn(arrow, "shop(" + n + "," + filter + ")", "", n < 0 || n >= total);
+  if (dlg.open) dlg.close();
   dlg.innerHTML =
-    '<div class="stack">' +
-    cap(p.g + " or disponibles") +
-    '<h2>Boutique</h2><small>Effet pour ce tour • Style persistant · Deux emplacements différents de la même collection donnent +5 pts si victoire au nouvel achat</small><div class="wares">' +
-    [
-      rank(p.id),
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      ...Array.from({ length: 27 }, (_, i) => 13 + i),
-      5,
-    ]
+    '<div class="stack market"><div class="row">' +
+    cap("Boutique · " + p.g + " or") +
+    btn("Retour", "closeBox()", "small") +
+    '</div><div class="filters"><select aria-label="Classe des objets" onchange="shop(0,+this.value)">' +
+    ["Tout · prix croissant", ...classes, "Universel", "Légendaire"]
+      .map(
+        (x, i) =>
+          '<option value="' +
+          (i - 1) +
+          '" ' +
+          (i - 1 === filter ? "selected" : "") +
+          ">" +
+          x +
+          "</option>",
+      )
+      .join("") +
+    "</select>" +
+    (total > 1
+      ? pager("‹", pg - 1) + (pg + 1) + "/" + total + pager("›", pg + 1)
+      : "") +
+    '</div><small>Effet ce tour · Style permanent · +5 pts si victoire avec deux pièces de la même collection à l’achat.</small><div class="wares">' +
+    visible
+      .slice(pg * size, (pg + 1) * size)
       .map((k) => {
         let cost = costs[k];
         return act(
@@ -4114,6 +4455,8 @@ function shop() {
             " • " +
             cost +
             " or</strong><br><small>" +
+            (classes[group(k)] || (k === 5 ? "Éclipse" : "Universel")) +
+            " · " +
             styles[k] +
             " · " +
             rare[k === 5 ? 3 : k < 13 ? 0 : bonus11(k) + 1] +
@@ -4132,9 +4475,7 @@ function shop() {
         );
       })
       .join("") +
-    "</div>" +
-    btn("Retour", "closeBox()") +
-    "</div>";
+    "</div></div>";
   const observer = new IntersectionObserver(
     (entries) => {
       for (let v of entries)
@@ -4204,6 +4545,7 @@ function render() {
                 " pts</div>",
             )
             .join("") +
+          (s.variant === 4 ? nightRank() : "") +
           go("Nouvelle partie", "leave()"),
       ),
     );
@@ -4222,6 +4564,9 @@ function render() {
       cap("Manche " + (1 + Math.floor(s.turn / s.ps.length))) +
       '<b id="time"></b>' +
       (me === 0 ? btn("Finir", "endBox()", "small") : "") +
+      (s.variant === 4 && f !== "board"
+        ? btn("Scores", "showNight()", "small rankBtn")
+        : "") +
       "</div><br>" +
       score(),
     head = cap(
@@ -4238,6 +4583,7 @@ function render() {
       '<div class="split">' +
       sceneMap() +
       '<div class="card stack">' +
+      (s.variant === 4 ? clubDock(i, own, head) : "") +
       head +
       '<div class="outfit"><canvas width="300" height="252" id="avatar"></canvas><div><h2>' +
       heroes[p.id] +
@@ -4274,7 +4620,7 @@ function render() {
     b =
       '<div class="split">' +
       sceneMap() +
-      '<div class="card stack">' +
+      '<div class="card stack routeBox">' +
       head +
       event +
       "<h2>Ta route</h2><p>" +
@@ -4311,7 +4657,8 @@ function render() {
               ? (effect11(s.item)[0] * 1000) / 1000
               : 0) +
             (p.id === 4 ? 6 : 0) +
-            (s.item === 7 ? 8 : 0);
+            (s.item === 7 ? 8 : 0) +
+            (p.fizz ? 6 : 0);
       b =
         cap("Consigne • " + seconds + " secondes") +
         "<h2>" +
@@ -4981,11 +5328,13 @@ const oldPage = page;
 page = function (h) {
   animation11 = h.includes("rollview") || h.includes("diecinema");
   dispose3D();
+  document.body.classList.toggle("partyOn", s?.variant === 4 && !!mode);
   oldPage(h);
 };
 function engine(el, world) {
   const T = THREE7,
     renderer = new T.WebGLRenderer({
+      powerPreference: quality11 === "Éco" ? "low-power" : "default",
       canvas: el,
       antialias: quality11 !== "Éco",
     });
@@ -4999,14 +5348,14 @@ function engine(el, world) {
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = el.id !== "map";
   renderer.shadowMap.needsUpdate = true;
-  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.NoToneMapping;
   renderer.toneMappingExposure = 1;
   const scene3 = new T.Scene(),
     sky = [0x192344, 0x542a37, 0x18263f, 0x287fa2][world] ?? 0x8bcbd9;
   scene3.background = new T.Color(sky);
   scene3.fog = new T.FogExp2(sky, 0.008);
-  const cam = new T.PerspectiveCamera(51, 1, 0.1, 240),
+  const cam = new T.PerspectiveCamera(51, 1, 0.28, 240),
     ambient = new T.HemisphereLight(0xe4eeff, 0x35274b, 0.68);
   scene3.add(ambient);
   const sun = new T.DirectionalLight(0xffedcd, 1.65);
@@ -5092,7 +5441,11 @@ function engine(el, world) {
     let before = performance.now();
     function tick(now) {
       if (stopped || !el.isConnected) return;
-      if (el.id === "map" && dlg.open) {
+      if (
+        (quality11 === "Éco" && now - before < 31) ||
+        document.hidden ||
+        (el.id === "map" && dlg.open)
+      ) {
         raf = requestAnimationFrame(tick);
         return;
       }
@@ -5137,52 +5490,17 @@ island = function (home = false) {
 const oldRoll = rollAnim;
 rollAnim = function (route = false) {
   if (!THREE7) return oldRoll(route);
-  if (route) {
-    page(
-      '<div class="rollview">' +
-        map +
-        '<div class="rollinfo">' +
-        card("<h2>Route choisie</h2>") +
-        "</div></div>",
-    );
-    if (!board3(false, true)) oldRoll(true);
-    return;
-  }
   page(
-    '<section class="diecinema"><canvas id="diegl" aria-label="Lancer du dé en 3D"></canvas><div class="diehead">CULTURE CLASH <span> / LANCER DU DÉ</span></div><div class="dieresult" id="dieresult" aria-live="polite"></div></section>',
+    '<div class="rollview">' +
+      map +
+      '<div class="rollinfo"><div class="mapDie" id="dieresult" aria-live="polite">' +
+      (route ? "Route choisie" : "") +
+      "</div></div></div>",
   );
-  const el = $("#diegl");
-  let e;
-  try {
-    e = engine(el, 0);
-  } catch {
-    return oldRoll(false);
-  }
-  active3D = e;
+  if (!board3(false, true, !route)) oldRoll(route);
+};
+function mapThrow(e, a, b) {
   const { T, scene3, cam, mesh: m, group: g } = e;
-  scene3.background = new T.Color(0x101324);
-  scene3.fog = null;
-  const base = m(
-    scene3,
-    "cyl",
-    [3.5, 3.8, 0.26, 64],
-    0x292c47,
-    0,
-    -0.14,
-    0,
-    0.25,
-  );
-  m(scene3, "box", [35, 0.16, 35], 0x111526, 0, -0.4, 0);
-  for (let r of [2.4, 3.15]) {
-    let ring = m(scene3, "torus", [r, 0.035, 8, 96], 0x7affcb, 0, 0.01, 0);
-    ring.rotation.x = -Math.PI / 2;
-    ring.material = ring.material.clone();
-    ring.material.emissive.set(0x37a99c);
-    ring.material.emissiveIntensity = 0.65;
-  }
-  const fill = new T.DirectionalLight(0x83aaff, 0.65);
-  fill.position.set(4, 4, -5);
-  scene3.add(fill);
   const die = g(scene3),
     shape = new T.Shape();
   shape.moveTo(-0.53, -0.53);
@@ -5279,20 +5597,34 @@ rollAnim = function (route = false) {
   final.premultiply(
     new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), 0.35),
   );
-  let begin = performance.now(),
-    impact = 0,
+  let impact = 0,
     revealed = false,
-    alt = 3.12,
-    speedY = 1.5,
+    alt = 1.6,
+    speedY = 3.6,
     physics = 0;
-  cam.position.set(4.4, 5.1, 7.2);
-  cam.lookAt(0, 0.8, 0);
-  e.loop((now, dt) => {
-    let t = (now - begin) / 1000;
-    let u = Math.min(1, t / 1.75),
-      ease = 1 - Math.pow(1 - u, 3);
-    die.position.x = -2.2 + 2.55 * ease;
-    die.position.z = -0.85 + 1.05 * ease;
+  const target = b.clone(),
+    out = b.clone().sub(a);
+  out.y = 0;
+  out.normalize();
+  const marker = new T.Mesh(
+    new T.CircleGeometry(0.84, 24),
+    new T.MeshBasicMaterial({
+      color: 0x100c27,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false,
+    }),
+  );
+  marker.rotation.x = -Math.PI / 2;
+  scene3.add(marker);
+  return (t) => {
+    if (t >= 2.35) {
+      die.visible = marker.visible = false;
+      return;
+    }
+    const u = Math.min(1, t / 1.45),
+      ease = 1 - (1 - u) ** 2;
+    die.position.lerpVectors(a, b, 0.12 + 0.88 * ease);
     while (physics < Math.min(t, 1.8)) {
       let h = Math.min(1 / 120, t - physics);
       physics += h;
@@ -5318,29 +5650,27 @@ rollAnim = function (route = false) {
         speedY = Math.max(0, -speedY * 0.42);
       }
     }
-    die.position.y = alt;
-    if (t > 1.65 && !revealed) {
+    die.position.y += alt + 0.035;
+    marker.position.copy(die.position);
+    marker.position.y -= alt;
+    marker.scale.setScalar(Math.max(0.45, 1.14 - alt * 0.21));
+    if (t >= 1.55 && !revealed) {
       revealed = true;
       $("#dieresult").textContent =
-        value + " • " + (value === 1 ? "CASE" : "CASES");
+        s.rollNote?.replace(/ • $/, "") || "Dé " + value;
       beep(680);
     }
-    if (t > 1.65) {
-      cam.position.lerp(new T.Vector3(3.1, 6.1, 5.1), Math.min(1, dt * 3));
-      cam.lookAt(0.35, 0.65, 0.2);
-    }
-    if (t > 2.94) {
-      page(
-        '<div class="rollview">' +
-          map +
-          '<div class="rollinfo">' +
-          card("<h2>" + value + "</h2><p>" + esc(s.event) + "</p>") +
-          "</div></div>",
-      );
-      if (!board3(false, true)) oldRoll(true);
-    }
-  });
-};
+    const side = out.clone().cross(new T.Vector3(0, 1, 0));
+    target.copy(die.position);
+    target.y -= alt * 0.4;
+    cam.position
+      .copy(target)
+      .addScaledVector(out, -2.5)
+      .addScaledVector(side, 1.4);
+    cam.position.y += cam.aspect < 0.8 ? 7.2 : 5.5;
+    cam.lookAt(target);
+  };
+}
 const oldArcade = arcade;
 arcade = function (k) {
   if (k !== 3 || !THREE7) return oldArcade(k);
@@ -5732,7 +6062,7 @@ function configs(host) {
         : "<small>" + difficulty[s.level] + "</small>") +
     "</div>" +
     (s.variant === 4
-      ? "<p>18+ · Avant chaque tour de table, vote secret, chifoumi ou quiz collectif. Dépense tes 3 gorgées virtuelles au Comptoir pour activer un bonus. Gages et toasts facultatifs. Eau, soft ou aucun verre, mêmes points.</p>"
+      ? "<p>18+ · Quiz et votes secrets. Avant le dé, ouvre Le Zinc pour distribuer des gorgées virtuelles. Deux classements. Toasts libres, soft ou passe.</p>"
       : "")
   );
 }
@@ -5887,6 +6217,11 @@ function realtime() {
     },
     { signal },
   );
+  if (id >= 0 && g !== 5 && g !== 6)
+    thumbPad(g, el, (mask) => {
+      keys = mask;
+      post();
+    });
   if (g === 6)
     el.onpointerdown = (e) => {
       let b = el.getBoundingClientRect();
@@ -6209,6 +6544,11 @@ function arenaScene(el, r, focus, get) {
   loop((now, dt) => {
     let d = get();
     if (!d) return;
+    if (g !== 0 && g !== 4) {
+      const z = Math.max(1, 1.22 / cam.aspect);
+      cam.position.set(0, 19 * z, 14 * z);
+      cam.lookAt(0, 0, 0);
+    }
     let time = d.t;
     d.ps.forEach((p, i) => {
       let { obj, a } = team[i];
@@ -6317,7 +6657,7 @@ function nightBar() {
         esc(p.n) +
         "</b><strong>◆ " +
         p.drops +
-        " gorgées virtuelles</strong></div>" +
+        " jetons du Comptoir</strong></div>" +
         '<details class="mixShop" ' +
         (old?.closest("details").open && old.dataset.key === r.n + "-" + i
           ? "open"
@@ -6406,5 +6746,231 @@ function nightBar() {
     showClose();
   }
 }
+
+const glowArt = [
+  [
+    "#ff6898",
+    "..w...w../.wwwwwww./.wcccccw./..wcccw../...wcw.../....w..c./....w..c./..wwwww..",
+  ],
+  [
+    "#ffae43",
+    "......cc./.....cwwc/....cwcc./...cwcc../...ccc.../..wc...../.ww....../cc......./.c.......",
+  ],
+  [
+    "#46efbe",
+    "..c...c../..wc.cw../.cwcccwc./.cwcccwc./.cwwwwwc./.cwcwcwc./.cwwwwwc./.cwccccc./..ccccc..",
+  ],
+  [
+    "#fa7455",
+    "...www.../...ccc.../..ccccc../.cwccccc./.cwwwwwc./.cwcccwc./.cwwwwwc./.cwccccc./.ccccccc.",
+  ],
+  [
+    "#79aaff",
+    "....w..../...www.../..cwwwc../..cwcwc../..ccccc../..cwcwc../.wwwwwww./....c..../...ccc...",
+  ],
+  [
+    "#e6ef49",
+    ".....cc../....cc.../...cc..w./..ccccc../.cccccc../....cc.../...cc..w./..cc...../.c.......",
+  ],
+];
+function pixelArt(k, put) {
+  const [c, pattern] = glowArt[k];
+  pattern.split("/").forEach((row, y) =>
+    [...row].forEach((v, x) => {
+      if (v !== ".") put(x, y, v === "w" ? "#fff7dd" : c);
+    }),
+  );
+}
+function zincIcon(k) {
+  let h = '<svg aria-hidden="true" viewBox="0 0 9 9">';
+  pixelArt(
+    k,
+    (x, y, c) =>
+      (h +=
+        '<rect x="' +
+        x +
+        '" y="' +
+        y +
+        '" width="1" height="1" fill="' +
+        c +
+        '"/>'),
+  );
+  return h + "</svg>";
+}
+function nightRank() {
+  const ps = [...s.ps].sort((a, b) => (b.sent || 0) - (a.sent || 0));
+  return (
+    '<div class="nightRank"><h3>Gorgées virtuelles</h3><div><b>Joueur</b><b>Envois</b><b>Reçues</b></div>' +
+    ps
+      .map(
+        (p) =>
+          "<div><span>#" +
+          (1 + ps.findIndex((u) => (u.sent || 0) === (p.sent || 0))) +
+          " " +
+          esc(p.n) +
+          "</span><strong>" +
+          (p.sent || 0) +
+          "</strong><b>" +
+          (p.taken || 0) +
+          "</b></div>",
+      )
+      .join("") +
+    "<small>Compteurs de jeu uniquement. Aucune gorgée à rattraper.</small></div>"
+  );
+}
+function showNight() {
+  dlg.innerHTML =
+    '<div class="stack">' +
+    cap("Points · Or · Série") +
+    score().replace('class="scores"', 'class="zscore"') +
+    nightRank() +
+    btn("Fermer", "closeBox()") +
+    "</div>";
+  dlg.showModal();
+}
+function zincMenu(k = -1) {
+  const i = actor(s),
+    p = s.ps[i],
+    ds = nearby(s, i);
+  const lock = [
+    false,
+    false,
+    p.trap != null || s.ps.some((u) => u.trap === p.pos),
+    false,
+    p.mirror,
+    p.fizz,
+  ];
+  let h =
+    '<div class="row"><h2>Le Zinc</h2>' +
+    btn("Fermer", "closeBox()", "small") +
+    "</div>" +
+    cap(p.g + " or · 1 action avant le dé");
+  if (k < 0) {
+    h +=
+      '<div class="zgrid">' +
+      zinc
+        .map(([name, cost], n) =>
+          btn(
+            zincIcon(n) +
+              "<b>" +
+              name +
+              "</b><small>" +
+              (lock[n] ? "Déjà actif" : cost ? cost + " or" : "Gratuit") +
+              "</small>",
+            "zincMenu(" + n + ")",
+            "zpick",
+            !!lock[n] || p.g < cost,
+          ),
+        )
+        .join("") +
+      "</div><small>Choisis un objet pour lire son effet avant de valider. Les gorgées sont virtuelles.</small>";
+  } else {
+    const [name, cost, desc] = zinc[k];
+    h +=
+      '<div class="zdesc">' +
+      zincIcon(k) +
+      "<h3>" +
+      name +
+      " · " +
+      cost +
+      " or</h3>" +
+      desc +
+      "</div>";
+    const use = (title, j) =>
+      btn(title, "send('zinc',{k:" + k + ",j:" + j + "})", "primary");
+    h += [0, 1, 5].includes(k)
+      ? cap("Sélectionne ta cible") +
+        ds
+          .filter((x) => k !== 1 || x.d === ds[0].d)
+          .map(({ j, d }) =>
+            use(
+              esc(s.ps[j].n) +
+                " · " +
+                d +
+                " case(s)" +
+                (s.ps[j].mirror ? " · Renvoi !" : ""),
+              j,
+            ),
+          )
+          .join("")
+      : use("Activer →", i);
+    h += btn("← Objets", "zincMenu()");
+  }
+  dlg.innerHTML = '<div class="stack zinc">' + h + "</div>";
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+}
+Object.assign(window, { zincMenu, showNight });
+function clubDock(i, own, head) {
+  const p = s.ps[i];
+  return (
+    '<div class="clubDock">' +
+    head +
+    "<b>" +
+    p.g +
+    " or · " +
+    p.pts +
+    " pts" +
+    (s.item != null ? " · " + items[s.item][0] : "") +
+    (p.mirror ? " · Renvoi" : "") +
+    (p.fizz ? " · +6 s" : "") +
+    "</b>" +
+    (s.lastShot ? '<div class="zfx">' + esc(s.lastShot) + "</div>" : "") +
+    "<div>" +
+    btn("Scores", "showNight()") +
+    btn("Sac", "bag(" + (mode === "local" ? i : me) + ")") +
+    (own
+      ? btn("Shop", "shop()", "", s.item != null) +
+        btn(s.shot ? "Utilisé" : "Le Zinc", "zincMenu()", "zbtn", !!s.shot)
+      : "") +
+    "</div>" +
+    (own ? act("Lancer le dé", "roll") : "") +
+    "</div>"
+  );
+}
+function thumbPad(g, el, change) {
+  const pad = document.createElement("div");
+  pad.className = "thumbs";
+  pad.innerHTML =
+    "<div>" +
+    [
+      ["↑", 1],
+      ["←", 2],
+      ["↓", 4],
+      ["→", 8],
+    ]
+      .map(([t, k]) => '<button data-mask="' + k + '">' + t + "</button>")
+      .join("") +
+    "</div>" +
+    ([1, 2, 4, 7].includes(g)
+      ? '<button data-mask="16">' +
+        (g === 4 ? "Saut" : g === 2 ? "Sprint" : "Charge") +
+        "</button>"
+      : "");
+  el.parentNode.append(pad);
+  let held = new Map();
+  function update() {
+    change([...held.values()].reduce((a, b) => a | b, 0));
+  }
+  pad.onpointerdown = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    e.preventDefault();
+    b.setPointerCapture(e.pointerId);
+    held.set(e.pointerId, +b.dataset.mask);
+    update();
+  };
+  pad.onlostpointercapture =
+    pad.onpointercancel =
+    pad.onpointerup =
+      (e) => {
+        if (held.delete(e.pointerId)) update();
+      };
+  window.addEventListener("blur", () => held.clear(), {
+    signal: streamLife.signal,
+  });
+}
+if (location.protocol === "https:" && "serviceWorker" in navigator)
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
 
 home();if(code)enterRoom()})();

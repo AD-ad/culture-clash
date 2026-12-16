@@ -111,3 +111,131 @@ console.log("32 combinaisons arcade / format simulées");
   assert(s.bar.cancel);
   assert.equal(JSON.stringify(s.ps), saved);
 }
+{
+  const s = fresh();
+  for (let id = 0; id < 3; id++) join(s, { id });
+  const [a, b, c] = s.ps;
+  const hit = (k, j) => step(s, s.turn % 3, "zinc", { k, j });
+  function turn(i) {
+    s.turn = i;
+    s.phase = "board";
+    delete s.shot;
+    s.ps[i].g = 10;
+  }
+  turn(0);
+  assert.throws(() => hit(0, 1));
+  s.variant = 4;
+  c.pos = 1;
+  assert.throws(() => hit(1, 2));
+  assert.throws(() => hit(0, 0));
+  hit(1, 1);
+  assert.equal(a.g, 7);
+  assert.equal(b.taken, 3);
+  assert.throws(() => hit(0, 2));
+  turn(1);
+  hit(4);
+  turn(0);
+  hit(3);
+  assert.equal(a.taken, 1);
+  assert.equal(b.sent, 1);
+  assert.equal(c.taken, 1);
+  turn(1);
+  hit(5, 2);
+  assert(b.fizz);
+  s.phase = "brief";
+  s.test = "quiz";
+  s.cat = 0;
+  const t = 100;
+  step(s, 1, "ready", null, t);
+  assert(!b.fizz);
+  const boosted = s.until;
+  s.phase = "brief";
+  step(s, 1, "ready", null, t);
+  assert.equal(boosted - s.until, 6000);
+  turn(0);
+  a.pos = R.worlds[s.map].nodes[0].ways[0];
+  hit(2);
+  turn(1);
+  step(s, 1, "roll");
+  assert.equal(b.taken, 6);
+  assert.equal(a.trap, undefined);
+  console.log(
+    "Zinc · proximité, cumul, refus, renvoi, piège, tournée et boost validés",
+  );
+}
+{
+  const s = fresh();
+  join(s, { id: 0 });
+  join(s, { id: 2 });
+  step(s, 0, "start", 10);
+  for (const bank of [...R.deck, R.underground]) {
+    const qs = new Set();
+    for (const _ of bank) {
+      const q = R.question12(s, bank);
+      assert(!qs.has(q));
+      qs.add(q);
+      assert.equal(new Set(q.split("|")).size, 5);
+    }
+  }
+  console.log(
+    "Questions sans répétition par paquet",
+    R.deck.flat().length,
+    R.underground.length,
+  );
+}
+{
+  let cases = 0;
+  for (const [map, w] of R.worlds.entries()) {
+    for (const [pos, target] of w.edges) {
+      const c = w.nodes[target].v;
+      if (c > 5 || w.nodes[pos].ways[0] !== target) continue;
+      const s = fresh();
+      join(s, { id: 0 });
+      join(s, { id: 1 });
+      s.map = map;
+      step(s, 0, "start", 10);
+      s.phase = "fork";
+      s.left = 1;
+      s.ps[0].pos = pos;
+      step(s, 0, "lane", 0);
+      assert.equal(s.cat, c);
+      cases++;
+      step(s, 0, "ready");
+      assert(R.deck[c].some((q) => s.quiz.q.startsWith(q.split("|")[0])));
+    }
+  }
+  console.log("Destinations de quiz vérifiées", cases);
+}
+for (const id of [9, 21, 30, 39]) {
+  const s = fresh();
+  join(s, { id: 0 });
+  join(s, { id: 1 });
+  step(s, 0, "start", 10);
+  let p = s.ps[0];
+  p.g = 20;
+  step(s, 0, "buy", id);
+  step(s, 0, "roll");
+  const expected = id === 9 ? s.d * 5 : 9 + 3 * ((id - 21) / 9);
+  assert.equal(p.pts, expected);
+  R.reward(s, 0, "quiz", p, true);
+  assert.equal(p.pts, expected + 100);
+}
+{
+  const s = fresh();
+  join(s, { id: 0 });
+  join(s, { id: 1 });
+  step(s, 0, "start", 10);
+  const p = s.ps[0];
+  p.g = 100;
+  assert.throws(() => step(s, 0, "buy", 5));
+  p.pts = 5000;
+  p.g = 15;
+  assert.throws(() => step(s, 0, "buy", 5));
+  p.g = 16;
+  step(s, 0, "buy", 5);
+  assert.equal(p.g, 0);
+  p.g = 100;
+  s.item = null;
+  assert.throws(() => step(s, 0, "buy", 5));
+}
+console.log("Dé de poche, 3 auras et seuil légendaire vérifiés");

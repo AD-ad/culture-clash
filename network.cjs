@@ -75,6 +75,13 @@ app.stdout.once("data", async () => {
     await call("backBoard", null, guest, true);
     h = await call("backBoard", null, await call("poll", null, h));
     assert.equal(h.s.phase, "board");
+    guest = await call("poll", null, guest);
+    await call("zinc", { k: 1, j: 0 }, guest, true);
+    h = await call("zinc", { k: 1, j: 1 }, h);
+    guest = await call("poll", null, guest);
+    assert.deepEqual(guest.s, h.s);
+    assert.equal(guest.s.ps[1].taken, 3);
+    await call("zinc", { k: 0, j: 1 }, h, true);
     console.log(
       "Comptoir en ligne · votes masqués, simultanéité, achats et retour validés",
     );

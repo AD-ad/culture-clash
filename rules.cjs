@@ -238,7 +238,7 @@ const names = [
 const maps = [
   [
     "Orbite",
-    "Traverse les astéroïdes. La comète donne 4 or et un quiz au choix.",
+    "Traverse les astéroïdes. La comète donne 2 or et un quiz au choix.",
     "#ad96ff",
   ],
   [
@@ -253,7 +253,7 @@ const maps = [
   ],
   [
     "Îles corail",
-    "Ouvre le coffre pour gagner entre 2 et 6 or et 25 pts.",
+    "Ouvre le coffre pour gagner entre 1 et 3 or et 25 pts.",
     "#55ebcd",
   ],
 ];
@@ -389,7 +389,7 @@ function lanes(s) {
     };
   });
 }
-const costs = [4, 4, 4, 4, 4, 10, 5, 3, 4, 3, 5, 4, 3];
+const costs = [4, 4, 4, 4, 4, 16, 5, 3, 4, 3, 5, 4, 3];
 const frozen = (s) => s.pause != null;
 const classes = ["Gardien", "Arcaniste", "Duelliste", "Filou", "Virtuose"],
   colors = ["#64dcff", "#b599ff", "#ff836c", "#56ebad", "#ffce5c"];
@@ -450,10 +450,10 @@ const items = [
   ["50/50", "Quiz au choix avec deux réponses."],
   ["Sablier", "Quiz au choix avec 8 secondes de plus."],
   ["Paratonnerre", "Bloque les pertes de lave, de malus et de mystère."],
-  ["Dé de poche", "Lance un dé de 1 à 3 pour viser une case proche."],
+  ["Dé de poche", "Dé de 1 à 3. +5 pts par unité au lancer."],
   ["Assurance", "Conserve ta série en cas de défaite."],
   ["Pari", "Victoire +35 pts. Défaite −15 pts, sans passer sous zéro."],
-  ["Bourse", "Récupère 5 or si tu gagnes, 2 sinon."],
+  ["Bourse", "Récupère 4 or si tu gagnes, 1 sinon."],
 ];
 const rand = (n) => Math.floor(Math.random() * n),
   mix = (a) => {
@@ -466,7 +466,7 @@ const rand = (n) => Math.floor(Math.random() * n),
   };
 const rank = (i) => Math.floor(i / 4),
   threshold = (s) =>
-    Math.max(100, Math.round((s.min * 0.55) / s.ps.length) * 100),
+    Math.max(300, Math.ceil((s.min * 0.85) / s.ps.length) * 100),
   actor = (s) =>
     s.phase === "consent" && s.confirmed?.[0]
       ? s.r
@@ -523,8 +523,90 @@ Quel pigment donne leur couleur verte aux feuilles ?|Chlorophylle|Mélanine|Caro
 Quel groupe comprend les salamandres ?|Amphibiens|Reptiles|Mammifères|Poissons
 De quelle famille botanique fait partie le bambou ?|Poacées|Rosacées|Fabacées|Astéracées`,
 ].map((t) => t.split("\n"));
-const themeList = names.slice(0, 6).concat(plusThemes);
 deck.push(...extraDeck);
+// Les distracteurs sont tirés uniquement dans la même famille.
+function collection12(category, prompt, source) {
+  const pairs = source.split(";").map((row) => row.split("~"));
+  pairs.forEach(([clue, answer], i) => {
+    const other = [...new Set(pairs.map((r) => r[1]))].filter(
+      (a) => a !== answer,
+    );
+    deck[category].push(
+      [
+        prompt.replace("%", clue),
+        answer,
+        ...[0, 1, 2].map((j) => other[(i * 3 + j) % other.length]),
+      ].join("|"),
+    );
+  });
+}
+collection12(
+  0,
+  "Qui interprète « % » ?",
+  "BALAFRES~Khali;Barbie~Jeune Morty;VSOP~Jwles;DEAD HAND FREESTYLE~Irko;LES AILES~Laylow;Queso~DEELEE S;2026~La Fève;ODIEUX~SAKI225;AM PM~Ateyaba;DAILY JUNKIE~Green Montana;LYCA & LEBARA~COEURCO;Septmille~LUCCI;Vis-à-vis avec Yvnnis~DEELEE S;Robot~Ajna;Manège~Teklam",
+);
+collection12(
+  0,
+  "Qui partage le morceau « % » ?",
+  "ADIBOU avec Jwles~8ruki;22 avec gapman~8ruki;SIGN avec Laylow~FKA twigs;YOLO avec 63OG~Ateyaba;La bombe avec Gen~H JeuneCrack;BÉNI avec Irko~Kinara;MON TEMPS avec twinsmatic~63OG;MAIS T KI avec NeS~BU$HI;Comme si j’étais la mer avec JeanJass~GAL;AL BABA BISTRO FREESTYLE avec Mairo~neophron",
+);
+collection12(
+  1,
+  "Qui a réalisé « % » ?",
+  "La Haine~Mathieu Kassovitz;Parasite~Bong Joon-ho;Get Out~Jordan Peele;Le Voyage de Chihiro~Hayao Miyazaki;Premier Contact~Denis Villeneuve;Cléo de 5 à 7~Agnès Varda;Titanic~James Cameron;Pulp Fiction~Quentin Tarantino;Moonlight~Barry Jenkins;Barbie~Greta Gerwig;In the Mood for Love~Wong Kar-wai;La Cité de Dieu (avec Kátia Lund)~Fernando Meirelles",
+);
+collection12(
+  1,
+  "Dans quel film rencontre-t-on % ?",
+  "Marty McFly~Retour vers le futur;Tyler Durden~Fight Club;Ellen Ripley~Alien;Travis Bickle~Taxi Driver;Maximus Decimus Meridius~Gladiator;Amélie Poulain~Le Fabuleux Destin d’Amélie Poulain;Keyser Söze~Usual Suspects;Vincent Vega~Pulp Fiction;Boo et Sulli~Monstres et Cie",
+);
+collection12(
+  2,
+  "Qui a créé « % » ?",
+  "Les Demoiselles d’Avignon~Pablo Picasso;La Nuit étoilée~Vincent van Gogh;Les Ménines~Diego Velázquez;Le Penseur~Auguste Rodin;La Persistance de la mémoire~Salvador Dalí;Les Nymphéas~Claude Monet;Impression, soleil levant~Claude Monet;American Gothic~Grant Wood;Le Fils de l’homme~René Magritte;La Jeune Fille à la perle~Johannes Vermeer",
+);
+collection12(
+  2,
+  "Qui a écrit « % » ?",
+  "L’Écume des jours~Boris Vian;Bel-Ami~Guy de Maupassant;Les Fleurs du mal~Charles Baudelaire;1984~George Orwell;Germinal~Émile Zola;L’Étranger~Albert Camus;Frankenstein~Mary Shelley;Le Comte de Monte-Cristo~Alexandre Dumas;La Peste~Albert Camus;Jane Eyre~Charlotte Brontë",
+);
+collection12(
+  3,
+  "En quelle année a eu lieu % ?",
+  "la bataille de Waterloo~1815;le sacre de Napoléon Ier~1804;la bataille de Marignan~1515;le premier pas humain sur la Lune~1969;la signature de l’armistice de la Grande Guerre~1918;le début de la Première Guerre mondiale~1914;la chute de Constantinople~1453;la proclamation de la IIIe République française~1870;le naufrage du Titanic~1912;la réunification allemande~1990;la signature du traité de Maastricht~1992;la bataille de Hastings~1066;la révolution des Œillets au Portugal~1974;la crise des missiles de Cuba~1962;la bataille de Verdun~1916;la première élection de Nelson Mandela à la présidence sud-africaine~1994",
+);
+collection12(
+  4,
+  "Quelle ville est traversée par % ?",
+  "la Tamise~Londres;le Tage~Lisbonne;le Tibre~Rome;la Vltava (Moldau)~Prague;la Seine~Paris;le Manzanares~Madrid;le Danube~Budapest;le Nil~Le Caire;la Spree~Berlin;la Liffey~Dublin",
+);
+collection12(
+  4,
+  "Dans quel pays se trouve % ?",
+  "la ville de Porto~Portugal;le site de Pétra~Jordanie;le temple d’Angkor Vat~Cambodge;la cité de Dubrovnik~Croatie;le mont Fuji~Japon;la ville de Medellín~Colombie;la cité de Tombouctou~Mali;la ville de Fès~Maroc;le salar d’Uyuni~Bolivie;la ville de Québec~Canada",
+);
+collection12(
+  5,
+  "Quel élément a pour symbole % ?",
+  "Au~Or;Ag~Argent;Fe~Fer;Na~Sodium;Cu~Cuivre;He~Hélium;Hg~Mercure;O~Oxygène;W~Tungstène;Sn~Étain",
+);
+collection12(
+  5,
+  "Quelle unité mesure % ?",
+  "une puissance~Watt;une fréquence~Hertz;une force~Newton;une énergie~Joule;une tension électrique~Volt;une pression~Pascal;une résistance électrique~Ohm;une intensité électrique~Ampère;une charge électrique~Coulomb",
+);
+collection12(
+  6,
+  "Dans quel sport retrouve-t-on % ?",
+  "le maillot jaune du Tour de France~Cyclisme;le lancer franc à un point~Basket-ball;un ippon sur un tatami olympique~Judo;le Tournoi des Six Nations~Rugby à XV;le maillot de libero au filet~Volley-ball;les épreuves du concours complet équestre~Équitation;le birdie sur un par 4~Golf;la nage papillon~Natation;la règle des trois prises au bâton~Baseball;le tournoi de Wimbledon~Tennis;le maillot à pois du Tour~Cyclisme;la Coupe Stanley~Hockey sur glace",
+);
+collection12(
+  7,
+  "Quel arbre produit % ?",
+  "les faînes~Hêtre;les samares doubles en hélice~Érable;les olives~Olivier;les cabosses de cacao~Cacaoyer;les pistaches~Pistachier;les dattes~Palmier dattier;les noisettes~Noisetier;les châtaignes~Châtaignier;les noix de cajou~Anacardier;les prunes~Prunier",
+);
+
+const themeList = names.slice(0, 6).concat(plusThemes);
 const difficulty = ["Facile", "Intermédiaire", "Hardcore"];
 const secondsFor = (s) => [26, 20, 12][s.level];
 const rare = ["Commun", "Rare", "Épique", "Légendaire"];
@@ -554,7 +636,7 @@ function effect11(i) {
     [16 + 5 * a, " pts si série de 2 ou plus"],
     [15 + 6 * a, " pts si quiz réussi"],
     [14 + 4 * a, " pts de victoire si derrière au score"],
-    [9 + 3 * a, " pts garantis"],
+    [9 + 3 * a, " pts au lancer"],
   ][n];
 }
 for (let i = 13; i < 40; i++) {
@@ -597,6 +679,18 @@ const dilemmas = [
   "Pour tes vacances ?|Festival|Road trip",
   "La meilleure revanche ?|Un duel|Un quiz",
 ];
+function question12(s, bank) {
+  const recent = (s.pool.seen ??= []);
+  const used = new Set(recent);
+  const rest = bank.filter((x) => !used.has(x));
+  const line = rest.length
+    ? rest[rand(rest.length)]
+    : bank.reduce((a, b) => (recent.indexOf(a) < recent.indexOf(b) ? a : b));
+  const i = recent.indexOf(line);
+  if (i >= 0) recent.splice(i, 1);
+  recent.push(line);
+  return line;
+}
 function openBar(s, now) {
   if (s.variant !== 4 || s.turn % s.ps.length || !s.ps.some((p) => !p.bot))
     return;
@@ -610,11 +704,7 @@ function openBar(s, now) {
     q = "Quel signe vas-tu jouer ?";
     opts = ["Pierre", "Feuille", "Ciseaux"];
   } else {
-    if (!s.pool.trivia?.length)
-      s.pool.trivia = mix(
-        deck.flat().filter((line) => line.split("|").length === 5),
-      );
-    [q, right, ...opts] = s.pool.trivia.pop().split("|");
+    [q, right, ...opts] = question12(s, deck.flat()).split("|");
     opts = mix([right, ...opts]);
   }
   s.phase = "bar";
@@ -696,8 +786,108 @@ function join(s, x) {
       .slice(0, 14) || heroes[x.id];
   if (s.ps.some((a) => a.n.toLowerCase() === n.toLowerCase()))
     throw Error("Pseudo déjà pris.");
-  s.ps.push({ id: x.id, n, pts: 0, g: 6, pos: 0, st: 0, fail: 0 });
+  s.ps.push({ id: x.id, n, pts: 0, g: 5, pos: 0, st: 0, fail: 0 });
 }
+const zinc = [
+  ["Dédicace", 0, "Distribue 1 gorgée virtuelle au rival de ton choix."],
+  [
+    "Batte du Zinc",
+    3,
+    "Envoie 3 gorgées au rival le plus proche en nombre de cases. À égalité, choisis.",
+  ],
+  [
+    "Bouteille brisée",
+    2,
+    "Pose un piège à confettis ici. Le premier rival à traverser cette case reçoit 3 gorgées. Un piège actif par joueur.",
+  ],
+  [
+    "Clan Campbell",
+    4,
+    "Tournée générale ! Distribue 1 gorgée à chaque rival, ou 2 si vous êtes deux.",
+  ],
+  [
+    "Seringue de Stalingrad",
+    2,
+    "Bouclier néon. Renvoie le prochain envoi à son auteur, une seule fois.",
+  ],
+  [
+    "Boost alcool & soda",
+    3,
+    "Envoie 1 gorgée au rival choisi et gagne 6 secondes sur ton prochain quiz individuel.",
+  ],
+];
+function nearby(s, i) {
+  const nodes = worlds[s.map].nodes,
+    adj = nodes.map((n) => [...n.ways]);
+  nodes.forEach((n, j) => n.ways.forEach((k) => adj[k].push(j)));
+  const q = [s.ps[i].pos],
+    d = [];
+  d[q[0]] = 0;
+  for (const v of q)
+    for (const k of adj[v])
+      if (d[k] == null) {
+        q.push(k);
+        d[k] = d[v] + 1;
+      }
+  return s.ps
+    .map((p, j) => ({ j, d: d[p.pos] }))
+    .filter((x) => x.j !== i)
+    .sort((a, b) => a.d - b.d);
+}
+function serve(s, from, to, n) {
+  const bounce = s.ps[to].mirror;
+  if (bounce) {
+    delete s.ps[to].mirror;
+    [from, to] = [to, from];
+  }
+  const u = s.ps[from],
+    v = s.ps[to];
+  u.sent = (u.sent || 0) + n;
+  v.taken = (v.taken || 0) + n;
+  return (bounce ? "Renvoi ! " : "") + u.n + " → " + v.n + " +" + n;
+}
+function useZinc(s, i, x, now, check) {
+  const p = s.ps[i],
+    k = x?.k,
+    j = x?.j;
+  check(
+    s.variant === 4 &&
+      !s.shot &&
+      Number.isInteger(k) &&
+      !!zinc[k] &&
+      p.g >= zinc[k][1],
+  );
+  if ([0, 1, 5].includes(k)) {
+    check(Number.isInteger(j) && !!s.ps[j] && j !== i);
+    if (k === 1) {
+      const ds = nearby(s, i);
+      check(ds.some((v) => v.j === j && v.d === ds[0].d));
+    }
+  }
+  if (k === 2) check(!s.ps.some((u) => u.trap === p.pos) && p.trap == null);
+  if (k === 4) check(!p.mirror);
+  if (k === 5) check(!p.fizz);
+  p.g -= zinc[k][1];
+  s.since = now;
+  let effects = [];
+  if (k === 2) {
+    p.trap = p.pos;
+    effects.push(p.n + " · Piège posé");
+  } else if (k === 4) {
+    p.mirror = true;
+    effects.push(p.n + " · Renvoi armé");
+  } else if (k === 3)
+    s.ps.forEach((_, a) => {
+      if (a !== i) effects.push(serve(s, i, a, s.ps.length === 2 ? 2 : 1));
+    });
+  else {
+    effects.push(serve(s, i, j, k === 1 ? 3 : 1));
+    if (k === 5) p.fizz = true;
+  }
+  s.shot = { k, info: effects.join(" • ") };
+  s.lastShot = zinc[k][0] + " · " + s.shot.info;
+}
+
 function step(s, i, a, x, now = Date.now()) {
   const check = (b) => {
       if (!b) throw Error("Action indisponible.");
@@ -752,6 +942,7 @@ function step(s, i, a, x, now = Date.now()) {
     resume();
     s.until = null;
     s.confirmed = null;
+    delete s.shot;
     s.turn++;
     s.phase = s.turn % N === 0 && now >= s.end ? "end" : "board";
     s.item = null;
@@ -843,11 +1034,11 @@ function step(s, i, a, x, now = Date.now()) {
     let deep = false;
     if (c === 0) {
       s.rapCount = (s.rapCount || 0) + 1;
-      deep = s.rapCount % 5 === 0;
+      deep = s.rapCount % 3 === 0;
     }
-    let [q, right, ...bad] = (
-      deep ? draw(88, underground) : draw(10 + c, deck[c])
-    ).split("|");
+    let [q, right, ...bad] = question12(s, deep ? underground : deck[c]).split(
+      "|",
+    );
     let opts = mix([
       right,
       ...mix(bad).slice(
@@ -874,7 +1065,9 @@ function step(s, i, a, x, now = Date.now()) {
         ? effect11(s.item)[0] * 1000
         : 0) +
       (p.id === 4 ? 6000 : 0) +
-      (s.item === 7 ? 8000 : 0);
+      (s.item === 7 ? 8000 : 0) +
+      (p.fizz ? 6000 : 0);
+    delete p.fizz;
     return;
   }
   const gain = (u, win, tie = false) => reward(s, now, f, u, win, tie);
@@ -883,6 +1076,7 @@ function step(s, i, a, x, now = Date.now()) {
     phase("result");
   }
   if (f === "board") {
+    if (a === "zinc") return useZinc(s, i, x, now, check);
     if (a === "buy") {
       check(
         s.item == null &&
@@ -910,7 +1104,21 @@ function step(s, i, a, x, now = Date.now()) {
     s.origin = p.pos;
     s.d = 1 + rand(s.item === 9 ? 3 : 6);
     s.event = "Dé " + s.d + " • ";
-    if (p.id === 14) p.g++;
+    if (p.id === 14) {
+      p.g++;
+      s.event += "Kits +1 or • ";
+    }
+    const bonus =
+      s.item === 9
+        ? s.d * 5
+        : s.item >= 13 && (s.item - 13) % 9 === 8
+          ? effect11(s.item)[0]
+          : 0;
+    if (bonus) {
+      p.pts += bonus;
+      s.event += items[s.item][0] + " +" + bonus + " pts • ";
+    }
+    s.rollNote = s.event;
     move(s.d, 0);
     return;
   }
@@ -924,6 +1132,15 @@ function step(s, i, a, x, now = Date.now()) {
   function move(n, dir) {
     s.path = trace(s.map, p.pos, n, dir);
     p.pos = s.path.at(-1);
+    if (s.variant === 4)
+      for (const v of s.path)
+        ps.forEach((u, j) => {
+          if (j !== t && u.trap === v) {
+            delete u.trap;
+            s.lastShot = "Confettis ! " + serve(s, j, t, 3);
+            s.event += s.lastShot + " • ";
+          }
+        });
     if (routes[s.map][p.pos] === 11) {
       s.left = Math.max(1, n - s.path.length);
       s.event += worlds[s.map].nodes[p.pos].name;
@@ -945,8 +1162,8 @@ function step(s, i, a, x, now = Date.now()) {
       c = 10;
     }
     if (c === 12) {
-      p.g += 4;
-      s.event += "· +4 or";
+      p.g += 2;
+      s.event += "· +2 or";
       c = 10;
     }
     if (c === 13) {
@@ -962,7 +1179,7 @@ function step(s, i, a, x, now = Date.now()) {
       c = 10;
     }
     if (c === 15) {
-      let gold = 2 + rand(5);
+      let gold = 1 + rand(3);
       p.pts += 25;
       p.g += gold;
       s.event += "· +25 pts et +" + gold + " or";
@@ -971,8 +1188,8 @@ function step(s, i, a, x, now = Date.now()) {
     if (c === 8) {
       let m = rand(4);
       if (safe && m === 2) m = 3;
-      s.event += ["· +5 or", "· +50 pts", "· −2 or", "· +3 or et +25 pts"][m];
-      p.g = Math.max(0, p.g + [5, 0, -2, 3][m]) + (p.id === 13 ? 5 : 0);
+      s.event += ["· +3 or", "· +50 pts", "· −2 or", "· +1 or et +25 pts"][m];
+      p.g = Math.max(0, p.g + [3, 0, -2, 1][m]) + (p.id === 13 ? 5 : 0);
       p.pts += [0, 50, 0, 25][m] + (p.id === 7 ? 32 : 0);
       c = 10;
     }
@@ -987,7 +1204,7 @@ function step(s, i, a, x, now = Date.now()) {
       }
       c = rand(6);
     }
-    if (s.variant === 4 && c === 6 && !p.bot) {
+    if (s.variant === 4 && c === 6 && !p.bot && ![1, 6, 7].includes(s.item)) {
       s.task = draw(93, partyTasks);
       s.test = "task";
       phase("brief");
@@ -1003,7 +1220,7 @@ function step(s, i, a, x, now = Date.now()) {
       s.seed = rand(1000000);
       s.kind = draw(7, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
       phase("pick");
-    } else quiz(c < 6 && rand(7) === 0 ? 6 + rand(2) : c);
+    } else quiz(c);
     return;
   }
   if (f === "choose") {
@@ -1136,13 +1353,22 @@ function botAction(s, now = Date.now()) {
   if (!p?.bot || !botDelay(s) || now - s.since < botDelay(s) - 100)
     throw Error("Tour indisponible.");
   if (f === "board") {
+    if (s.variant === 4 && !s.shot && s.ps.some((u) => !u.bot)) {
+      const j = nearby(s, i)[0].j;
+      const opts = [0, 0];
+      if (p.g >= 3) opts.push(1);
+      if (!p.mirror && p.g >= 2) opts.push(4);
+      if (p.g >= 4 && s.ps.length > 2) opts.push(3);
+      if (p.g >= 3 && !p.fizz) opts.push(5);
+      return act("zinc", { k: opts[rand(opts.length)], j });
+    }
     let k = rank(p.id),
       legend = p.pts >= threshold(s) && !p.legend;
     if (s.item == null) {
-      if (legend && p.g >= 10) return act("buy", 5);
+      if (legend && p.g >= costs[5]) return act("buy", 5);
       if (
         !legend &&
-        (p.legend || p.pts + 160 < threshold(s) || p.g >= 14) &&
+        (p.legend || p.pts + 160 < threshold(s) || p.g >= 21) &&
         p.g >= 4
       ) {
         if (
@@ -1206,7 +1432,7 @@ function reward(s, now, f, u, win, tie = false) {
   let b = u.id,
     h = u === p ? s.item : null,
     pts = win ? 100 : tie ? 50 : 0,
-    g = win ? 4 : 2;
+    g = win ? 2 : tie ? 1 : 0;
   if (win) {
     u.st++;
     pts += Math.min(60, (u.st - 1) * 20) * (h === 4 ? 1.5 : 1);
@@ -1237,7 +1463,7 @@ function reward(s, now, f, u, win, tie = false) {
     if (h === 0) pts += 32;
   }
   if (h === 11) pts += win ? 35 : tie ? 0 : -Math.min(15, u.pts);
-  if (h === 12) g += win ? 5 : 2;
+  if (h === 12) g += win ? 4 : 1;
   if (h === 5) pts += win ? 90 : 30;
   if (b === 11 && f === "duel") pts += 18;
   if (h >= 13) {
@@ -1253,7 +1479,7 @@ function reward(s, now, f, u, win, tie = false) {
         win && u.st >= 2,
         win && f === "quiz",
         win && s.behind.includes(t),
-        true,
+        false,
       ][n]
     )
       pts += q;
@@ -1271,6 +1497,7 @@ function reward(s, now, f, u, win, tie = false) {
   u.g += g;
   return (
     u.n +
+    (h != null ? " · " + items[h][0] : "") +
     (pts < 0 ? "  " : "  +") +
     pts +
     " pts · +" +
@@ -1280,6 +1507,7 @@ function reward(s, now, f, u, win, tie = false) {
   );
 }
 module.exports = {
+  question12,
   reward,
   fresh,
   join,

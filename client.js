@@ -1208,7 +1208,7 @@ function sceneMap() {
     cap(maps[s.map][0]) +
     '<div class="bar"><button class="small" id="zout">−</button><button class="small" id="zin">+</button><button class="small" id="locate">Mon pion</button><button class="small" id="pivot">Tourner</button><button class="small" id="reset">Vue globale</button></div></div>' +
     map +
-    '<small>Maintiens et glisse pour tourner la caméra · Molette pour zoomer</small><p class="center">' +
+    '<small>Glisse pour tourner · Clic droit pour explorer · Molette ou pincement pour zoomer</small><p class="center">' +
     maps[s.map][1] +
     "</p></div>"
   );
@@ -1261,7 +1261,7 @@ const book = [
   ],
   [
     "Enchaîne les victoires",
-    "Une victoire vaut 100 points et 4 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 2 or et coupe la série. Un duel nul donne 50 points et 2 or à chacun.",
+    "Une victoire vaut 100 points et 2 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 0 or et coupe la série. Un duel nul donne 50 points et 1 or à chacun.",
     "05 / Séries",
   ],
   [
@@ -1271,7 +1271,7 @@ const book = [
   ],
   [
     "Équipe ton champion",
-    "Tu commences avec 6 or. Avant chaque lancer, achète au maximum un objet pour ce tour. Chaque objet ajoute un accessoire visible jusqu’au podium. Ton objet de classe est exclusif. L’objet légendaire Éclipse se débloque au seuil affiché et coûte 10 or. Tu peux l’utiliser une fois par partie.",
+    "Tu commences avec 5 or. Avant chaque lancer, achète au maximum un objet pour ce tour. Chaque objet ajoute un accessoire visible jusqu’au podium. Ton objet de classe est exclusif. L’objet légendaire Éclipse se débloque au seuil affiché et coûte 16 or. Tu peux l’utiliser une fois par partie.",
     "07 / Boutique",
   ],
   [
@@ -1401,13 +1401,21 @@ function selectHero() {
       cap("20 champions • 5 classes") +
       '<h2>Choisis ton <em>main</em></h2><div class="roster">' +
       heroes
-        .map((h, j) =>
-          btn(
-            art(j) + h,
-            "focusHero(" + j + ")",
-            "portrait",
-            taken.includes(j),
-          ),
+        .map(
+          (h, j) =>
+            (j % 4 === 0
+              ? '<div class="roleName" style="color:' +
+                colors[rank(j)] +
+                '">' +
+                classes[rank(j)] +
+                "</div>"
+              : "") +
+            btn(
+              art(j) + h,
+              "focusHero(" + j + ")",
+              "portrait",
+              taken.includes(j),
+            ),
         )
         .join("") +
       '</div></div><div class="card stack"><div id="focus"></div><input maxlength="14" placeholder="Ton pseudo" value="' +
@@ -1525,7 +1533,7 @@ function lobby() {
           "</div><small>Éclipse • " +
           (s.ps.length < 2
             ? "seuil calculé dès 2 joueurs"
-            : threshold(s) + " pts + 10 or") +
+            : threshold(s) + " pts + 16 or") +
           "</small>" +
           go(
             "Lancer la partie →",
@@ -1802,24 +1810,50 @@ const score = () =>
     )
     .join("") +
   "</div>";
-function shop() {
-  let p = s.ps[actor(s)];
+function shop(pg = 0, filter = -1) {
+  const pocket = innerWidth <= 760;
+  const p = s.ps[actor(s)],
+    role = rank(p.id);
+  const group = (k) =>
+    k < 5
+      ? k
+      : k === 5
+        ? 6
+        : k < 13
+          ? 5
+          : [0, 2, 3, 1, 0, 4, 1, 3, 4][(k - 13) % 9];
+  const visible = [role, ...Array.from({ length: 35 }, (_, i) => i + 5)]
+    .filter((k) => filter === -1 || group(k) === filter)
+    .sort((a, b) => costs[a] - costs[b] || a - b);
+  const size = pocket ? 3 : 40,
+    total = Math.ceil(visible.length / size);
+  const pager = (arrow, n) =>
+    btn(arrow, "shop(" + n + "," + filter + ")", "", n < 0 || n >= total);
+  if (dlg.open) dlg.close();
   dlg.innerHTML =
-    '<div class="stack">' +
-    cap(p.g + " or disponibles") +
-    '<h2>Boutique</h2><small>Effet pour ce tour • Style persistant · Deux emplacements différents de la même collection donnent +5 pts si victoire au nouvel achat</small><div class="wares">' +
-    [
-      rank(p.id),
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      ...Array.from({ length: 27 }, (_, i) => 13 + i),
-      5,
-    ]
+    '<div class="stack market"><div class="row">' +
+    cap("Boutique · " + p.g + " or") +
+    btn("Retour", "closeBox()", "small") +
+    '</div><div class="filters"><select aria-label="Classe des objets" onchange="shop(0,+this.value)">' +
+    ["Tout · prix croissant", ...classes, "Universel", "Légendaire"]
+      .map(
+        (x, i) =>
+          '<option value="' +
+          (i - 1) +
+          '" ' +
+          (i - 1 === filter ? "selected" : "") +
+          ">" +
+          x +
+          "</option>",
+      )
+      .join("") +
+    "</select>" +
+    (total > 1
+      ? pager("‹", pg - 1) + (pg + 1) + "/" + total + pager("›", pg + 1)
+      : "") +
+    '</div><small>Effet ce tour · Style permanent · +5 pts si victoire avec deux pièces de la même collection à l’achat.</small><div class="wares">' +
+    visible
+      .slice(pg * size, (pg + 1) * size)
       .map((k) => {
         let cost = costs[k];
         return act(
@@ -1830,6 +1864,8 @@ function shop() {
             " • " +
             cost +
             " or</strong><br><small>" +
+            (classes[group(k)] || (k === 5 ? "Éclipse" : "Universel")) +
+            " · " +
             styles[k] +
             " · " +
             rare[k === 5 ? 3 : k < 13 ? 0 : bonus11(k) + 1] +
@@ -1848,9 +1884,7 @@ function shop() {
         );
       })
       .join("") +
-    "</div>" +
-    btn("Retour", "closeBox()") +
-    "</div>";
+    "</div></div>";
   const observer = new IntersectionObserver(
     (entries) => {
       for (let v of entries)
@@ -1920,6 +1954,7 @@ function render() {
                 " pts</div>",
             )
             .join("") +
+          (s.variant === 4 ? nightRank() : "") +
           go("Nouvelle partie", "leave()"),
       ),
     );
@@ -1938,6 +1973,9 @@ function render() {
       cap("Manche " + (1 + Math.floor(s.turn / s.ps.length))) +
       '<b id="time"></b>' +
       (me === 0 ? btn("Finir", "endBox()", "small") : "") +
+      (s.variant === 4 && f !== "board"
+        ? btn("Scores", "showNight()", "small rankBtn")
+        : "") +
       "</div><br>" +
       score(),
     head = cap(
@@ -1954,6 +1992,7 @@ function render() {
       '<div class="split">' +
       sceneMap() +
       '<div class="card stack">' +
+      (s.variant === 4 ? clubDock(i, own, head) : "") +
       head +
       '<div class="outfit"><canvas width="300" height="252" id="avatar"></canvas><div><h2>' +
       heroes[p.id] +
@@ -1990,7 +2029,7 @@ function render() {
     b =
       '<div class="split">' +
       sceneMap() +
-      '<div class="card stack">' +
+      '<div class="card stack routeBox">' +
       head +
       event +
       "<h2>Ta route</h2><p>" +
@@ -2027,7 +2066,8 @@ function render() {
               ? (effect11(s.item)[0] * 1000) / 1000
               : 0) +
             (p.id === 4 ? 6 : 0) +
-            (s.item === 7 ? 8 : 0);
+            (s.item === 7 ? 8 : 0) +
+            (p.fizz ? 6 : 0);
       b =
         cap("Consigne • " + seconds + " secondes") +
         "<h2>" +
@@ -2697,11 +2737,13 @@ const oldPage = page;
 page = function (h) {
   animation11 = h.includes("rollview") || h.includes("diecinema");
   dispose3D();
+  document.body.classList.toggle("partyOn", s?.variant === 4 && !!mode);
   oldPage(h);
 };
 function engine(el, world) {
   const T = THREE7,
     renderer = new T.WebGLRenderer({
+      powerPreference: quality11 === "Éco" ? "low-power" : "default",
       canvas: el,
       antialias: quality11 !== "Éco",
     });
@@ -2715,14 +2757,14 @@ function engine(el, world) {
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = el.id !== "map";
   renderer.shadowMap.needsUpdate = true;
-  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.NoToneMapping;
   renderer.toneMappingExposure = 1;
   const scene3 = new T.Scene(),
     sky = [0x192344, 0x542a37, 0x18263f, 0x287fa2][world] ?? 0x8bcbd9;
   scene3.background = new T.Color(sky);
   scene3.fog = new T.FogExp2(sky, 0.008);
-  const cam = new T.PerspectiveCamera(51, 1, 0.1, 240),
+  const cam = new T.PerspectiveCamera(51, 1, 0.28, 240),
     ambient = new T.HemisphereLight(0xe4eeff, 0x35274b, 0.68);
   scene3.add(ambient);
   const sun = new T.DirectionalLight(0xffedcd, 1.65);
@@ -2808,7 +2850,11 @@ function engine(el, world) {
     let before = performance.now();
     function tick(now) {
       if (stopped || !el.isConnected) return;
-      if (el.id === "map" && dlg.open) {
+      if (
+        (quality11 === "Éco" && now - before < 31) ||
+        document.hidden ||
+        (el.id === "map" && dlg.open)
+      ) {
         raf = requestAnimationFrame(tick);
         return;
       }
@@ -2853,52 +2899,17 @@ island = function (home = false) {
 const oldRoll = rollAnim;
 rollAnim = function (route = false) {
   if (!THREE7) return oldRoll(route);
-  if (route) {
-    page(
-      '<div class="rollview">' +
-        map +
-        '<div class="rollinfo">' +
-        card("<h2>Route choisie</h2>") +
-        "</div></div>",
-    );
-    if (!board3(false, true)) oldRoll(true);
-    return;
-  }
   page(
-    '<section class="diecinema"><canvas id="diegl" aria-label="Lancer du dé en 3D"></canvas><div class="diehead">CULTURE CLASH <span> / LANCER DU DÉ</span></div><div class="dieresult" id="dieresult" aria-live="polite"></div></section>',
+    '<div class="rollview">' +
+      map +
+      '<div class="rollinfo"><div class="mapDie" id="dieresult" aria-live="polite">' +
+      (route ? "Route choisie" : "") +
+      "</div></div></div>",
   );
-  const el = $("#diegl");
-  let e;
-  try {
-    e = engine(el, 0);
-  } catch {
-    return oldRoll(false);
-  }
-  active3D = e;
+  if (!board3(false, true, !route)) oldRoll(route);
+};
+function mapThrow(e, a, b) {
   const { T, scene3, cam, mesh: m, group: g } = e;
-  scene3.background = new T.Color(0x101324);
-  scene3.fog = null;
-  const base = m(
-    scene3,
-    "cyl",
-    [3.5, 3.8, 0.26, 64],
-    0x292c47,
-    0,
-    -0.14,
-    0,
-    0.25,
-  );
-  m(scene3, "box", [35, 0.16, 35], 0x111526, 0, -0.4, 0);
-  for (let r of [2.4, 3.15]) {
-    let ring = m(scene3, "torus", [r, 0.035, 8, 96], 0x7affcb, 0, 0.01, 0);
-    ring.rotation.x = -Math.PI / 2;
-    ring.material = ring.material.clone();
-    ring.material.emissive.set(0x37a99c);
-    ring.material.emissiveIntensity = 0.65;
-  }
-  const fill = new T.DirectionalLight(0x83aaff, 0.65);
-  fill.position.set(4, 4, -5);
-  scene3.add(fill);
   const die = g(scene3),
     shape = new T.Shape();
   shape.moveTo(-0.53, -0.53);
@@ -2995,20 +3006,34 @@ rollAnim = function (route = false) {
   final.premultiply(
     new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), 0.35),
   );
-  let begin = performance.now(),
-    impact = 0,
+  let impact = 0,
     revealed = false,
-    alt = 3.12,
-    speedY = 1.5,
+    alt = 1.6,
+    speedY = 3.6,
     physics = 0;
-  cam.position.set(4.4, 5.1, 7.2);
-  cam.lookAt(0, 0.8, 0);
-  e.loop((now, dt) => {
-    let t = (now - begin) / 1000;
-    let u = Math.min(1, t / 1.75),
-      ease = 1 - Math.pow(1 - u, 3);
-    die.position.x = -2.2 + 2.55 * ease;
-    die.position.z = -0.85 + 1.05 * ease;
+  const target = b.clone(),
+    out = b.clone().sub(a);
+  out.y = 0;
+  out.normalize();
+  const marker = new T.Mesh(
+    new T.CircleGeometry(0.84, 24),
+    new T.MeshBasicMaterial({
+      color: 0x100c27,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false,
+    }),
+  );
+  marker.rotation.x = -Math.PI / 2;
+  scene3.add(marker);
+  return (t) => {
+    if (t >= 2.35) {
+      die.visible = marker.visible = false;
+      return;
+    }
+    const u = Math.min(1, t / 1.45),
+      ease = 1 - (1 - u) ** 2;
+    die.position.lerpVectors(a, b, 0.12 + 0.88 * ease);
     while (physics < Math.min(t, 1.8)) {
       let h = Math.min(1 / 120, t - physics);
       physics += h;
@@ -3034,29 +3059,27 @@ rollAnim = function (route = false) {
         speedY = Math.max(0, -speedY * 0.42);
       }
     }
-    die.position.y = alt;
-    if (t > 1.65 && !revealed) {
+    die.position.y += alt + 0.035;
+    marker.position.copy(die.position);
+    marker.position.y -= alt;
+    marker.scale.setScalar(Math.max(0.45, 1.14 - alt * 0.21));
+    if (t >= 1.55 && !revealed) {
       revealed = true;
       $("#dieresult").textContent =
-        value + " • " + (value === 1 ? "CASE" : "CASES");
+        s.rollNote?.replace(/ • $/, "") || "Dé " + value;
       beep(680);
     }
-    if (t > 1.65) {
-      cam.position.lerp(new T.Vector3(3.1, 6.1, 5.1), Math.min(1, dt * 3));
-      cam.lookAt(0.35, 0.65, 0.2);
-    }
-    if (t > 2.94) {
-      page(
-        '<div class="rollview">' +
-          map +
-          '<div class="rollinfo">' +
-          card("<h2>" + value + "</h2><p>" + esc(s.event) + "</p>") +
-          "</div></div>",
-      );
-      if (!board3(false, true)) oldRoll(true);
-    }
-  });
-};
+    const side = out.clone().cross(new T.Vector3(0, 1, 0));
+    target.copy(die.position);
+    target.y -= alt * 0.4;
+    cam.position
+      .copy(target)
+      .addScaledVector(out, -2.5)
+      .addScaledVector(side, 1.4);
+    cam.position.y += cam.aspect < 0.8 ? 7.2 : 5.5;
+    cam.lookAt(target);
+  };
+}
 const oldArcade = arcade;
 arcade = function (k) {
   if (k !== 3 || !THREE7) return oldArcade(k);

@@ -1,4 +1,8 @@
-# Culture Clash XI • Guide PC
+# Culture Clash XI • 11.2 • PC et mobile
+
+## Téléphone et application web
+
+Ouvre https://culture-clash.onrender.com/ et ajoute le jeu à ton écran d’accueil depuis le menu de partage du navigateur. Sur PC, utilise Installer si le navigateur le propose. Une connexion reste nécessaire. Sur téléphone, pince pour zoomer, touche Vue globale puis glisse pour explorer. Mon pion recentre la caméra. Dans les épreuves réseau, utilise les flèches tactiles et le bouton d’action. Pour le kart, maintiens la flèche vers le haut et dirige à gauche ou à droite.
 
 ## Jouer tout de suite
 
@@ -15,7 +19,7 @@ L'ouverture directe de index.html est prévue pour l'édition locale uniquement.
 
 ## Mettre à jour GitHub et Render
 
-1. Conserve une branche ou un tag de sauvegarde de la V10. Dans une branche de travail, copie le **contenu** du ZIP à la racine du jeu dans le dépôt. Remplace les anciens index.html, rules.cjs et server.cjs ensemble. Ajoute tous les nouveaux scripts, package.json, game.css et assets. Le dossier captures et les tests peuvent rester dans le dépôt.
+1. Conserve une branche ou un tag de sauvegarde de la V10. Dans une branche de travail, copie le **contenu** du ZIP à la racine du jeu dans le dépôt. Remplace les anciens index.html, rules.cjs et server.cjs ensemble. Ajoute tous les scripts, manifest.webmanifest, package.json, game.css et le dossier assets complet. Le dossier captures et les tests peuvent rester dans le dépôt.
 2. Depuis cette racine, exécute `npm run build`, puis `npm test`. Valide les fichiers et pousse le commit sur la branche reliée à ton service, après vérification. Vérifie que le jeu est servi comme service web Node. Un hébergement statique ne peut pas exécuter les salons.
 3. Dans les paramètres du service Render existant, utilise les valeurs ci-dessous. Si les fichiers sont dans un sous-dossier, indique ce dossier dans Root Directory.
 4. Attends que les parties V10 soient terminées avant de déployer. Si le déploiement automatique est activé, la mise à jour de la branche suffit. Sinon, lance Manual Deploy puis Deploy latest commit. Consulte les journaux et attend le démarrage de Culture Clash XI.
@@ -41,8 +45,8 @@ Documentation Render consultée pour le déploiement manuel • https://render.c
 - ☰ Menu donne accès au plein écran, au son, aux règles et aux paramètres. Éco réduit le rendu et retire les ombres, Ultra augmente la résolution. Le changement s’applique à la prochaine scène. L’hôte peut mettre en pause le plateau en ligne. Une manche simultanée lancée se termine pour tous.
 - Classic garde le tour par tour. Hardcore réduit le délai de base à 12 secondes et désactive les variantes vrai/faux. Custom permet de choisir Facile (26 s, deux choix), Intermédiaire (20 s) ou Hardcore. Les bonus de champion et d'équipement peuvent modifier ces valeurs. Les trois niveaux utilisent le même fonds de questions.
 - En Arcade, choisis l'épreuve et les équipes. La durée de plateau affichée dans le salon ne s'applique pas à la manche Arcade. Les formats 1 contre 1 et 2 contre 2 exigent respectivement deux et quatre participants. Les équipes alternent dans l'ordre du salon. En 1 contre tous, le premier joue seul. Le score collectif est la moyenne des scores. Le foot répartit automatiquement les participants en deux équipes si aucun format d'équipe n'est choisi.
-- Drinking Party 18+ propose un gage facultatif tous les trois tours de plateau, sauf effet prioritaire du parcours. Les gages se passent sans pénalité avant démarrage. En salon, les autres joueurs disposent de 18 s pour voter. Aucune consommation n'est demandée ou récompensée. On peut jouer avec de l'eau ou sans boisson. Le mode repose sur le choix des participants, sans vérification d’identité.
-- Inventaire montre les accessoires. La boutique présente l’objet de classe, les objets communs et les trois collections. Les accessoires de collection d’un même emplacement se remplacent. Le pouvoir dure le tour de l'achat. Avec deux emplacements différents d’une même collection, le nouvel achat ajoute 5 points si le tour est gagné.
+- Drinking Party 18+ alterne vote, chifoumi et quiz collectif avant chaque tour de table. Les jetons du Comptoir servent aux bonus collectifs. Le Zinc propose une action gratuite ou payante en or avant le dé. La batte vise le plus proche par les chemins, la bouteille laisse un piège et le bouclier renvoie le prochain envoi. Un classement séparé compte les gorgées virtuelles. Les cases Défi peuvent proposer un gage. Les gages se passent sans pénalité avant démarrage. En salon, les autres joueurs disposent de 18 s pour voter. Aucune consommation n'est demandée ou récompensée. On peut jouer avec de l'eau ou sans boisson. Le mode repose sur le choix des participants, sans vérification d’identité.
+- Chaque joueur commence avec 5 or. Victoire +2, nul +1, défaite +0 avant bonus. Éclipse coûte 16 or et nécessite le seuil de points affiché. Le Dé de poche et les auras créditent les points au lancer. Inventaire montre les accessoires. La boutique présente l’objet de classe, les objets communs et les trois collections. Les accessoires de collection d’un même emplacement se remplacent. Le pouvoir dure le tour de l'achat. Avec deux emplacements différents d’une même collection, le nouvel achat ajoute 5 points si le tour est gagné.
 - Karting, sumo, football, parkour, survie et arène utilisent ZQSD ou les flèches. Espace sert à sauter ou à charger selon l'épreuve. Le kart suit la direction générale du circuit. Z accélère, S freine et Q/D permettent de rester dans la piste. Buzzer et Cibles se jouent à la souris. Les deux joueurs doivent confirmer avant le départ.
 - Le serveur conserve la vérité des scores des épreuves en salon. Les performances dépendent du réseau, particulièrement pour les cibles et le buzzer. Pas de classement persistant ni de protection complète contre les automates. Utilisation recommandée entre amis.
 

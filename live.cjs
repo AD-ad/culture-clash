@@ -1,4 +1,4 @@
-const { deck, mix, reward } = require("./rules.cjs");
+const { deck, mix, reward, question12 } = require("./rules.cjs");
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b)),
   dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const timers = [30, 24, 40, 25, 25, 30, 20, 25];
@@ -25,12 +25,14 @@ function open(s, now) {
   s.since = now;
   r.start = now + 3500;
   r.end = r.start + timers[r.game] * 1000;
-  let q = mix(deck.flat())
-    .slice(0, 6)
-    .map((a) => {
-      let [prompt, right, ...bad] = a.split("|");
-      return { prompt, opts: mix([...bad, right]), right };
-    });
+  let q = (
+    r.game === 5
+      ? Array.from({ length: 6 }, () => question12(s, deck.flat()))
+      : []
+  ).map((a) => {
+    let [prompt, right, ...bad] = a.split("|");
+    return { prompt, opts: mix([...bad, right]), right };
+  });
   let ps = r.ids.map((i, j) => {
     let a = (j * 6.283) / r.ids.length,
       team = r.teams[j];
@@ -290,7 +292,12 @@ function finish(s, L, now) {
     if (s.variant === 2) {
       u.pts = top ? 100 : 0;
     } else {
-      reward(s, now, "duel", u, win, top && tie);
+      return (
+        (top ? "★ " : "") +
+        str +
+        " · " +
+        reward(s, now, "duel", u, win, top && tie)
+      );
     }
     return (top ? "★ " : "") + u.n + " · " + str;
   });

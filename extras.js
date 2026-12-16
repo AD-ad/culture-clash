@@ -48,7 +48,7 @@ function configs(host) {
         : "<small>" + difficulty[s.level] + "</small>") +
     "</div>" +
     (s.variant === 4
-      ? "<p>18+ · Avant chaque tour de table, vote secret, chifoumi ou quiz collectif. Dépense tes 3 gorgées virtuelles au Comptoir pour activer un bonus. Gages et toasts facultatifs. Eau, soft ou aucun verre, mêmes points.</p>"
+      ? "<p>18+ · Quiz et votes secrets. Avant le dé, ouvre Le Zinc pour distribuer des gorgées virtuelles. Deux classements. Toasts libres, soft ou passe.</p>"
       : "")
   );
 }
@@ -203,6 +203,11 @@ function realtime() {
     },
     { signal },
   );
+  if (id >= 0 && g !== 5 && g !== 6)
+    thumbPad(g, el, (mask) => {
+      keys = mask;
+      post();
+    });
   if (g === 6)
     el.onpointerdown = (e) => {
       let b = el.getBoundingClientRect();
@@ -525,6 +530,11 @@ function arenaScene(el, r, focus, get) {
   loop((now, dt) => {
     let d = get();
     if (!d) return;
+    if (g !== 0 && g !== 4) {
+      const z = Math.max(1, 1.22 / cam.aspect);
+      cam.position.set(0, 19 * z, 14 * z);
+      cam.lookAt(0, 0, 0);
+    }
     let time = d.t;
     d.ps.forEach((p, i) => {
       let { obj, a } = team[i];
@@ -633,7 +643,7 @@ function nightBar() {
         esc(p.n) +
         "</b><strong>◆ " +
         p.drops +
-        " gorgées virtuelles</strong></div>" +
+        " jetons du Comptoir</strong></div>" +
         '<details class="mixShop" ' +
         (old?.closest("details").open && old.dataset.key === r.n + "-" + i
           ? "open"
@@ -722,3 +732,229 @@ function nightBar() {
     showClose();
   }
 }
+
+const glowArt = [
+  [
+    "#ff6898",
+    "..w...w../.wwwwwww./.wcccccw./..wcccw../...wcw.../....w..c./....w..c./..wwwww..",
+  ],
+  [
+    "#ffae43",
+    "......cc./.....cwwc/....cwcc./...cwcc../...ccc.../..wc...../.ww....../cc......./.c.......",
+  ],
+  [
+    "#46efbe",
+    "..c...c../..wc.cw../.cwcccwc./.cwcccwc./.cwwwwwc./.cwcwcwc./.cwwwwwc./.cwccccc./..ccccc..",
+  ],
+  [
+    "#fa7455",
+    "...www.../...ccc.../..ccccc../.cwccccc./.cwwwwwc./.cwcccwc./.cwwwwwc./.cwccccc./.ccccccc.",
+  ],
+  [
+    "#79aaff",
+    "....w..../...www.../..cwwwc../..cwcwc../..ccccc../..cwcwc../.wwwwwww./....c..../...ccc...",
+  ],
+  [
+    "#e6ef49",
+    ".....cc../....cc.../...cc..w./..ccccc../.cccccc../....cc.../...cc..w./..cc...../.c.......",
+  ],
+];
+function pixelArt(k, put) {
+  const [c, pattern] = glowArt[k];
+  pattern.split("/").forEach((row, y) =>
+    [...row].forEach((v, x) => {
+      if (v !== ".") put(x, y, v === "w" ? "#fff7dd" : c);
+    }),
+  );
+}
+function zincIcon(k) {
+  let h = '<svg aria-hidden="true" viewBox="0 0 9 9">';
+  pixelArt(
+    k,
+    (x, y, c) =>
+      (h +=
+        '<rect x="' +
+        x +
+        '" y="' +
+        y +
+        '" width="1" height="1" fill="' +
+        c +
+        '"/>'),
+  );
+  return h + "</svg>";
+}
+function nightRank() {
+  const ps = [...s.ps].sort((a, b) => (b.sent || 0) - (a.sent || 0));
+  return (
+    '<div class="nightRank"><h3>Gorgées virtuelles</h3><div><b>Joueur</b><b>Envois</b><b>Reçues</b></div>' +
+    ps
+      .map(
+        (p) =>
+          "<div><span>#" +
+          (1 + ps.findIndex((u) => (u.sent || 0) === (p.sent || 0))) +
+          " " +
+          esc(p.n) +
+          "</span><strong>" +
+          (p.sent || 0) +
+          "</strong><b>" +
+          (p.taken || 0) +
+          "</b></div>",
+      )
+      .join("") +
+    "<small>Compteurs de jeu uniquement. Aucune gorgée à rattraper.</small></div>"
+  );
+}
+function showNight() {
+  dlg.innerHTML =
+    '<div class="stack">' +
+    cap("Points · Or · Série") +
+    score().replace('class="scores"', 'class="zscore"') +
+    nightRank() +
+    btn("Fermer", "closeBox()") +
+    "</div>";
+  dlg.showModal();
+}
+function zincMenu(k = -1) {
+  const i = actor(s),
+    p = s.ps[i],
+    ds = nearby(s, i);
+  const lock = [
+    false,
+    false,
+    p.trap != null || s.ps.some((u) => u.trap === p.pos),
+    false,
+    p.mirror,
+    p.fizz,
+  ];
+  let h =
+    '<div class="row"><h2>Le Zinc</h2>' +
+    btn("Fermer", "closeBox()", "small") +
+    "</div>" +
+    cap(p.g + " or · 1 action avant le dé");
+  if (k < 0) {
+    h +=
+      '<div class="zgrid">' +
+      zinc
+        .map(([name, cost], n) =>
+          btn(
+            zincIcon(n) +
+              "<b>" +
+              name +
+              "</b><small>" +
+              (lock[n] ? "Déjà actif" : cost ? cost + " or" : "Gratuit") +
+              "</small>",
+            "zincMenu(" + n + ")",
+            "zpick",
+            !!lock[n] || p.g < cost,
+          ),
+        )
+        .join("") +
+      "</div><small>Choisis un objet pour lire son effet avant de valider. Les gorgées sont virtuelles.</small>";
+  } else {
+    const [name, cost, desc] = zinc[k];
+    h +=
+      '<div class="zdesc">' +
+      zincIcon(k) +
+      "<h3>" +
+      name +
+      " · " +
+      cost +
+      " or</h3>" +
+      desc +
+      "</div>";
+    const use = (title, j) =>
+      btn(title, "send('zinc',{k:" + k + ",j:" + j + "})", "primary");
+    h += [0, 1, 5].includes(k)
+      ? cap("Sélectionne ta cible") +
+        ds
+          .filter((x) => k !== 1 || x.d === ds[0].d)
+          .map(({ j, d }) =>
+            use(
+              esc(s.ps[j].n) +
+                " · " +
+                d +
+                " case(s)" +
+                (s.ps[j].mirror ? " · Renvoi !" : ""),
+              j,
+            ),
+          )
+          .join("")
+      : use("Activer →", i);
+    h += btn("← Objets", "zincMenu()");
+  }
+  dlg.innerHTML = '<div class="stack zinc">' + h + "</div>";
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+}
+Object.assign(window, { zincMenu, showNight });
+function clubDock(i, own, head) {
+  const p = s.ps[i];
+  return (
+    '<div class="clubDock">' +
+    head +
+    "<b>" +
+    p.g +
+    " or · " +
+    p.pts +
+    " pts" +
+    (s.item != null ? " · " + items[s.item][0] : "") +
+    (p.mirror ? " · Renvoi" : "") +
+    (p.fizz ? " · +6 s" : "") +
+    "</b>" +
+    (s.lastShot ? '<div class="zfx">' + esc(s.lastShot) + "</div>" : "") +
+    "<div>" +
+    btn("Scores", "showNight()") +
+    btn("Sac", "bag(" + (mode === "local" ? i : me) + ")") +
+    (own
+      ? btn("Shop", "shop()", "", s.item != null) +
+        btn(s.shot ? "Utilisé" : "Le Zinc", "zincMenu()", "zbtn", !!s.shot)
+      : "") +
+    "</div>" +
+    (own ? act("Lancer le dé", "roll") : "") +
+    "</div>"
+  );
+}
+function thumbPad(g, el, change) {
+  const pad = document.createElement("div");
+  pad.className = "thumbs";
+  pad.innerHTML =
+    "<div>" +
+    [
+      ["↑", 1],
+      ["←", 2],
+      ["↓", 4],
+      ["→", 8],
+    ]
+      .map(([t, k]) => '<button data-mask="' + k + '">' + t + "</button>")
+      .join("") +
+    "</div>" +
+    ([1, 2, 4, 7].includes(g)
+      ? '<button data-mask="16">' +
+        (g === 4 ? "Saut" : g === 2 ? "Sprint" : "Charge") +
+        "</button>"
+      : "");
+  el.parentNode.append(pad);
+  let held = new Map();
+  function update() {
+    change([...held.values()].reduce((a, b) => a | b, 0));
+  }
+  pad.onpointerdown = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    e.preventDefault();
+    b.setPointerCapture(e.pointerId);
+    held.set(e.pointerId, +b.dataset.mask);
+    update();
+  };
+  pad.onlostpointercapture =
+    pad.onpointercancel =
+    pad.onpointerup =
+      (e) => {
+        if (held.delete(e.pointerId)) update();
+      };
+  window.addEventListener("blur", () => held.clear(), {
+    signal: streamLife.signal,
+  });
+}
+if (location.protocol === "https:" && "serviceWorker" in navigator)
+  navigator.serviceWorker.register("/sw.js").catch(() => {});

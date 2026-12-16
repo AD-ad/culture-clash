@@ -199,6 +199,8 @@ setInterval(() => {
 let files = new Map();
 for (let f of [
   "index.html",
+  "manifest.webmanifest",
+  "sw.js",
   "game.js",
   "game.css",
   ...fs.readdirSync(path.join(__dirname, "assets")).map((x) => "assets/" + x),
@@ -215,6 +217,8 @@ const server = http.createServer((req, res) => {
       "Content-Type":
         {
           js: "text/javascript",
+          png: "image/png",
+          webmanifest: "application/manifest+json",
           css: "text/css",
           html: "text/html",
           woff2: "font/woff2",
