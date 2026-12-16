@@ -4,3 +4,8 @@ Jeu de soirée en français pour 3 à 12 téléphones. Le mode solo simule deux 
 Node.js 20 ou plus récent. Lancer `node test.mjs`, puis `node server.mjs`. Le serveur lit PORT et conserve les salons en mémoire sur une seule instance. Tout redémarrage efface les parties. Les salons inactifs expirent après quatre heures.
 
 Cette branche est indépendante du jeu Culture Clash. Ne pas la fusionner dans main.
+
+## Version 2
+Mix intercale un quiz à mise secrète et un jeu de mots cachés entre les manches. Express dure quatre manches. Classique garde les votes et missions seuls avec Maître Matt. Pour inviter, partager le lien, le copier ou afficher son QR code. Une partie reste en mémoire jusqu’au redémarrage du service ou à son expiration.
+
+Les bibliothèques de effects.js sont servies localement. Le fichier inclut leurs licences et provient des distributions npm de [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) (dist/qrcode.js) et [canvas-confetti 1.9.4](https://github.com/catdad/canvas-confetti) (dist/confetti.browser.js), concaténées et minifiées via Terser. Aucun service tiers ne reçoit les codes de salon.

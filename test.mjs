@@ -17,7 +17,7 @@ for(let count=3;count<=12;count++){
   vm.runInContext('s=data;auth={code:"ABCDE"};render()',ctx)
   for(const [,js] of el.app.innerHTML.matchAll(/onclick="([^"]+)"/g))new vm.Script(js)
  }
- screen(0);act(0,'start')
+ screen(0);act(0,'mode','classic');act(0,'start')
  for(let n=1;n<=Math.max(6,count);n++){
   const group=a.map((_,i)=>state(i))
   assert.equal(group.filter(p=>p.secret).length,1)
@@ -42,4 +42,36 @@ for(let count=3;count<=12;count++){
  for(let i=1;i<count;i++)assert.deepEqual(state(i).players,state(0).players)
  act(0,'next');act(0,'start')
  console.log(count,'OK')
+}
+for(const mode of ['mix','quick']){
+ const a=[play({op:'create',name:'A'})]
+ for(const name of ['B','C','D'])a.push(play({op:'join',name,code:a[0].code}))
+ const state=i=>play({...a[i],op:'state'})
+ const act=(i,op,value,risk)=>{const {n,phase}=state(i);return play({...a[i],op,n,phase,value,risk})}
+ act(0,'mode',mode);act(0,'start')
+ let seen=new Set()
+ for(let step=0;step<50;step++){
+  const s=state(0);seen.add(s.phase)
+  if(s.phase==='end')break
+  if(s.phase==='quiz'){
+   assert(!('correct' in s))
+   const scores=s.players.map(x=>x.score)
+   a.forEach((_,i)=>act(i,'answer',i,true))
+   assert.throws(()=>act(0,'answer',0))
+   const out=act(0,'next')
+   out.players.forEach((p,i)=>assert.equal(p.score-scores[i],s.options[i]===out.result.correct?5:-2))
+  }else if(s.phase==='word'){
+   const words=a.map((_,i)=>state(i).word)
+   assert.equal(new Set(words).size,2)
+   assert(!('odd' in s))
+   const intruder=words.findIndex(w=>words.filter(v=>v===w).length===1)
+   a.forEach((_,i)=>act(i,'answer',i===intruder?-1:intruder))
+   assert.equal(act(0,'next').result.exposed,true)
+  }else if(s.phase==='matt')act(s.bar,'split',0)
+  else act(0,'next')
+ }
+ assert.equal(state(0).phase,'end')
+ for(const k of ['word','quiz','matt','recap'])assert(seen.has(k))
+ assert.equal(state(0).n,mode==='quick'?4:6)
+ console.log(mode,'OK')
 }
