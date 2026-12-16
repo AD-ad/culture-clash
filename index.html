@@ -122,7 +122,7 @@ function render(){
  const v=f==='vote'
  h+=`<div class=row><small>🍸 Service · ${name(bar)}</small><b>${name(me)} · ${P[me].score} pts</b></div>`
  h+=hero(v?'Vote secret • Débattez à voix haute':'Accusation • Vote unique',v?s.q:'Qui avait une mission secrète ?')
- if(v)h+=btn('✦ Consulter mon rôle','role()','pink')
+ if(v)h+=btn('✦ Consulter mon rôle','openRoleCard()','pink')
  else if(!s.used)h+=btn(indic?'Annuler':'👁 Indic · espionner un vote (1 fois)',"indic=!indic;render()",'pink')
  else if(s.peek!==null)h+=btn('Voir le renseignement','show(\'Vote observé · \'+(s.players[s.peek]?.name||\'Abstention\'))','alt')
  if(indic&&!s.used)h+='<label>Quel vote espionner ?</label>'+grid('peek')
@@ -144,7 +144,7 @@ function render(){
  if(s.demo&&f!=='lobby')h+=btn('Quitter la démo',"send('leave')",'alt tiny')
  app.innerHTML=h+'<footer>18+ • Sans alcool ou avec • Aucun verre imposé</footer>'
 }
-function role(){show(s.secret||'Enquêteur · Observe tes potes et repère qui essaie de provoquer quelque chose.');if(s.secret&&!s.done)$('info').insertAdjacentHTML('beforeend',`<button onclick="send('done');modal.close()">Mission réussie ✓</button>`)}
+function openRoleCard(){show(s.secret||'Enquêteur · Observe tes potes et repère qui essaie de provoquer quelque chose.');if(s.secret&&!s.done)$('info').insertAdjacentHTML('beforeend',`<button onclick="send('done');modal.close()">Mission réussie ✓</button>`)}
 if(auth&&location.hash.length===6&&location.hash.slice(1)!==auth.code)leave();else if(auth)send();else home()
 setInterval(()=>{if(auth)send()},900)
 </script></html>
