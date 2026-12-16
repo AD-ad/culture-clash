@@ -1493,3 +1493,121 @@ body .rollview #map {
     padding-block: 12px;
   }
 }
+/* Édition XII */
+.logo:after{content:" XII";font-size:.65em}
+:is(button,input,summary):focus-visible{outline:3px solid #70ffe5;outline-offset:3px}
+button:active:enabled,button.primary:active:enabled{transform:translateY(4px);box-shadow:none}
+button{transition:transform .17s cubic-bezier(.27,1.5,.4,1),box-shadow .16s,border-color .17s}
+:is(.brand,.loading12) em{background:linear-gradient(#fff57c,#ffbb2a);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}
+.loading12{display:grid;place-content:center;min-height:75dvh;font:italic 10vmin/.87 H;text-transform:uppercase;text-align:center}
+.loading12 small{margin-top:24px;font:14px B;animation:appear 1s ease-in-out infinite alternate}
+body:has(.launch) .logo{visibility:hidden}
+.launch{padding:0 6vw}
+.launch>div{width:min(39vw,63dvh,540px);padding:0;display:grid;gap:3dvh;text-align:center;animation:appear .38s both}
+.brand{font:clamp(12px,1.26vw,19px) H;letter-spacing:.11em}
+.brand h1{width:max-content;left:-.12em;position:relative;font-size:min(11.5vw,17.4dvh,158px);line-height:.88;text-align:left;margin:0 auto .25em;text-shadow:none;filter:drop-shadow(0 3px #152446) drop-shadow(0 4px #0a1028)}
+.brand h1 em{padding-right:.1em}
+.brandDie{position:absolute;bottom:.03em;right:-.21em;width:.76em;height:.76em;animation:floatDie 5s ease-in-out infinite}
+@keyframes floatDie{50%{transform:translateY(-.04em) rotate(7deg)}}
+.brand>div{text-shadow:0 2px 6px #000}
+.launch i{font:normal .8em B;color:#53ffe1;margin:0 .6em}
+.actions{display:grid;gap:12px}
+.actions svg{width:24px;height:24px}
+.actions button.primary{display:flex;align-items:center;justify-content:center;position:relative;gap:.55em;padding:11px 6px;font-size:clamp(21px,3.8dvh,32px);font-style:italic}
+.actions button span{position:absolute;right:5%;font:1.15em B}
+.quick,.joinFast{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
+.joinFast{grid-template-columns:1fr auto}
+.joinFast input{background:#0d1832ee;cursor:text;padding:10px 12px;font-size:16px}
+.joinFast input::placeholder{color:#d5ddf3}
+.quick button,.joinFast button{padding:8px;background:linear-gradient(155deg,#314a6af5,#192646f5);font-size:clamp(14px,1.35vw,18px)}
+.quick button{padding:9px 1px;display:grid;gap:6px;justify-items:center}
+.quick svg{color:#85ffea}
+.actions small{font:clamp(10px,1vw,14px) B;letter-spacing:.06em;margin-top:3px;text-shadow:0 2px 5px #000;color:#e5edff}
+.actions i{color:#ffd74f}
+@media (max-aspect-ratio: 1/1){
+.launch{justify-content:center}
+.launch:after{background:linear-gradient(180deg,#0915319c,transparent 35%,transparent 54%,#09142ad9 78%,#09142afa)}
+.launch>div{width:min(100%,480px);max-width:100%;height:100%;align-content:space-between;padding:clamp(44px,8dvh,86px) 0 max(15px,env(safe-area-inset-bottom))}
+.brand h1{font-size:min(19vw,10.6dvh);margin-bottom:.31em}
+.brand{font-size:14px}
+.quick button{font-size:13px;padding:7px 0}
+.actions button.primary{font-size:22px}
+}
+@media(max-height:570px){
+.launch>div{gap:10px}
+.launch .quick button,.launch .joinFast>*{padding:4px 1px;font-size:13px}
+.actions{gap:8px}
+.actions button.primary{padding:5px;font-size:19px}
+.quick svg{width:17px;height:17px}
+.actions small{display:none}
+.brand h1{font-size:min(11vw,15dvh)}
+}
+@media(max-height:385px) and (orientation:landscape){
+.launch>div{width:46vw}
+.quick svg,.brand>div{display:none}
+.launch .quick button{padding:8px 0}
+}
+.odds summary{font-size:14px;padding:8px 12px;background:#0d1731}
+.odds .bar{margin-top:7px}
+.scores .stat{font-variant-numeric:tabular-nums}
+body:has(.split .stage) .scores .current{background:linear-gradient(145deg,#544129ed,#111d39f5)}
+body:has(.split .stage) .scores .stat b{font-size:18px}
+@media(max-width:850px){
+body:has(.split .stage) .scores .stat{padding:7px 9px;min-width:100px}
+.split:has(.stage)>.card:not(:has(.clubDock)){width:min(50vw,210px);max-height:min(56dvh,calc(100dvh - 130px))}
+.split:has(.stage) .outfit small{display:none}
+.split:has(.stage)>.card .primary{font-size:18px}
+.split .stage .row button{min-height:40px}
+.split .stage>.row{padding:5px;max-height:calc(100dvh - 130px);overflow:auto}
+}
+.ceremony{margin:auto;position:relative;text-align:center;max-width:620px;display:grid;gap:7px}
+.ceremony h2{font-size:clamp(24px,4vw,48px);text-shadow:0 4px #101933;overflow-wrap:anywhere;margin:8px 0 18px}
+.standing{display:grid;grid-template-columns:2em 18% 1fr auto;align-items:center;text-align:left;gap:5px;padding:3px 12px;border:1px solid #ffffff3b;background:linear-gradient(145deg,#253653,#0e172f);border-radius:13px;animation:appear .4s both;overflow-wrap:anywhere}
+.standing strong,.standing b{font:italic 20px H;color:#fce074;text-align:center;text-transform:uppercase}
+.standing.gold{border:1px solid #ffe074;border-left-width:5px;background:linear-gradient(130deg,#654024,#45243d)}
+.standing small{display:block;color:#e2e8ff;font-size:11px;margin-top:3px}
+.standing canvas{width:100%}
+.ceremony>.primary{justify-self:center;margin:12px}
+.streamers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.streamers i{position:absolute;top:-18px;width:5px;height:16px;animation:celebrate12 4s linear 2}
+@keyframes celebrate12{to{transform:translate(25px,110dvh) rotate(700deg)}}
+@media(prefers-reduced-motion:reduce){
+.launch>div,.brandDie,.standing,.portrait,.loading12 small,.lobby .card{animation:none}
+.streamers{display:none}
+button{transition:none}
+}
+dialog:has(.forge,.bag12){width:min(510px,95vw);max-height:94dvh;padding:9px;overflow:auto}
+.forge,.bag12{font-size:15px;line-height:1.26;gap:10px}
+.forgeShow{display:grid;grid-template-columns:37% minmax(0,1fr);align-items:center;padding:6px;border-radius:13px;background:radial-gradient(circle at 17% 48%,#36768970,transparent 33%),#0003}
+.forgeShow canvas,.forge .forgeShow canvas{width:100%;margin:auto;min-width:0;max-height:20dvh;object-fit:contain}
+.forgeShow p,.bag12 h2{margin:4px 0}
+.forgeShow small,.bagGrid small,.ingredient small{display:block;color:#bbcce4;font-size:11px;letter-spacing:.04em}
+.recipe12{border:1px solid #596585;background:#182742;border-radius:12px;padding:8px;display:grid;gap:6px}
+.recipe12>div{display:flex;gap:5px}
+.recipe12 .ingredient,.bagGrid>div{display:flex;flex:1;align-items:center;gap:7px;min-width:0;text-align:left;background:#101b34;font-size:14px;padding:7px;font-weight:600;box-shadow:none;border-radius:9px}
+.recipe12 .ingredient{color:var(--gem);border:1px solid var(--gem);min-height:44px}
+.recipe12 .ingredient .sigil,.bagGrid .sigil{width:40px;padding:1px;flex-shrink:0}
+.recipe12 .smelt{background:#62f1d0;color:#092733;border:none;min-height:42px}
+.recipe12 .smelt:disabled{background:#233758;color:#ccd9f2;opacity:1}
+.perk12{background:#0b1528;border-radius:8px;padding:8px;color:#c1d3ed}
+.forge .setOn,.bag12 .setOn,.market .wares button.craftReady .marketStatus{color:#74ffe2}
+.market .wares button.craftReady{border-color:#74ffe2;box-shadow:inset 0 0 15px #094c4e}
+.market .emptyShop{grid-column:1/-1;color:#fce5a4;padding:15px 0}
+.bagGrid{display:grid;gap:7px;overflow-y:auto;max-height:48dvh}
+.bagGrid b{color:var(--gem)}
+.bag12{padding:10px}
+@media(max-width:520px),(max-height:720px){
+  dialog .forge,dialog .bag12{padding:8px;font-size:14px;gap:6px}
+  .forge .forgeTop .sigil{width:48px}
+  .forge .forgeTop h2,.bag12 h2{font-size:22px}
+  .forge .forgeShow canvas{max-height:14dvh}
+  .recipe12 .ingredient .sigil{width:29px}
+  .recipe12 .ingredient{font-size:13px;gap:4px;padding:4px}
+  .recipe12 .ingredient small{font-size:10px}
+  .forge .perk12,.bag12 .perk12{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .forge .forgeShow canvas,.split .card:has(.outfit):not(:has(button[onclick="shop()"])) .outfit canvas{animation:makeGear .75s ease-out}
+ @keyframes makeGear{from{transform:translateY(4px) scale(.93);filter:brightness(1.7) drop-shadow(0 0 9px #67f4dc)}to{filter:none;transform:none}}
+}
+.meter12:not(:empty):not([hidden]){position:fixed;bottom:2px;left:2px;background:#111b;color:white;pointer-events:none;z-index:90;font:11px monospace;padding:3px}

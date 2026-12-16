@@ -3,8 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#141932"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/club192.png"><title>Culture Clash XI • Arena</title>
-    <script src="assets/three.js"></script>
+    <meta name="theme-color" content="#141932"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/club192.png"><title>Culture Clash XII • Arena</title>
+    <meta property="og:title" content="Culture Clash XII">
+    <meta property="og:description" content="Rejoins le tournoi entre amis. Quiz, plateau 3D et mini-jeux.">
+    <script defer src="assets/three.js"></script>
     <style>
       * {
         box-sizing: border-box;
@@ -1136,9 +1138,11 @@
         </details>
       </div>
     </header>
-    <main></main>
+    <main><div class="loading12" role="status">Culture <em>Clash</em><small>Chargement du plateau…</small></div></main>
     <dialog></dialog>
     <div class="toast"></div>
+    <script defer src="assets/noise.js"></script>
+    <script defer src="assets/physics.js"></script>
     <script src="game.js" defer></script>
   </body>
 </html>

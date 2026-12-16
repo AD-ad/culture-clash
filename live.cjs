@@ -19,11 +19,23 @@ function prepare(s, ids, game, format, now) {
     ),
   };
 }
+function spawnY(r,j){
+  let peers = r.teams.filter(x => x === r.teams[j]).length,
+    rank = r.teams.slice(0,j).filter(x => x === r.teams[j]).length;
+  return (rank - (peers - 1)/2) * Math.min(2.4,10/peers);
+}
+function spawnLane(r, j) {
+  const count = r.ids.length;
+  return (j - (count - 1) / 2) * Math.min(2.6, 5.2 / Math.max(1,count-1));
+}
+function padAt(n) {
+  return [2.4,-2.4,0,2.4,-2.4][n%5];
+}
 function open(s, now) {
   let r = s.round;
   s.phase = "live";
   s.since = now;
-  r.start = now + 3500;
+  r.start = now + 3000;
   r.end = r.start + timers[r.game] * 1000;
   let q = (
     r.game === 5
@@ -40,12 +52,12 @@ function open(s, now) {
       id: i,
       team,
       x: r.game === 2 ? (team === 0 ? -5 : 5) : Math.cos(a) * 3,
-      y: r.game === 2 ? (Math.floor(j / 2) - 0.5) * 2 : Math.sin(a) * 3,
+      y: r.game === 2 ? spawnY(r,j) : Math.sin(a) * 3,
       vx: 0,
       vy: 0,
       points: 0,
       prog: 0,
-      side: (j - (r.ids.length - 1) / 2) * 0.74,
+      side: spawnLane(r,j),
       vel: 0,
       last: -3000,
       air: 0,
@@ -76,6 +88,7 @@ function command(s, L, id, x, now) {
     g = s.round.game,
     t = (now - s.round.start) / 1000;
   if (!p || !x || now >= s.round.end) return;
+  advance(s,L,now);
   if (Number.isInteger(x.keys)) L.keys[j] = x.keys & 31;
   if (t < 0) return;
   if (
@@ -99,11 +112,13 @@ function command(s, L, id, x, now) {
     p.flag !== Math.floor(t) &&
     t - p.last > 0.15
   ) {
-    let d = dist(target(Math.floor(t), t), x);
+    let aimed = Number.isFinite(x.at) ? clamp(x.at, Math.max(0,t-0.16), t) : t;
+    if (p.flag === Math.floor(aimed)) return;
+    let d = dist(target(Math.floor(aimed), aimed), x);
     p.last = t;
     if (d <= 1.05) {
       p.points += d < 0.48 ? 20 : 10;
-      p.flag = Math.floor(t);
+      p.flag = Math.floor(aimed);
     } else p.points = Math.max(0, p.points - 3);
   }
 }
@@ -113,6 +128,7 @@ function simulate(s, L, dt, t) {
     b = L.ball,
     P = L.ps,
     rad = g === 1 ? 8 - t * 0.17 : 8;
+  const orbs = g === 3 ? Array.from({ length: 6 }, (_, n) => hazard(n,t)) : [];
   for (let [j, p] of P.entries()) {
     let k = L.keys[j],
       bot = s.ps[p.id].bot,
@@ -124,12 +140,35 @@ function simulate(s, L, dt, t) {
           : P.filter((m) => m.team !== p.team).sort(
               (a, b) => dist(p, a) - dist(p, b),
             )[0] || b;
-      k = (q.x > p.x ? 8 : 2) | (q.y > p.y ? 4 : 1) | 16;
-      if (g === 0 || g === 4)
-        k =
-          1 |
-          (p.side > 0.3 ? 2 : p.side < -0.3 ? 8 : 0) |
-          (g === 4 && p.prog % 9 > 5 ? 16 : 0);
+      let ex = q.x - p.x, ey = q.y - p.y, action = false;
+      if (g === 2) {
+        const dir = p.team ? -1 : 1;
+        if (dir*ex < -0.3) ey += (p.y > 0 ? 1 : -1)*1.6;
+        else ey += b.y*0.16;
+        action = dist(p,b)<2.1;
+      } else if (g===3) {
+        ex = -p.x*.15;
+        ey = -p.y*.15;
+        for(let i=0;i<6;i++) {
+          const h=hazard(i,t+rate*.19), d=dist(h,p);
+          if(d < 1.5+rate*1.6) {
+            ex += (p.x-h.x)*3/(.12+d*d);
+            ey += (p.y-h.y)*3/(.12+d*d);
+          }
+        }
+      } else {
+        action = Math.hypot(ex,ey)<1.9+rate;
+        if (Math.hypot(p.x,p.y)>rad-1.6 && !action) {
+          ex=-p.x;ey=-p.y;
+        }
+      }
+      k=(ex>.1?8:ex<-.1?2:0)|(ey>.1?4:ey<-.1?1:0)|(action?16:0);
+      if (g===0 || g===4) {
+        const goal=g===4 ? spawnLane(r,j) : rate>.55 ? padAt(Math.floor((p.prog+25)/50)) : 0;
+        k=1|(p.side>goal+.25?2:p.side<goal-.25?8:0)|
+          (g===4 && p.prog%9>5.5 && p.prog%9<7.1 ?16:0);
+      }
+      if(g!==5 && g!==6 && (t+j*.37)%1.9 < (1-rate)*.46) k=0;
       if (
         g === 5 &&
         t < 30 &&
@@ -156,6 +195,14 @@ function simulate(s, L, dt, t) {
       let curve =
         0.66 * Math.sin(p.prog * 0.091) + 0.48 * Math.sin(p.prog * 0.18);
       p.side = clamp(p.side + dt * (dx * 9 + curve * p.vel * 0.27), -5, 5);
+      // Une seule impulsion par dalle, aux mètres 25, 75, 125, 175 et 225.
+      const strip = Math.floor(p.prog / 50);
+      if (p.prog % 50 >= 25 && p.prog % 50 < 29 && p.flag !== strip &&
+          Math.abs(p.side-padAt(strip)) <= 1.15) {
+        p.flag = strip;
+        p.boost = t + .75;
+        p.vel += 6;
+      }
       p.vel = clamp(
         p.vel +
           dt *
@@ -163,7 +210,7 @@ function simulate(s, L, dt, t) {
               (k & 4 ? 28 : 0) -
               (Math.abs(p.side) > 4 ? 0.92 : 0) * p.vel),
         0,
-        bot ? 13 + rate * 16 : 31,
+        (bot ? 13 + rate * 16 : 31) + (p.boost > t ? 6 : 0),
       );
       p.prog += dt * p.vel;
       p.points = Math.floor(p.prog);
@@ -176,7 +223,7 @@ function simulate(s, L, dt, t) {
       let next = Math.max(0, p.prog - dt * dy * (bot ? 4 + rate * 3 : 7));
       if ((next % 9 > 7.2 && p.air < 0.22) || Math.abs(p.side) > 3.4) {
         next = Math.floor(next / 9) * 9;
-        p.side = 0;
+        p.side = spawnLane(r,j);
       }
       p.prog = next;
       p.points = Math.floor(next * 10);
@@ -202,8 +249,8 @@ function simulate(s, L, dt, t) {
     } else if (g === 3) {
       p.x = clamp(p.x, -9, 9);
       p.y = clamp(p.y, -5.5, 5.5);
-      let hit = Array.from({ length: 6 }, (_, n) => hazard(n, t)).some(
-        (q) => dist(p, q) < 1.05,
+      let hit = orbs.some(
+        (q) => dist(p, q) < 1.16,
       );
       if (hit && !(t < p.inv)) {
         p.inv = t + 1.15;
@@ -211,17 +258,6 @@ function simulate(s, L, dt, t) {
       }
       p.points = Math.max(0, Math.floor(t * 10) - (p.hits || 0) * 25);
     } else {
-      for (let q of P) {
-        if (q === p || q.out > t || dist(p, q) > 1.21) continue;
-        let a = Math.atan2(q.y - p.y, q.x - p.x),
-          v = t - p.last < 0.25 ? 11 : 1.55;
-        q.vx += v * Math.cos(a);
-        q.vy += v * Math.sin(a);
-        if (g === 7 && v === 11 && p.team !== q.team && !(q.inv > t)) {
-          p.points += 10;
-          q.inv = t + 0.72;
-        }
-      }
       if (Math.hypot(p.x, p.y) > rad) {
         p.x = p.y = p.vx = p.vy = 0;
         p.out = t + 1.25;
@@ -230,6 +266,25 @@ function simulate(s, L, dt, t) {
       }
       if (g === 1)
         p.points = Math.max(0, Math.floor(t * 10) - (p.falls || 0) * 40);
+    }
+  }
+  if(g===1 || g===7) {
+    // Impulsions symétriques, une résolution par paire.
+    for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){
+      const p=P[i], q=P[j], d=dist(p,q);
+      if (p.out>t || q.out>t || d>=1.22) continue;
+      const nx=d?(q.x-p.x)/d:1, ny=d?(q.y-p.y)/d:0, pen=(1.22-d)/2;
+      p.x-=nx*pen;p.y-=ny*pen;q.x+=nx*pen;q.y+=ny*pen;
+      let impulse=Math.max(0, ((p.vx-q.vx)*nx+(p.vy-q.vy)*ny)*.55);
+      function shove(a,b,dir){
+        if(t-a.last>=.25 || b.inv>t || a.team===b.team)return;
+        b.vx+=dir*nx*13; b.vy+=dir*ny*13;
+        b.inv=t+.62;
+        if(g===7)a.points+=10;
+      }
+      shove(p,q,1);shove(q,p,-1);
+      p.vx-=impulse*nx;p.vy-=impulse*ny;
+      q.vx+=impulse*nx;q.vy+=impulse*ny;
     }
   }
   if (g === 2) {
@@ -242,9 +297,12 @@ function simulate(s, L, dt, t) {
       b.vy *= -1;
     }
     if (Math.abs(b.x) > 10) {
-      if (Math.abs(b.y) < 2.33) {
+      if (Math.abs(b.y) < 2.33 - .43) {
         L.sc[b.x > 0 ? 0 : 1]++;
         b.x = b.y = b.vx = b.vy = 0;
+        P.forEach((v,j)=>{
+          v.x=v.team?5:-5;v.y=spawnY(r,j);v.vx=v.vy=0;
+        });
       } else {
         b.x = clamp(b.x, -10, 10);
         b.vx *= -1;
@@ -259,17 +317,24 @@ function hazard(n, t) {
     y: 5 * Math.cos(t * (0.86 + n * 0.067) + n * 5),
   };
 }
-function frame(s, L, now) {
-  let t = Math.max(0, (Math.min(now, s.round.end) - s.round.start) / 1000);
-  while (L.elapsed + 0.02 <= t) {
-    L.elapsed += 0.02;
-    simulate(s, L, 0.02, L.elapsed);
+function advance(s,L,now){
+  const ms = Math.max(0, Math.min(now,s.round.end)-s.round.start);
+  const targetTick = Math.floor(ms/20);
+  L.tick ??= 0;
+  while (L.tick < targetTick) {
+    L.elapsed = ++L.tick/50;
+    simulate(s,L,.02,L.elapsed);
   }
+  return ms/1000;
+}
+function frame(s,L,now){
+  const t=advance(s,L,now);
   let i = Math.min(5, Math.floor(t / 5)),
     q = L.q[i],
     g = s.round.game;
   return {
     seq: ++L.seq,
+    ms: now - s.round.start,
     t,
     ps: L.ps,
     ball: g === 2 ? L.ball : null,
@@ -288,6 +353,7 @@ function frame(s, L, now) {
   };
 }
 function finish(s, L, now) {
+  advance(s,L,now);
   let scores = {};
   for (let p of L.ps) (scores[p.team] ??= []).push(p.points);
   let avg = Object.values(scores).map(
@@ -315,7 +381,7 @@ function finish(s, L, now) {
     }
     return (top ? "★ " : "") + u.n + " · " + str;
   });
-  s.log = label.join("\n");
+  s.log = (tie ? "Égalité en tête\n" : "") + label.join("\n");
   s.phase = "result";
   s.since = now;
   s.end += now - s.pause;

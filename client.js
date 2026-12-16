@@ -1050,14 +1050,14 @@ function beep(f = 550) {
     a.frequency.value = f;
     a.connect(g);
     g.connect(ac.destination);
-    g.gain.value = 0.04;
+    if(!volume12())return;g.gain.value = 0.05*volume12();
     g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.19);
     a.start();
     a.stop(ac.currentTime + 0.2);
   } catch {}
 }
 function audioToggle() {
-  muted = !muted;
+  muted = !muted;localStorage.setItem("cc-muted",muted?"yes":"no");
   $("#sound").textContent = muted ? "Son OFF" : "Son ON";
   beep();
 }
@@ -1219,25 +1219,31 @@ function home() {
   training = false;
   solo = false;
   mode = "";
-  page(
-    '<section class="hero"><div>' +
-      cap("ÉDITION XI &nbsp; ◆ &nbsp; 1 À 6 JOUEURS") +
-      '<h1>Culture<br><em>Clash</em></h1><p>Culture G, coups de dés et tournois entre amis.</p><div class="bar">' +
-      go("Solo avec bots →", "intro('solo')") +
-      (localOnly
-        ? btn("Même écran", "intro('local')")
-        : btn("Créer un salon →", "intro('create')") +
-          btn("Rejoindre", "joinPage()")) +
-      "</div><br>" +
-      (localOnly
-        ? "<small>Édition locale • 10 à 40 min</small>"
-        : btn("Jouer sur le même écran", "intro('local')", "small")) +
-      "<br><br>" +
-      btn("Arcade · Tester les duels", "arcadeMenu()") +
-      "</div>" +
-      map +
-      "</section>",
-  );
+  const icon = path => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+  const soloIcon = icon("M12 2v4 M5 7h14v12H5z M2 11v4 M22 11v4 M9 11v2 M15 11v2 M10 16h4");
+  const brand = `<div class="brand"><h1>Culture<br><em>Clash</em>
+  <svg aria-hidden="true" class="brandDie" viewBox="0 0 56 56">
+  <g stroke="#0a112c" stroke-width="3" stroke-linejoin="round">
+    <path d="M3 15L28 3 53 15 28 27Z" fill="#fff"/>
+    <path d="M3 15V40L28 53V27Z" fill="#ffda40"/>
+    <path d="M53 15V40L28 53V27Z" fill="#f58928"/>
+  </g><g fill="#131937">
+    <ellipse cx="28" cy="15" rx="5" ry="3"/>
+    <ellipse cx="10" cy="26" rx="2.7" ry="3.3"/>
+    <ellipse cx="21" cy="41" rx="2.7" ry="3.3"/>
+    <g transform="translate(40 34) skewY(-26)">
+      <circle r="2.6"/><circle cx="-6" cy="-6" r="2.6"/><circle cx="6" cy="6" r="2.6"/><circle cx="-6" cy="6" r="2.6"/><circle cx="6" cy="-6" r="2.6"/>
+    </g>
+  </g></svg></h1><div>QUIZ <i>◆</i> MINI-JEUX <i>◆</i> STRATÉGIE</div></div>`;
+  const online = go(icon("M17 11h6 M20 8v6 M4 21a7 7 0 0114 0 M15 7a4 4 0 11-8 0 4 4 0 018 0") + "Créer un salon <span>→</span>", "intro('create')") +
+    '<form class="joinFast" onsubmit="event.preventDefault();enterRoom()"><input placeholder="Code du salon" aria-label="Code du salon" required autocomplete="off" autocapitalize="characters" maxlength="10" id="code" value="' + esc(code) + '"><button>Rejoindre →</button></form>';
+  page('<section class="hero launch"><div>' + brand + '<div class="actions">' +
+    (localOnly ? go(soloIcon+"Solo avec bots <span>→</span>", "intro('solo')") : online) +
+    '<div class="quick">' +
+    (localOnly ? "" : btn(soloIcon+"Solo avec bots","intro('solo')")) +
+    btn(icon("M2 5h20v13H2z M12 18v4 M8 22h8 M6 11h4 M8 9v4 M15 12h.2 M18 10h.2")+"Même écran","intro('local')") +
+    btn(icon("M2 17h20v5H2z M6 17v-3h12v3 M12 14V8 M15 5a3 3 0 11-6 0 3 3 0 016 0 M18 11h3")+"Arcade","arcadeMenu()") +
+    '</div><small>1 À 6 JOUEURS <i>◆</i> 10 À 40 MIN <i>◆</i> ÉDITION XII</small></div></div>' + map + '</section>');
   island(true);
 }
 const book = [
@@ -1420,7 +1426,7 @@ function selectHero() {
             ),
         )
         .join("") +
-      '</div></div><div class="card stack"><div id="focus"></div><input maxlength="14" placeholder="Ton pseudo" value="' +
+      '</div></div><div class="card stack"><div id="focus"></div><input maxlength="14" aria-label="Ton pseudo" placeholder="Ton pseudo" value="' +
       esc(nick) +
       '" id="nick">' +
       go("Verrouiller →", "lock()") +
@@ -1448,7 +1454,7 @@ function focusHero(j) {
     passive[j] +
     "</p><small>" +
     items[k][0] +
-    " · 4 or</small><p>" +
+    " · " + costs[k] + " or</small><p>" +
     items[k][1] +
     "</p>";
   faces();
@@ -1573,11 +1579,12 @@ async function invite() {
     prompt("Copie ce lien", url);
   }
 }
+let netInFlight=null, netOutage=false, netMissing="", lastPing=0;
 async function api(a, x) {
   let r = await fetch("/api/room", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ a, x, token, code, v: s.v }),
+    body: JSON.stringify({ a, x, token, code, v: s.v, compact:a==="poll" && !!s.ps.length }),
     signal: AbortSignal.timeout(10000),
   });
   if (!r.headers.get("content-type")?.includes("json"))
@@ -1587,16 +1594,35 @@ async function api(a, x) {
   return data;
 }
 async function request(a, x) {
-  let n = session,
-    r = await api(a, x);
+  const n=session,started=Date.now(),r=await api(a,x);
+  if(n!==session)return;
+  const now=Date.now();
+  if(a==="join"||a==="create"||!s.ps.length){
+    delay=r.now-(started+now)/2;
+    netMissing="";netOutage=false;
+  }else if(started>=lastPing&&now-started<1500){
+    const sample=r.now-(started+now)/2;
+    delay=Math.abs(sample-delay)>1200?sample:.8*delay+.2*sample;
+  }
+  if(started>=lastPing){
+    lastPing=started;
+    const missing=(r.away||[]).map(i=>(r.s||s).ps[i]?.n).filter(Boolean).join(", ");
+    if(missing!==netMissing){
+      toast(missing?"Connexion interrompue · "+missing:"Tout le monde est de retour");
+      netMissing=missing;
+    }else if(netOutage)toast("Connexion rétablie");
+    netOutage=false;
+  }
+  if(r.unchanged)return;
   if (
-    n !== session ||
+    (a==="poll" && (busy||animation11)) ||
     (r.s.v < (s.v || 0) && token && a !== "join" && a !== "create") ||
     (a === "poll" && (playing || (r.s.v <= (s.v || 0) && s.ps.length)))
   )
     return;
   let old = s;
-  delay = r.now - Date.now();
+  if(r.stale&&a!=="auto")toast("Le salon a changé · état actualisé");
+  if(dlg.open&&old.turn!==r.s.turn)dlg.close();
   s = r.s;
   me = r.i;
   code = r.code;
@@ -1616,27 +1642,36 @@ async function request(a, x) {
     s.min = old.min;
   playing = false;
   if (
-    a === "roll" ||
+    !r.stale && s.path?.length && (a === "roll" ||
     a === "lane" ||
     (["auto", "poll"].includes(a) &&
       ["board", "fork"].includes(old.phase) &&
       old.turn === s.turn &&
       s.phase !== "board" &&
       s.phase !== "end" &&
-      frozen(s))
+      frozen(s)))
   )
     rollAnim(old.phase === "fork");
   else render();
 }
-setInterval(async () => {
-  if (!token || busy || playing || s.phase === "end" || animation11) return;
-  try {
+async function refreshRoom12(){
+  if(!token||busy||playing||s.phase==="end"||animation11||netInFlight===session)return;
+  const n=session;
+  netInFlight=n;
+  try{
     await request("poll");
-  } catch (e) {
-    if (e.message.includes("perdu") || e.message.includes("expiré")) leave();
-    toast(e.message);
-  }
-}, 720);
+  }catch(e){
+    if(n!==session)return;
+    if(/perdu|expiré/.test(e.message)){
+      leave();toast("Salon expiré · rejoins une nouvelle partie.");
+    }else if(!netOutage){
+      netOutage=true;toast("Connexion interrompue · reconnexion automatique…");
+    }
+  }finally{if(netInFlight===n)netInFlight=null;}
+}
+setInterval(refreshRoom12,720);
+window.addEventListener("online",refreshRoom12);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshRoom12()});
 async function send(a, x) {
   if (busy) return;
   busy = true;
@@ -1644,6 +1679,7 @@ async function send(a, x) {
   beep();
   try {
     if (mode === "local") {
+      delay=0;
       let f = s.phase;
       step(
         s,
@@ -1843,49 +1879,42 @@ function sigil114(k) {
   ];
   return `<svg class="sigil" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gem${k}" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="currentColor"/><stop offset=".5" stop-color="#486194"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs><path d="${paths[slot]}" stroke="#fff5c3" stroke-width="1.25" fill-rule="evenodd" fill="url(#gem${k})"/><path d="M47 4l1 5 5 1-5 1-1 5-1-5-5-1 5-1z" fill="#fff"/></svg>`;
 }
-window.inspect114 = function (k, pg, filter) {
-  const p = s.ps[actor(s)],
-    o = offer(s, p, k),
-    tier = tier114(k);
-  const missing = [o.points && o.points + " pts", o.gold && o.gold + " or"]
-    .filter(Boolean)
-    .join(" et ");
-  const before = p.look || [],
-    look = outfit(before, k),
-    lost = before.find((id) => !look.includes(id));
-  dlg.innerHTML = `<div class="stack forge tier${tier}"><div class="row">${cap(rare[tier])}${btn("‹ Boutique", "shop(" + pg + "," + filter + ")", "small")}</div>
- <div class="forgeTop">${sigil114(k)}<div><h2>${items[k][0]}</h2>${styles[k]} · ${costs[k]} or</div></div>
- <canvas width="340" height="286"></canvas>
- <b>${items[k][1]}</b>
- ${k >= 40 ? "<p>Cible · " + esc(rival(s, p).n) + "</p>" : k >= 13 ? "<p>Synergie · +5 pts si victoire avec une autre pièce de la même collection.</p>" : ""}
- <small>${lost != null ? "Remplace " + items[lost][0] + " · " : ""}Style conservé · Effet ce tour</small>
- ${act(o.allowed ? "Acheter · " + o.price + " or" : o.used ? "Déjà utilisée" : missing ? "Manque " + missing : "Cible sans ressources", "buy", k, "primary", !o.allowed)}</div>`;
-  paintHero(dlg.querySelector("canvas"), { ...p, look });
-  dlg.scrollTop = 0;
+function need12(o) {
+  return [o.points && o.points+" pts",o.gold && o.gold+" or"].filter(Boolean).join(" et ");
+}
+window.inspect114 = function(k, pg, filter){
+ const p=s.ps[actor(s)], o=offer(s,p,k), craft=offer(s,p,k,true), look=outfit(p.look,k), role=affinity12(k),
+   recipe=o.recipe, tier=tier114(k), missing=need12(o), lost=(p.look||[]).find(id=>!look.includes(id));
+ const active= o.used?"Déjà utilisée":missing?"Manque "+missing:"Cible sans ressources";
+ const setBonus=k>=13&&k<40&&look.some(i=>i!==k&&i>=13&&i<40&&bonus11(i)===bonus11(k));
+ const parts=(recipe?.parts||[]).map(id=>btn(
+   sigil114(id)+'<span>'+items[id][0]+'<small>'+(craft.missing.includes(id)?"Voir le composant":"✓ Équipé")+'</small></span>',
+   "inspect114("+id+","+pg+","+filter+")","ingredient tier"+tier114(id))).join("");
+ const passive=attuned12(p,look),dual=craft.allowed&&k===5;
+ dlg.innerHTML=`<div class="stack forge tier${tier}"><div class="row">${cap(rare[tier]+" · "+p.g+" or")}${btn("‹ Boutique","shop("+pg+","+filter+")","small")}</div>
+ <div class="forgeTop">${sigil114(k)}<div><h2>${items[k][0]}</h2>${styles[k]} · ${o.goal?o.goal+" pts":"Sans seuil"}</div></div>
+ <div class="forgeShow"><canvas width="340" height="286"></canvas><div><small>${dual?"Aperçu de la forge":"Ce tour"}</small><b>${items[k][1]}</b>
+ ${k>=40?"<p>Cible · "+esc(rival(s,p).n)+"</p>":k>=13?`<p class="${setBonus?"setOn":""}">${setBonus?"✓ Duo actif":"Duo"} · +5 pts si victoire avec deux pièces de cette collection.</p>`:""}</div></div>
+ ${k>=13&&k<40?`<p class="perk12 ${passive?"setOn":""}">Affinité ${classes[role]} · +1 or par défaite avec une pièce de ta classe équipée. Non cumulable.</p>`:""}
+ <small>${lost!=null?"Remplace "+items[lost][0]+" · ":""}Style conservé</small>
+ ${recipe&&!o.used?`<div class="recipe12"><small>Forge · Composants consommés</small><div>${parts}</div>
+ ${btn(craft.allowed?"Forger · "+craft.price+" or":craft.missing.length?"Forge · "+craft.price+" or · Pièce manquante":"Forge · Manque "+need12(craft),"send('forge',"+k+")","smelt",!craft.allowed)}</div>`:""}
+ ${act(o.allowed?"Acheter · "+o.price+" or":active,"buy",k,"primary",!o.allowed)}</div>`;
+ paintHero(dlg.querySelector("canvas"),{...p,look:dual?look.filter(id=>!recipe.parts.includes(id)):look});
+ dlg.scrollTop=0;
 };
-
-function shop(pg = 0, filter = -1) {
-  const pocket = innerWidth <= 760;
-  const p = s.ps[actor(s)],
-    role = rank(p.id);
-  const group = (k) =>
-    k >= 40
-      ? 7
-      : k < 5
-        ? k
-        : k === 5
-          ? 6
-          : k < 13
-            ? 5
-            : [0, 2, 3, 1, 0, 4, 1, 3, 4][(k - 13) % 9];
+function shop(pg=0, filter=-1){
+  const pocket=innerWidth<=760;
+  const p=s.ps[actor(s)],role=rank(p.id),group=affinity12;
   const visible = [
     role,
     ...Array.from({ length: items.length - 5 }, (_, i) => i + 5),
   ]
-    .filter((k) => filter === -1 || group(k) === filter)
+    .filter((k) => filter === -1 || group(k) === filter || (filter===8 && offer(s,p,k,true).allowed) || (filter===9 && offer(s,p,k).allowed))
     .sort((a, b) => costs[a] - costs[b] || a - b);
   const size = pocket ? 3 : 40,
     total = Math.ceil(visible.length / size);
+  pg=Math.max(0, Math.min(pg,total-1));
   const pager = (arrow, n) =>
     btn(arrow, "shop(" + n + "," + filter + ")", "", n < 0 || n >= total);
 
@@ -1894,7 +1923,7 @@ function shop(pg = 0, filter = -1) {
     cap("Boutique · " + p.pts + " pts · " + p.g + " or") +
     btn("Retour", "closeBox()", "small") +
     '</div><div class="filters"><select aria-label="Classe des objets" onchange="shop(0,+this.value)">' +
-    ["Tout · prix croissant", ...classes, "Universel", "Éclipse", "Entraves"]
+    ["Tout · prix croissant", ...classes, "Universel", "Éclipse", "Entraves", "À forger", "Abordables"]
       .map(
         (x, i) =>
           '<option value="' +
@@ -1910,7 +1939,8 @@ function shop(pg = 0, filter = -1) {
     (total > 1
       ? pager("‹", pg - 1) + (pg + 1) + "/" + total + pager("›", pg + 1)
       : "") +
-    '</div><small>Choisis un objet pour le prévisualiser. Seul l’or est dépensé.</small><div class="wares">' +
+    '</div><small>Aperçu avant achat · Un objet par tour · Les points restent acquis.</small><div class="wares">' +
+    (!visible.length?'<p class="emptyShop">Aucune offre. Équipe une pièce du récif puis atteins 200 pts pour la forger au rang suivant.</p>':"")+
     visible
       .slice(pg * size, (pg + 1) * size)
       .map((k) => {
@@ -1922,7 +1952,8 @@ function shop(pg = 0, filter = -1) {
           used,
           allowed,
         } = offer(s, p, k);
-        const reason =
+        const forge=offer(s,p,k,true);
+        const reason = forge.allowed?"◆ Forge · "+forge.price+" or":
           k >= 40 && !points && !gold && !allowed
             ? "Cible sans ressources"
             : used
@@ -1935,6 +1966,7 @@ function shop(pg = 0, filter = -1) {
                   [points && points + " pts", gold && gold + " or"]
                     .filter(Boolean)
                     .join(" et ");
+        const hint=items[k][0]+" · "+items[k][1]+(forge.recipe?" Forge avec "+forge.recipe.parts.map(id=>items[id][0]).join(" + ")+" et "+forge.price+" or.":"");
         return btn(
           sigil114(k) +
             "<strong>" +
@@ -1956,8 +1988,8 @@ function shop(pg = 0, filter = -1) {
             reason +
             "</span>",
           "inspect114(" + k + "," + pg + "," + filter + ")",
-          "tier" + tier114(k) + (allowed ? "" : " locked"),
-        );
+          "tier" + tier114(k) + (forge.allowed?" craftReady":allowed?"":" locked"),
+        ).replace("<button ", '<button title="'+esc(hint)+'" ');
       })
       .join("") +
     "</div></div>";
@@ -1983,37 +2015,24 @@ function render() {
   if (s.phase === "live") return realtime();
   if (s.phase === "lobby") return lobby();
   if (s.phase === "end") {
-    let sorted = [...s.ps].sort((a, b) => b.pts - a.pts);
-    page(
-      card(
-        cap("Fin de partie") +
-          "<h2>Victoire de <em>" +
-          sorted
-            .filter((a) => a.pts === sorted[0].pts)
-            .map((a) => esc(a.n))
-            .join(" & ") +
-          "</em></h2>" +
-          sorted
-            .map(
-              (p, j) =>
-                '<div class="row"><canvas width="190" height="160" style="width:82px" data-place="' +
-                j +
-                '"></canvas><b>#' +
-                (sorted.findIndex((a) => a.pts === p.pts) + 1) +
-                " " +
-                esc(p.n) +
-                "</b>" +
-                p.pts +
-                " pts</div>",
-            )
-            .join("") +
-          (s.variant === 4 ? nightRank() : "") +
-          go("Nouvelle partie", "leave()"),
-      ),
-    );
-    main
-      .querySelectorAll("[data-place]")
-      .forEach((e) => paintHero(e, sorted[+e.dataset.place]));
+    const sorted = [...s.ps].sort((a,b) => b.pts-a.pts);
+    const winners = sorted.filter(p=>p.pts===sorted[0].pts);
+    const confetti = Array.from({length:42},(_,j)=>`<i style="left:${j*37%100}%;background:${["#ffbd42","#4cfac6","#fb718e"][j%3]};animation-delay:-${j*191%2800}ms"></i>`).join("");
+    page(`<section class="ceremony">
+      <div aria-hidden="true" class="streamers">${confetti}</div>
+      ${cap("Fin de partie · "+maps[s.map][0])}
+      <h2>${winners.length>1 ? "Victoire partagée" : "Victoire de"} <em>${winners.map(p=>esc(p.n)).join(" & ")}</em></h2>
+      ${sorted.map((p,j)=>{
+        const place=sorted.findIndex(a=>a.pts===p.pts)+1;
+        return `<div class="standing ${place===1?"gold":""}" style="animation-delay:${j*90}ms">
+          <strong>${place===1?"★":"#"+place}</strong>
+          <canvas width="190" height="160" data-place="${j}"></canvas>
+          <div>${esc(p.n)}<small>${heroes[p.id]} · ${classes[rank(p.id)]}</small></div><b>${p.pts} pts</b></div>`;
+      }).join("")}
+      ${s.variant===4 ? nightRank() : ""}
+      ${go("Nouvelle partie","leave()")}
+    </section>`);
+    main.querySelectorAll("[data-place]").forEach((el,j)=>paintHero(el,sorted[j],j<winners.length?"victory":"defeat"));
     return;
   }
   let i = actor(s),
@@ -2059,14 +2078,14 @@ function render() {
       p.g +
       " or · Éclipse à " +
       threshold(s) +
-      " pts · 10 or</small>" +
+      " pts · " + costs[5] + " or</small>" +
       btn("Inventaire", "bag(" + (mode === "local" ? i : me) + ")", "small") +
       (own
         ? (s.item == null
             ? btn("Boutique", "shop()")
             : cap(items[s.item][0] + " activé")) + act("Lancer le dé", "roll")
         : "<p>En attente du lancer…</p>") +
-      '<small>Destination selon ton dé</small><div class="bar">' +
+      '<details class="odds"><summary>Destinations du dé</summary><div class="bar">' +
       Array.from(
         { length: s.item === 9 ? 3 : 6 },
         (_, j) =>
@@ -2076,7 +2095,7 @@ function render() {
           names[routes[s.map][trace(s.map, p.pos, j + 1).at(-1)]] +
           "</span>",
       ).join("") +
-      "</div><p>" +
+      "</div></details><p>" +
       esc(s.log) +
       "</p></div></div>";
   } else if (f === "fork") {
@@ -2249,7 +2268,7 @@ function render() {
   }
   page(h + b + '<div id="skip"></div>');
   if (f === "board" || f === "fork") island();
-  if ($("#avatar")) paintHero($("#avatar"), p);
+  if ($("#avatar")) paintHero($("#avatar"), p, s.item==null ? undefined : "use");
   let tick = () => {
     if (pauseAt) return;
     let left = Math.ceil((s.end - time()) / 1000);
@@ -2318,17 +2337,27 @@ function countIn() {
     }
   }, 1000);
 }
+function trainingResult12(value) {
+  clearInterval(timer);
+  if (!training) return send("score",value);
+  playing=false;
+  const text = s.kind===0 ? "Écart de "+value+" ms" :
+    s.kind===1 ? value+" frappes" : value+" / 8";
+  page(card(cap(duels[s.kind])+"<h2>"+text+"</h2>"+
+    go("Rejouer","countIn()")+btn("Autre défi","arcadeMenu()")+btn("Accueil","home()")));
+}
 function play() {
   playing = true;
   count = 0;
   stamp = performance.now();
   let k = s.kind;
   if (k >= 3) return arcade(k);
-  if (k === 0)
+  if (k === 0) {
     page(
       card(cap("TOP • 5 secondes") + btn("STOP", "stopTime()", "big primary")),
     );
-  else if (k === 1) {
+    timer=setTimeout(stopTime,15000);
+  } else if (k === 1) {
     page(
       card(
         '<h2>TOP · <span id="left">5 s</span></h2><button class="big primary" onpointerdown="tap(this)">0</button>',
@@ -2339,7 +2368,7 @@ function play() {
       $("#left").textContent = Math.max(0, r / 1000).toFixed(1) + " s";
       if (r <= 0) {
         clearInterval(timer);
-        send("score", count);
+        trainingResult12(count);
       }
     }, 40);
   } else {
@@ -2355,12 +2384,12 @@ function play() {
               "</div>",
           ),
         );
+      if ($("#seq")) timer=setTimeout(()=>trainingResult12(count),18000);
     }, 4000);
   }
 }
 function stopTime() {
-  send(
-    "score",
+  trainingResult12(
     Math.min(99999, Math.abs(5000 - Math.round(performance.now() - stamp))),
   );
 }
@@ -2368,7 +2397,7 @@ function tap(el) {
   if (performance.now() - stamp < 5000 && count < 150) el.textContent = ++count;
 }
 function recall(v) {
-  if (v !== seq[count] || ++count === 8) return send("score", count);
+  if (v !== seq[count] || ++count === 8) return trainingResult12(count);
   $("#seq").textContent = count + " / 8";
 }
 Object.assign(window, {
@@ -2412,8 +2441,7 @@ function arcadeMenu() {
       cap("Arcade • Entraînement solo") +
         "<h2>Choisis ton défi</h2>" +
         duels
-          .slice(3)
-          .map((t, i) => btn(t + " →", "train(" + (i + 3) + ")"))
+          .map((t, i) => btn(t + " →", "train(" + i + ")"))
           .join("") +
         btn("Accueil", "home()"),
     ),
@@ -2559,9 +2587,9 @@ function arcade(k) {
         e.preventDefault();
         if (!e.repeat && ev === "keydown") strike(e);
       }
-      if (race && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
+      if (race && ["arrowleft","arrowright","a","q","d"].includes(e.key.toLowerCase())) {
         e.preventDefault();
-        held[ev === "keydown" ? "add" : "delete"](+(e.key === "ArrowRight"));
+        held[ev === "keydown" ? "add" : "delete"](+["d","arrowright"].includes(e.key.toLowerCase()));
       }
     });
   function drive(dt) {
@@ -2812,7 +2840,7 @@ function engine(el, world) {
   renderer.setPixelRatio(
     Math.min(
       devicePixelRatio,
-      quality11 === "Éco" ? 0.65 : quality11 === "Ultra" ? 1.8 : 1,
+      quality11 === "Éco" ? 0.65 : quality11 === "Ultra" ? 1.8 : quality11==="Élevé"?1.25:1,
     ),
   );
   renderer.shadowMap.enabled = quality11 !== "Éco";
@@ -2911,7 +2939,10 @@ function engine(el, world) {
   function loop(fn) {
     let before = performance.now(),
       slow = 0;
-    const auto = quality11 !== "Ultra";
+    const auto = profile12==="Automatique";
+    let lastSample=performance.now(),frames=0;
+    const stats=document.createElement("output");stats.className="meter12";
+    el.parentElement.append(stats);life.signal.addEventListener("abort",()=>stats.remove());
     function tick(now) {
       if (stopped || !el.isConnected) return;
       if (
@@ -2923,14 +2954,14 @@ function engine(el, world) {
         return;
       }
       const gap = now - before;
-      if (auto && gap > 0 && gap < 240) {
-        slow = Math.max(0, slow + (gap > 47 ? 1 : -1));
+      if (auto && gap > 0 && gap < 3000) {
+        slow = Math.max(0, slow + (gap > 140 ? 5 : gap > 41 ? 1 : -1));
         if (slow >= 14) {
           slow = 0;
           const ratio = renderer.getPixelRatio();
           if (ratio > 0.55)
             renderer.setPixelRatio(Math.max(0.55, ratio * 0.82));
-          else if (el.id !== "map") renderer.shadowMap.enabled = false;
+          else renderer.shadowMap.enabled = false;
         }
       }
       let dt = Math.min(0.12, gap / 1000);
@@ -2938,7 +2969,14 @@ function engine(el, world) {
       resize();
       fn(now, dt);
       if (stopped || !el.isConnected) return;
+      if(el.id==="map" && quality11!=="Éco" && frames%4===0)renderer.shadowMap.needsUpdate=true;
       renderer.render(scene3, cam);
+      frames++;
+      if(now-lastSample>=1000){
+        stats.hidden=localStorage.getItem("cc-meter")!=="on";
+        stats.textContent=Math.round(1000*frames/(now-lastSample))+" FPS · "+renderer.info.render.calls+" appels · "+renderer.getPixelRatio().toFixed(2)+"×";
+        frames=0;lastSample=now;
+      }
       raf = requestAnimationFrame(tick);
     }
     raf = requestAnimationFrame(tick);
@@ -2956,10 +2994,9 @@ function engine(el, world) {
       cancelAnimationFrame(raf);
       life.abort();
       scene3.traverse((o) => {
-        if (o.material?.map) o.material.map.dispose();
+        for(const mat of [o.material].flat()){mat?.map?.dispose();mat?.dispose?.()}
         if (o.isInstancedMesh) o.dispose();
         o.geometry?.dispose();
-        o.material?.dispose();
       });
       for (const g of geos.values()) g.dispose();
       for (const m of mats.values()) m.dispose();
@@ -3082,6 +3119,7 @@ function mapThrow(e, a, b) {
   final.premultiply(
     new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), 0.35),
   );
+  const motion=window.CCDynamics?dieMotion12(T,die,value,s.v+value):null;
   let impact = 0,
     revealed = false,
     alt = 1.6,
@@ -3109,7 +3147,7 @@ function mapThrow(e, a, b) {
     }
     const u = Math.min(1, t / 1.45),
       ease = 1 - (1 - u) ** 2;
-    die.position.lerpVectors(a, b, 0.12 + 0.88 * ease);
+    if(motion)alt=motion(t,a,b);else {die.position.lerpVectors(a, b, 0.12 + 0.88 * ease);
     while (physics < Math.min(t, 1.8)) {
       let h = Math.min(1 / 120, t - physics);
       physics += h;
@@ -3135,7 +3173,7 @@ function mapThrow(e, a, b) {
         speedY = Math.max(0, -speedY * 0.42);
       }
     }
-    die.position.y += alt + 0.035;
+    die.position.y += alt + 0.035;}
     marker.position.copy(die.position);
     marker.position.y -= alt;
     marker.scale.setScalar(Math.max(0.45, 1.14 - alt * 0.21));
@@ -3305,7 +3343,7 @@ arcade = function (k) {
       let diff = a - prevAngle;
       if (diff > Math.PI) diff -= Math.PI * 2;
       if (diff < -Math.PI) diff += Math.PI * 2;
-      if (off < width + 0.6) progress -= diff;
+      progress -= diff;
       prevAngle = a;
     }
     let laps = Math.max(0, progress / (Math.PI * 2));
@@ -3319,7 +3357,7 @@ arcade = function (k) {
       car.position.z - Math.cos(angle) * 6,
     );
     if (elapsed < 0.08) cam.position.copy(dest);
-    else cam.position.lerp(dest, Math.min(1, dt * 8));
+    else cam.position.lerp(dest, 1 - Math.exp(-dt * steps * 8));
     cam.lookAt(
       car.position.x + Math.sin(angle) * 3,
       0.7,
@@ -3400,7 +3438,8 @@ arcade = function (k) {
         ),
       );
       let el = $("#react9");
-      el.onclick = () => answer(ready);
+      el.onpointerdown = () => answer(ready);
+      el.onclick = e => { if (!e.detail) answer(ready); };
       let n = scene;
       setTimeout(
         () => {
@@ -3476,6 +3515,7 @@ arcade = function (k) {
       if (locked) return;
       locked = true;
       let elapsed = performance.now() - begin;
+      const solution=document.querySelector('[data-ans9="'+correct+'"]')?.textContent;
       total += ok
         ? Math.max(
             1,
@@ -3490,7 +3530,7 @@ arcade = function (k) {
         card(
           cap("SCORE · " + total) +
             "<h2>" +
-            (ok ? "Bien joué !" : "Raté !") +
+            (ok ? "Bien joué !" : solution ? "Réponse · "+solution : ready ? "Trop tard !" : "Trop tôt !") +
             "</h2>",
         ),
       );

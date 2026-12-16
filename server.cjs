@@ -13,19 +13,39 @@ const reply = (res, status, data) => {
   });
   res.end(JSON.stringify(data));
 };
-function view(room, t) {
+// Keep seat numbers stable. A return to a live room reuses the original token.
+const AWAY_MS = 25000;
+function missing(room, now) {
+  return room.tokens.flatMap((t, i) =>
+    t && now - room.heartbeat[i] > AWAY_MS ? [i] : [],
+  );
+}
+function view(room, t, stale = false) {
   const i = room.tokens.indexOf(t);
   if (i < 0) throw Error("Salon perdu ou session expirée.");
-  const state = structuredClone(room.state);
-  delete state.pool;
+  // Never clone or send the question deck for a client view.
+  const { pool, ...visible } = room.state;
+  const state = structuredClone(visible);
+  if (state.votes)
+    state.votes = Object.fromEntries(
+      Object.keys(state.votes).map((key) => [key, true]),
+    );
   if (state.bar && !state.bar.rows) {
     delete state.bar.right;
     state.bar.picks = state.bar.picks.map((x) => (x ? true : null));
   }
   if (state.quiz) delete state.quiz.right;
-  return { s: state, i, code: room.code, token: t, now: Date.now() };
+  return {
+    s: state,
+    i,
+    code: room.code,
+    token: t,
+    now: Date.now(),
+    away: missing(room, Date.now()),
+    stale,
+  };
 }
-function action({ a, x, token: t, code: c, v }) {
+function action({ a, x, token: t, code: c, v, compact }) {
   let room = rooms.get(c),
     now = Date.now();
   if (a === "create") {
@@ -37,7 +57,7 @@ function action({ a, x, token: t, code: c, v }) {
     join(state, x);
     state.v = 1;
     t = token();
-    room = { code: c, state, tokens: [t], updated: now };
+    room = { code: c, state, tokens: [t], heartbeat: [now], updated: now };
     rooms.set(c, room);
     return view(room, t);
   }
@@ -51,14 +71,20 @@ function action({ a, x, token: t, code: c, v }) {
     join(room.state, x);
     t = token();
     room.tokens.push(t);
+    room.heartbeat.push(now);
+    room.updated = now;
     room.state.v++;
     return view(room, t);
   }
   const i = room.tokens.indexOf(t);
   if (i < 0 || typeof t !== "string") throw Error("Session expirée.");
-  room.updated = now;
+  room.updated = room.heartbeat[i] = now;
   let S = room.state;
-  if (a === "poll") return view(room, t);
+  if (a === "poll") {
+    if (compact === true && v === S.v)
+      return { unchanged: true, now, away: missing(room, now) };
+    return view(room, t);
+  }
   if (S.hold && a !== "pause") throw Error("Partie en pause");
   if (a === "input") {
     if (S.phase !== "live" || S.round.start !== x?.start) return { done: true };
@@ -69,6 +95,12 @@ function action({ a, x, token: t, code: c, v }) {
     }
     return { ok: true };
   }
+  // Readiness and ballots can arrive concurrently, but must belong to this phase.
+  if (
+    (a === "checkin" || a === "ballot") &&
+    (!Number.isSafeInteger(v) || v < (room.batchStart ?? S.v) || v > S.v)
+  )
+    return view(room, t, true);
   if (a === "checkin" && S.phase === "lineup" && S.round.ids.includes(i)) {
     let r = S.round;
     if (!r.ready.includes(i)) {
@@ -84,12 +116,16 @@ function action({ a, x, token: t, code: c, v }) {
     i !== actor(S) &&
     [0, 1].includes(x)
   ) {
+    if (Object.hasOwn(S.votes, i)) return view(room, t, true);
     S.votes[i] = x;
     S.v++;
     tally(S, now);
     return view(room, t);
   }
-  if (v !== S.v && !(S.phase === "bar" && a === "secret")) return view(room, t);
+  if (v !== S.v && !(S.phase === "bar" && a === "secret"))
+    return view(room, t, true);
+  if (a === "skip" && ["live", "lineup", "voting"].includes(S.phase))
+    throw Error("Épreuve en cours.");
   if (a === "pause" && i === 0 && !["lobby", "live", "end"].includes(S.phase)) {
     if (S.hold) {
       let d = now - S.hold;
@@ -134,16 +170,94 @@ function action({ a, x, token: t, code: c, v }) {
     state.kind = crypto.randomInt(8);
   if (state.phase === "consent")
     live.prepare(state, [state.turn % old, state.r], state.kind, 1, now);
-  if (a === "kick") room.tokens.splice(x, 1);
-  if (state.ps.length > old) room.tokens.push(null);
+  if (a === "kick") {
+    room.tokens.splice(x, 1);
+    room.heartbeat.splice(x, 1);
+  }
+  if (state.ps.length > old) {
+    room.tokens.push(null);
+    room.heartbeat.push(now);
+  }
   state.v++;
+  if (state.phase !== S.phase && ["lineup", "voting"].includes(state.phase))
+    room.batchStart = state.v;
   room.state = state;
   if (
     state.phase === "lineup" &&
     state.round.ready.length === state.round.ids.length
   )
     begin(room, now);
+  if (S.phase === "live" && state.phase !== "live") closeStreams(room);
   return view(room, t);
+}
+function closeStreams(room) {
+  for (const res of room.peers || []) res.end('{"done":true}\n');
+  room.peers?.clear();
+  room.live = null;
+}
+// Monitor presence outside game state: a heartbeat never invalidates an action.
+function maintain(room, now) {
+  const s = room.state;
+  if (["lobby", "end", "live"].includes(s.phase)) return;
+  const away = missing(room, now),
+    hostGone = away.includes(0),
+    age = now - s.since;
+  if (!away.length || !room.tokens.some((t, i) => t && !away.includes(i)))
+    return;
+  const host = (a) => {
+    const stamp = room.heartbeat[0];
+    try {
+      action({ a, code: room.code, v: s.v, token: room.tokens[0] });
+    } finally {
+      room.heartbeat[0] = stamp;
+    }
+  };
+  if (s.hold) {
+    if (hostGone && now - s.hold >= 45000) host("pause");
+    return;
+  }
+  if (s.phase === "lineup") {
+    // Never start the timer for someone who is still reading.
+    if (
+      age >= 45000 &&
+      s.round.ids.some((i) => away.includes(i) && !s.round.ready.includes(i))
+    ) {
+      s.phase = "result";
+      s.log = "Épreuve annulée · joueur absent. Aucun point attribué.";
+      s.since = now;
+      s.end += now - s.pause;
+      s.pause = null;
+      s.v++;
+    }
+    return;
+  }
+  if (s.phase === "bar") {
+    if (
+      age >= 45000 &&
+      s.bar.picks.every((pick, i) => pick || away.includes(i))
+    )
+      host("closeBar");
+    return;
+  }
+  if (s.phase === "reveal") {
+    if (hostGone && age >= 8000) host("backBoard");
+    return;
+  }
+  if (s.phase === "result") {
+    if (age >= 8000 && (hostGone || away.includes(actor(s)))) host("next");
+    return;
+  }
+  if (s.phase === "voting") return;
+  if (
+    hostGone &&
+    s.ps[actor(s)]?.bot &&
+    botDelay(s) &&
+    age >= botDelay(s) + 3600
+  ) {
+    host("auto");
+    return;
+  }
+  if (away.includes(actor(s)) && age >= 65000) host("skip");
 }
 function tally(s, now) {
   let votes = Object.values(s.votes);
@@ -169,8 +283,18 @@ setInterval(() => {
   for (let [c, r] of rooms) {
     let s = r.state;
     if (now - r.updated > 6 * 3600000) {
+      closeStreams(r);
       rooms.delete(c);
       continue;
+    }
+    if (now >= (r.nextCheck || 0)) {
+      r.nextCheck = now + 1000;
+      try {
+        maintain(r, now);
+      } catch (err) {
+        console.error("Presence", err.message);
+      }
+      s = r.state;
     }
     if (s.hold) continue;
     if (s.phase === "quiz" && s.until + 350 < now) {
@@ -223,6 +347,9 @@ const server = http.createServer((req, res) => {
       "Content-Type":
         {
           js: "text/javascript",
+          wasm: "application/wasm",
+          webp: "image/webp",
+          svg: "image/svg+xml",
           png: "image/png",
           webmanifest: "application/manifest+json",
           css: "text/css",
@@ -255,7 +382,8 @@ const server = http.createServer((req, res) => {
         )
           throw Error("Session expirée.");
         room.peers ??= new Set();
-        if (room.peers.size >= 16) throw Error("Trop de connexions");
+        if (room.peers.size >= Math.max(16, room.tokens.length * 3))
+          throw Error("Trop de connexions");
         res.writeHead(200, {
           "Content-Type": "application/x-ndjson",
           "Cache-Control": "no-store, no-transform",
@@ -274,6 +402,6 @@ const server = http.createServer((req, res) => {
 });
 server.listen(process.env.PORT || 3000, "0.0.0.0", () =>
   console.log(
-    "Culture Clash XI • http://localhost:" + (process.env.PORT || 3000),
+    "Culture Clash XII • http://localhost:" + (process.env.PORT || 3000),
   ),
 );

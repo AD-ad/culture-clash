@@ -466,7 +466,7 @@ const items = [
   ["Sablier", "Quiz au choix avec 8 secondes de plus."],
   ["Paratonnerre", "Bloque les pertes de lave, de malus et de mystère."],
   ["Dé de poche", "Dé de 1 à 3. +5 pts par unité au lancer."],
-  ["Assurance", "Conserve ta série en cas de défaite."],
+  ["Assurance", "Une défaite ne casse pas ta série. Une case malus le peut."],
   ["Pari", "Victoire +35 pts. Défaite −15 pts, sans passer sous zéro."],
   ["Bourse", "Récupère 4 or si tu gagnes, 1 sinon."],
 ];
@@ -648,6 +648,14 @@ Quel titre réunit Gen et H JeuneCrack ?|La bombe|Manège|ODIEUX|Danger`.split(
   "Quelle discipline associe % ?|ski de fond et tir sur cible~Biathlon;saut à ski et ski de fond~Combiné nordique;natation, cyclisme et course à pied~Triathlon;dix épreuves d’athlétisme sur deux jours~Décathlon;escalade de vitesse, bloc et difficulté~Escalade sportive;figures sur un cheval au galop et musique~Voltige équestre",
   "Quel animal est reconnaissable à % ?|sa défense torsadée et son habitat arctique~Narval;son bec de canard et sa ponte d’œufs en Australie~Ornithorynque;ses bras au nombre de huit et ses trois cœurs~Poulpe;ses branchies externes et sa vie dans les lacs de Mexico~Axolotl;ses écailles de kératine et sa capacité à se rouler en boule~Pangolin;son long doigt utilisé pour extraire les larves à Madagascar~Aye-aye",
 ].forEach((row, i) => collection12(i, ...row.split("|")));
+collection12(0, "Quel artiste ou groupe a sorti « % » ?", "Mauvais Œil~Lunatic;Le Code de l’honneur~Rohff;Temps mort~Booba;Trinity~Laylow;ERRR~La Fève;A7~SCH;Ipséité~Damso;Cyborg~Nekfeu;Gore~Lous and the Yakuza;Agartha~Vald;Flip~Lomepal;JVLIVS~SCH");
+collection12(1, "Quel terme de cinéma désigne % ?", "une scène filmée en une seule prise continue~Plan-séquence;un mouvement de la caméra sur un rail~Travelling;une rotation de la caméra sur son axe vertical~Panoramique horizontal;un retour dans le passé du récit~Flash-back;une anticipation du futur du récit~Flash-forward;un dessin préparatoire des plans successifs~Storyboard;un plan qui cadre un personnage à mi-cuisse~Plan américain;un enregistrement des dialogues après le tournage~Postsynchronisation;un angle de vue dirigé du bas vers le haut~Contre-plongée;un enchaînement où deux images se superposent progressivement~Fondu enchaîné;une apparition furtive d’une célébrité~Caméo;la création en studio de sons de pas ou de gestes~Bruitage");
+collection12(2, "Quelle figure de style illustre le mieux « % » ?", "cette obscure clarté~Oxymore;je meurs de faim~Hyperbole;la forêt me sourit~Personnification;léger comme une plume~Comparaison;boire un verre~Métonymie;je l’ai vu de mes propres yeux~Pléonasme;ce n’est pas mauvais, pour dire que c’est délicieux~Litote;il nous a quittés, pour parler de sa mort~Euphémisme;les chaussettes de l’archiduchesse sont-elles sèches~Allitération;il marche, court, vole~Gradation;la ville lumière, pour Paris~Périphrase;le temps est un voleur~Métaphore");
+collection12(3, "Quel personnage historique % ?", "a franchi le Rubicon avec son armée~Jules César;a aboli la peine de mort en France en tant que président en 1981~François Mitterrand;a conduit la marche du sel en Inde~Gandhi;a fondé l’Empire mongol~Gengis Khan;a fait construire le Taj Mahal en mémoire de son épouse~Shah Jahan;a prononcé le discours « I Have a Dream »~Martin Luther King;a été surnommé le Roi-Soleil~Louis XIV;a inauguré la Ve République comme premier président~Charles de Gaulle;a dirigé le gouvernement britannique durant le Blitz~Winston Churchill;a fondé la dynastie carolingienne en devenant roi des Francs~Pépin le Bref;a été couronné empereur à Rome en 800~Charlemagne;a régné sur l’Égypte aux côtés de Jules César puis de Marc Antoine comme alliés~Cléopâtre VII");
+collection12(4, "De quel pays % est-elle la capitale ?", "Tbilissi~Géorgie;Ljubljana~Slovénie;Riga~Lettonie;Vilnius~Lituanie;Tallinn~Estonie;Vientiane~Laos;Manille~Philippines;Kigali~Rwanda;Accra~Ghana;Montevideo~Uruguay;Quito~Équateur;Tirana~Albanie");
+collection12(5, "Quel astre correspond à cet indice — % ?", "la planète la plus proche du Soleil~Mercure;la planète la plus chaude du Système solaire~Vénus;la Grande Tache rouge~Jupiter;la planète dont Titan est un satellite~Saturne;la planète rouge~Mars;une planète dont l’axe est incliné d’environ 98 degrés~Uranus;la planète dont Triton est un satellite~Neptune;la planète naine accompagnée de Charon~Pluton;le satellite naturel de la Terre~Lune;la plus grande lune du Système solaire~Ganymède;la lune volcanique de Jupiter en deux lettres~Io;l’étoile la plus brillante du ciel nocturne~Sirius");
+collection12(6, "Quelle ville a accueilli les Jeux olympiques d’été en % ?", "1964~Tokyo;1968~Mexico;1972~Munich;1976~Montréal;1980~Moscou;1984~Los Angeles;1988~Séoul;1992~Barcelone;1996~Atlanta;2000~Sydney;2004~Athènes;2008~Pékin");
+collection12(7, "Quel mot désigne % ?", "le petit du sanglier~Marcassin;le petit du lièvre~Levraut;le petit de la grenouille avant sa métamorphose~Têtard;le petit de la chèvre~Chevreau;le petit du lapin~Lapereau;le petit du cheval~Poulain;le petit de la brebis~Agneau;le petit du cerf~Faon;le petit du renard~Renardeau;le petit de l’oie~Oison;le petit du loup~Louveteau;le petit de la baleine~Baleineau");
 const themeList = names.slice(0, 6).concat(plusThemes);
 const difficulty = ["Facile", "Intermédiaire", "Hardcore"];
 const secondsFor = (s) => [26, 20, 12][s.level];
@@ -675,7 +683,7 @@ function effect11(i) {
     [2 + a, " or si victoire"],
     [3 + 2 * a, " s par quiz"],
     [1 + a, " or en cas de défaite"],
-    [16 + 5 * a, " pts si série de 2 ou plus"],
+    [16 + 5 * a, " pts si victoire en série (2 ou plus)"],
     [15 + 6 * a, " pts si quiz réussi"],
     [14 + 4 * a, " pts de victoire si derrière au score"],
     [9 + 3 * a, " pts au lancer"],
@@ -707,9 +715,27 @@ function unlockAt(s, k) {
   if (k < 13) return 0;
   return [100, 200, 300][bonus11(k)];
 }
-function offer(s, p, k) {
+// Shared by shop and server. Clients only submit the result item's id.
+function affinity12(k) {
+  if (k < 5) return k;
+  if (k === 5) return 6;
+  if (k >= 40) return 7;
+  if (k < 13) return 5;
+  return [0,2,3,1,0,4,1,3,4][(k-13)%9];
+}
+function attuned12(p, look = p.look || []) {
+  return look.some(k => k>=13 && k<40 && affinity12(k)===rank(p.id));
+}
+function recipe12(k) {
+  if(k===5) return {parts:[31,39], price:5};
+  if(k>=22 && k<40) return {parts:[k-9], price:2};
+  return null;
+}
+function offer(s, p, k, craft = false) {
   const goal = unlockAt(s, k),
-    price = costs[k],
+    recipe = recipe12(k),
+    missing = recipe?.parts.filter(id=>!p.look?.includes(id)) || [],
+    price = craft && recipe ? recipe.price : costs[k],
     best = Math.max(p.pts, p.bestScore || 0);
   const points = Math.max(0, goal - best),
     gold = Math.max(0, price - p.g),
@@ -720,7 +746,12 @@ function offer(s, p, k) {
     points,
     gold,
     used,
+    recipe,
+    missing,
     allowed:
+      Number.isInteger(k) && k>=0 && k<items.length &&
+      (k>=5 || rank(p.id)===k) &&
+      (!craft || (!!recipe && missing.length===0)) &&
       !used &&
       !points &&
       !gold &&
@@ -1167,15 +1198,20 @@ function step(s, i, a, x, now = Date.now()) {
   }
   if (f === "board") {
     if (a === "zinc") return useZinc(s, i, x, now, check);
-    if (a === "buy") {
+    if (a === "buy" || a === "forge") {
       check(
         s.item == null &&
           (x === rank(p.id) ||
             (Number.isInteger(x) && x >= 5 && x < items.length)),
       );
-      const order = offer(s, p, x);
+      const craft = a === "forge";
+      const order = offer(s, p, x, craft);
       check(order.allowed);
-      p.look = outfit(p.look, x);
+      const retained = craft
+        ? p.look.filter(id => !order.recipe.parts.includes(id))
+        : p.look;
+      p.look = outfit(retained, x);
+      if (craft) s.hexNote = "Forge · " + items[x][0] + " · −" + order.price + " or";
       p.g -= order.price;
       s.since = now;
       s.item = x;
@@ -1232,8 +1268,9 @@ function step(s, i, a, x, now = Date.now()) {
     if (s.path.includes(0)) {
       p.laps = (p.laps || 0) + 1;
       p.pts += 45;
+      p.g += 2;
       p.bestScore = Math.max(p.bestScore || 0, p.pts);
-      s.event += "Tour " + p.laps + " bouclé · +45 pts • ";
+      s.event += "Tour " + p.laps + " bouclé · +45 pts et +2 or • ";
     }
     if (s.variant === 4)
       for (const v of s.path)
@@ -1478,7 +1515,16 @@ function botAction(s, now = Date.now()) {
     let k = rank(p.id),
       legend = !offer(s, p, 5).points && !p.legend;
     if (s.item == null) {
+      if (legend && offer(s,p,5,true).allowed) return act("forge",5);
       if (legend && p.g >= costs[5]) return act("buy", 5);
+      if(!legend && (p.legend || p.pts+100 < threshold(s))){
+        const upgrade = p.look?.find(id=>id>=13 && id<31 && offer(s,p,id+9,true).allowed);
+        if(upgrade!=null) return act("forge",upgrade+9);
+        if(!attuned12(p) && p.pts>=100 && p.g>=3){
+          const slot=[0,3,1,2,8][rank(p.id)];
+          return act("buy",13+slot);
+        }
+      }
       if (
         !legend &&
         (p.legend ||
@@ -1547,7 +1593,9 @@ function reward(s, now, f, u, win, tie = false) {
   let b = u.id,
     h = u === p ? s.item : null,
     pts = win ? 100 : tie ? 50 : 0,
-    g = win ? 3 : tie ? 2 : 1;
+    g = win ? 4 : tie ? 3 : 2;
+  const affinity = !win && !tie && attuned12(u);
+  if (affinity) g++;
   if (win) {
     u.st++;
     pts += Math.min(60, (u.st - 1) * 20) * (h === 4 ? 1.5 : 1);
@@ -1557,7 +1605,7 @@ function reward(s, now, f, u, win, tie = false) {
     if (b === 9 && f === "quiz" && now - s.since < 7000) pts += 8;
     if (b === 10 && f === "task") pts += 50;
     if (b === 12) g += 2;
-    if (b === 15 && s.behind.includes(ps.indexOf(u))) pts += 9;
+    if (b === 15 && s.behind?.includes(ps.indexOf(u))) pts += 9;
     if (
       f === "quiz" &&
       ((b === 16 && s.cat === 0) ||
@@ -1593,7 +1641,7 @@ function reward(s, now, f, u, win, tie = false) {
         false,
         win && u.st >= 2,
         win && f === "quiz",
-        win && s.behind.includes(t),
+        win && s.behind?.includes(t),
         false,
       ][n]
     )
@@ -1618,11 +1666,12 @@ function reward(s, now, f, u, win, tie = false) {
     pts +
     " pts · +" +
     g +
-    " or · série " +
+    (affinity ? " or (dont 1 d’affinité) · série " : " or · série ") +
     u.st
   );
 }
 module.exports = {
+  recipe12, affinity12, attuned12,
   offer,
   outfit,
   threshold,

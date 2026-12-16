@@ -4,7 +4,7 @@ styles.push(
   "Cornes du néant",
 );
 const liveTips = [
-  "30 s • Maintiens Z pour accélérer, Q et D pour compenser les virages, S pour freiner. Le kart suit la piste. Évite les bandes rouges. Un tour fait 250 m.",
+  "30 s • Maintiens Z pour accélérer, Q et D pour compenser les virages, S pour freiner. Le kart suit la piste. Évite les bandes rouges et vise les chevrons turquoise pour un turbo. Un tour fait 250 m.",
   "24 s • ZQSD pour bouger, Espace pour charger. Pousse tes rivaux hors du cercle qui rétrécit. Chaque chute coûte 40 points.",
   "40 s • ZQSD pour courir et pousser le ballon, Espace pour sprinter. Les bleus marquent à droite et les rouges à gauche.",
   "25 s • ZQSD pour esquiver les six orbes rouges. Chaque impact coûte 25 points.",
@@ -69,14 +69,14 @@ function settings() {
     pauseAt = Date.now();
   dlg.innerHTML =
     '<div class="stack">' +
-    cap("Culture Clash XI") +
+    cap("Culture Clash XII") +
     "<h2>Paramètres</h2>" +
-    ["Éco", "Normal", "Ultra"]
+    presets12
       .map((x) =>
-        btn(x, "qualityPick('" + x + "')", quality11 === x ? "sel" : ""),
+        btn(x, "qualityPick('" + x + "')", profile12 === x ? "sel" : ""),
       )
       .join("") +
-    "<small>Qualité au prochain changement de scène</small>" +
+    audioPanel12()+"<small>Qualité au prochain changement de scène</small>" +
     btn(
       muted ? "Réactiver le son" : "Couper le son",
       "audioToggle();settings()",
@@ -98,22 +98,17 @@ dlg.addEventListener("close", () => {
   }
 });
 function qualityPick(x) {
-  quality11 = x;
+  profile12=x;applyProfile12();
   localStorage.setItem("cc-quality", x);
   settings();
 }
 function bag(j) {
-  let p = s.ps[j];
-  dlg.innerHTML =
-    '<div class="stack">' +
-    cap(esc(p.n)) +
-    '<h2>Inventaire</h2><canvas width="340" height="286"></canvas>' +
-    ((p.look || [])
-      .map((k) => "<div>" + items[k][0] + " · " + styles[k] + "</div>")
-      .join("") || "Aucun accessoire équipé.") +
-    "<small>Les accessoires restent visibles. Seul le dernier achat agit pendant le tour.</small>" +
-    btn("Fermer", "closeBox()") +
-    "</div>";
+  const p=s.ps[j],look=p.look||[], active=actor(s)===j ? s.item : null;
+  dlg.innerHTML=`<div class="stack bag12"><div class="row">${cap(esc(p.n)+" · "+classes[rank(p.id)])}${btn("Fermer","closeBox()","small")}</div>
+    <div class="forgeShow"><canvas width="340" height="286"></canvas>
+    <div><h2>Inventaire</h2><b>${p.g} or · ${p.pts} pts</b><p>${passive[p.id]}</p></div></div>
+    <div class="perk12 ${attuned12(p)?"setOn":""}">${attuned12(p)?"✓ Affinité active":"Affinité inactive"} · +1 or par défaite avec au moins une pièce de collection de ta classe.</div>
+    <div class="bagGrid">${look.slice().reverse().map(k=>`<div class="tier${tier114(k)}">${sigil114(k)}<div><b>${items[k][0]}</b><small>${active===k?"Actif ce tour":"Apparence"} · ${styles[k]}</small>${active===k?items[k][1]:""}${k>=13&&k<31?"<small>Forge → "+items[k+9][0]+" · 2 or</small>":""}</div></div>`).join("")||"Aucun accessoire équipé."}</div></div>`;
   paintHero(dlg.querySelector("canvas"), p);
   dlg.showModal();
 }
@@ -157,7 +152,7 @@ function realtime() {
     id = r.ids.indexOf(me),
     ctrl = new AbortController(),
     signal = ctrl.signal,
-    keys = 0,
+    keys = 0, keyboard = 0, touch = 0,
     seq = Date.now(),
     data,
     previous,
@@ -168,7 +163,7 @@ function realtime() {
   page(
     '<div class="realtime"><canvas width="1100" height="660"></canvas><div class="livebar"><b>' +
       gameList[g] +
-      '</b><strong id="clock"></strong><span id="results"></span></div><div id="ready11"></div><div id="buzzer"></div></div>',
+      '</b><strong id="clock"></strong><span id="results"></span><div id="hint12" style="color:#76ffe0;font-size:14px"></div></div><div id="ready11"></div><div id="buzzer"></div></div>',
   );
   streamLife = ctrl;
   let el = $(".realtime canvas"),
@@ -202,7 +197,8 @@ function realtime() {
         let bit = codes[e.key.toLowerCase()];
         if (g !== 5 && g !== 6 && bit && !e.repeat) {
           e.preventDefault();
-          keys = ev === "keydown" ? keys | bit : keys & ~bit;
+          keyboard = ev === "keydown" ? keyboard | bit : keyboard & ~bit;
+          keys = keyboard | touch;
           post();
         }
       },
@@ -211,20 +207,22 @@ function realtime() {
   window.addEventListener(
     "blur",
     () => {
-      keys = 0;
+      keys = keyboard = touch = 0;
       post();
     },
     { signal },
   );
   if (id >= 0 && g !== 5 && g !== 6)
     thumbPad(g, el, (mask) => {
-      keys = mask;
+      touch = mask;
+      keys = keyboard | touch;
       post();
     });
   if (g === 6)
     el.onpointerdown = (e) => {
       let b = el.getBoundingClientRect();
       post({
+        at: data?.t,
         x: ((e.clientX - b.left) / b.width) * 20 - 10,
         y: ((e.clientY - b.top) / b.height) * 12 - 6,
       });
@@ -267,9 +265,9 @@ function realtime() {
     previous = data;
     received = performance.now();
     data = d;
-    let left = (r.end - time()) / 1000;
+    let left = (r.end - r.start - d.ms) / 1000;
     $("#ready11").textContent =
-      time() < r.start ? Math.ceil((r.start - time()) / 1000) : "";
+      d.ms < 0 ? Math.ceil(-d.ms / 1000) : d.ms < 450 && g!==5 && g!==6 ? "GO" : "";
     $("#clock").textContent =
       Math.max(0, Math.min(left, (r.end - r.start) / 1000)).toFixed(1) + " s";
     const scoreHTML = d.ps
@@ -290,12 +288,23 @@ function realtime() {
       $("#results").innerHTML = scoreHTML;
       lastScore = scoreHTML;
     }
-    if (time() < r.start) return;
+    let player = d.ps[id];
+    if (player && g!==5 && g!==6) {
+      const remaining = player.last + (g===4?.93:1.16) - d.t;
+      const hint=g===0 ? (Math.round(player.vel*3.6)+" km/h · "+ (player.boost>d.t?"TURBO !":Math.abs(player.side)>4?"Hors piste":"Vise le turquoise")) :
+        g===3 ? (player.hits||0)+" impact(s)" : player.out>d.t?"Retour…" :
+        remaining>0 ? "Recharge · "+remaining.toFixed(1)+" s" :
+        g===4 ? (player.prog%9>5 && player.prog%9<7.2?"SAUTE !":"Saut prêt") :
+        g===2 ? "Sprint prêt · "+(player.team?"←":"→") : "Charge prête";
+      $("#hint12").textContent=hint;
+    }
+    if (d.ms < 0) return;
     if (g === 5 && d.quiz.i !== idx) {
       let q = d.quiz;
       idx = q.i;
       $("#buzzer").innerHTML = card(
         cap("Question " + (idx + 1) + " / 6") +
+          '<progress style="width:100%;accent-color:#58d4bd" max="5" id="quizTime"></progress>' +
           "<h3>" +
           esc(q.prompt) +
           '</h3><div class="pair">' +
@@ -306,6 +315,7 @@ function realtime() {
         .querySelectorAll("button")
         .forEach((a, i) => (a.onclick = () => post({ answer: i, index: q.i })));
     }
+    if(g===5) $("#quizTime").value=Math.max(0,5*(idx+1)-d.t);
     if (g === 5 && (d.quiz.won || d.ps[id]?.flag === idx || id < 0))
       $("#buzzer")
         .querySelectorAll("button")
@@ -314,6 +324,7 @@ function realtime() {
           if (i === d.quiz.correct) a.classList.add("solution");
         });
     if (g === 6) {
+      if(player?.flag===Math.floor(d.t)){ctx.clearRect(0,0,1100,660);return;}
       let X = 550 + d.target.x * 55,
         Y = 330 + d.target.y * 55;
       ctx.clearRect(0, 0, 1100, 660);
@@ -367,6 +378,9 @@ function realtime() {
           c.fillRect(-5, -12, 10, 24);
           c.fillStyle = "#ff8569";
           for (const x of [-5, 4]) c.fillRect(x, -12, 1, 24);
+          c.fillStyle="#37ffdc";
+          const stripe = Math.floor((focus.prog+29)/50);
+          c.fillRect([2.4,-2.4,0,2.4,-2.4][stripe%5]-1.15,focus.prog-25-stripe*50,2.3,4);
           c.fillStyle = "white";
           for (let j = -5; j < 6; j++)
             c.fillRect(0, j * 3 + (focus.prog % 3), 0.12, 1);
@@ -506,6 +520,15 @@ function arenaScene(el, r, focus, get) {
           f,
         );
       band(-6, 6, "#45495c");
+      if(i%50>=25 && i%50<=28) {
+        const mid=-[2.4,-2.4,0,2.4,-2.4][Math.floor(i/50)];
+        band(mid-1.15,mid+1.15,"#10d9ba",.03);
+        for(let sign of [-1,1]) {
+          const edge=mid+sign;
+          B.face(path11(i,edge,.045),path11(i+.6,mid,.045),
+            path11(i+.95,mid,.045),path11(i+.35,edge,.045),"#edffb3");
+        }
+      }
       if (i % 5 < 3) band(-0.1, 0.1, "#ffec9c", 0.015);
       for (let side of [-1, 1]) {
         band(
@@ -655,6 +678,7 @@ function arenaScene(el, r, focus, get) {
   B.mesh(sc, false);
   cam.position.set(0, 19, 14);
   cam.lookAt(0, 0, 0);
+  let camSide=0;
   loop((now, dt) => {
     let d = get();
     if (!d) return;
@@ -688,8 +712,10 @@ function arenaScene(el, r, focus, get) {
     obs.forEach((a, i) => a.position.set(d.obs[i].x, 0.5, d.obs[i].y));
     let p = d.ps[focus];
     if (g === 0) {
-      cam.position.set(...path11(p.prog - 7, -p.side * 0.7, 4.88));
-      cam.lookAt(...path11(p.prog + 6, -p.side * 0.54, 1.25));
+      camSide+=(p.side-camSide)*(1-Math.exp(-dt*12));
+      const extra=Math.max(0,1-cam.aspect)*4;
+      cam.position.set(...path11(p.prog - 7 - extra, -camSide * 0.7, 4.88+extra));
+      cam.lookAt(...path11(p.prog + 6, -camSide * 0.54, 1.25));
     }
     if (g === 4) {
       cam.position.set(0, 7, 8 - p.prog);
@@ -1072,6 +1098,13 @@ function thumbPad(g, el, change) {
     e.preventDefault();
     b.setPointerCapture(e.pointerId);
     held.set(e.pointerId, +b.dataset.mask);
+    update();
+  };
+  pad.onpointermove = (e) => {
+    if (!held.has(e.pointerId) || held.get(e.pointerId)===16) return;
+    const b = document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-mask]");
+    if (!b || !pad.contains(b) || +b.dataset.mask===16 || held.get(e.pointerId)===+b.dataset.mask) return;
+    held.set(e.pointerId,+b.dataset.mask);
     update();
   };
   pad.onlostpointercapture =

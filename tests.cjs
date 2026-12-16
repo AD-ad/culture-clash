@@ -346,3 +346,103 @@ console.log("Boucles, pas restants, entraves et verdicts validés");
     [0, 100],
   );
 }
+
+// V12. Test server-side crafting independently of client previews.
+function forgeGame12(id = 0) {
+  const s = fresh();
+  join(s,{id});
+  join(s,{id:id===0?1:0});
+  step(s,0,"start",10);
+  s.behind = [0];
+  const p = s.ps[0];
+  Object.assign(p,{pts:900,g:30});
+  return {s,p};
+}
+for(let k=0;k<R.items.length;k++){
+  const {s,p}=forgeGame12(k<5?k*4:0);
+  const rec=R.recipe12(k);
+  assert.throws(()=>step(s,0,"forge",k));
+  if(!rec)continue;
+  p.look=[6,...rec.parts]; p.pts=R.offer(s,p,k).goal-1;
+  assert.throws(()=>step(s,0,"forge",k));
+  p.pts++;
+  p.g=rec.price-1;
+  assert.throws(()=>step(s,0,"forge",k));
+  p.g++;
+  step(s,0,"forge",k);
+  assert.equal(p.g,0); assert.equal(s.item,k); assert.deepEqual(p.look,[6,k]);
+  assert.throws(()=>step(s,0,"forge",k));
+  if(k===5){
+    p.g=30;s.item=null;p.look=[31,39];
+    assert.throws(()=>step(s,0,"forge",5));
+    assert.throws(()=>step(s,0,"buy",5));
+  }
+}
+for(let a=0;a<3;a++){
+  const base=13+a*9;
+  for(let n=0;n<9;n++){
+    const k=base+n;
+    for(const state of ["win","loss","tie"]){
+      const {s,p}=forgeGame12();
+      step(s,0,"buy",k);
+      p.st=1;
+      const win=state==="win", tie=state==="tie";
+      const before=p.g;
+      R.reward(s,0,"quiz",p,win,tie);
+      const bonus=win?[0,12+a*4,0,0,0,16+a*5,15+a*6,14+a*4,0][n]:(!tie&&!n?10+a*4:0);
+      assert.equal(p.pts,900+(win?120:tie?50:0)+bonus);
+      const extra=(win&&n===2?2+a:!win&&!tie&&n===4?1+a:0);
+      const affinity=!win&&!tie&&(n===0||n===4)?1:0;
+      assert.equal(p.g-before,(win?4:tie?3:2)+extra+affinity);
+    }
+    const {s,p}=forgeGame12();
+    step(s,0,"buy",k);
+    s.phase="brief";s.test="quiz";s.cat=0;
+    step(s,0,"ready",null,100);
+    assert.equal(s.until-100,n===3?(23+a*2)*1000:20000);
+  }
+  for(const win of [true,false]){
+    const {s,p}=forgeGame12();
+    p.look=[base,base+4];
+    step(s,0,"buy",base+6);
+    const before=p.g;
+    R.reward(s,0,"quiz",p,win);
+    assert.equal(p.g-before,win?4:3);
+    assert.equal(p.pts,win?1020+6*a:900);
+  }
+}
+for(const [id,pts,g,won] of [[0,32,2,false],[1,112,4,true],[2,122,4,true],[3,122,9,true],[4,130,4,true],[5,190,4,true],[5,30,2,false],[10,0,2,false],[11,-15,2,false],[11,135,4,true],[12,100,8,true],[12,0,3,false]]){
+  const {s,p}=forgeGame12(id<5?id*4:0);
+  step(s,0,"buy",id);
+  if(id===4||id===10)p.st=1;
+  const before=p.g;
+  R.reward(s,0,"quiz",p,won);
+  assert.equal(p.pts-900,pts);
+  assert.equal(p.g-before,g);
+  if(id===10)assert.equal(p.st,1);
+}
+for(const id of [1,6,7]){
+  const {s,p}=forgeGame12(id===1?4:0);
+  s.map=0;
+  step(s,0,"buy",id);
+  s.phase="fork";s.left=1;
+  step(s,0,"lane",0);
+  assert.equal(s.phase,"choose");
+  step(s,0,"theme",0);
+  step(s,0,"ready",null,0);
+  if(id===6)assert.equal(s.quiz.opts.length,2);
+  if(id===7)assert.equal(s.until,28000);
+}
+for(const type of [9,13]){
+  const {s,p}=forgeGame12(6);
+  s.map=1;
+  const w=R.worlds[s.map];
+  p.pos=w.edges.find(([i,j])=>w.nodes[i].ways[0]===j&&w.nodes[j].v===type)[0];
+  step(s,0,"buy",8);
+  const before=p.g;
+  s.phase="fork";s.left=1;p.st=3;
+  step(s,0,"lane",0);
+  assert.equal(p.g,before);assert.equal(p.st,3);
+}
+console.log("Forge · 19 recettes, seuils, dépenses, effets, affinités et synergies validés");
+

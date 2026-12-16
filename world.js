@@ -164,7 +164,7 @@ function valley(e, w) {
     R = diceSeed(443 + w),
     B = batch(),
     box = B.cub,
-    water = batch(),
+    time = { value: 0 },
     nodes = worlds[w].nodes;
   let sun = sc.children.find((o) => o.isDirectionalLight);
   sun.position.set(-32, 56, 25);
@@ -179,17 +179,17 @@ function valley(e, w) {
   });
   sun.shadow.camera.updateProjectionMatrix();
   sc.children.find((o) => o.isHemisphereLight).intensity = 1.86;
-  let sky = [0x55468a, 0xffac79, 0x6f75b4, 0x96ddff][w];
+  let sky = [0x291e60, 0xff8753, 0xdd7c92, 0xbaedff][w];
   sc.background = new V.Color(sky);
   const canopy = new V.SphereGeometry(290, 32, 16);
   const colors = [],
     vtx = canopy.attributes.position;
   const horizon = new V.Color(sky),
-    top = new V.Color([0x170e45, 0xaa3057, 0x151d59, 0x3098f6][w]);
+    top = new V.Color([0x040513, 0x621647, 0x181044, 0x1675ed][w]);
   for (let i = 0; i < vtx.count; i++) {
     const c = horizon
       .clone()
-      .lerp(top, Math.min(1, Math.max(0, vtx.getY(i) / 152)));
+      .lerp(top, Math.min(1, Math.max(0, vtx.getY(i) / 110)));
     colors.push(c.r, c.g, c.b);
   }
   canopy.setAttribute("color", new V.Float32BufferAttribute(colors, 3));
@@ -216,7 +216,10 @@ function valley(e, w) {
   const ground = ["#7868af", "#784347", "#647998", "#81c850"][w],
     rock = ["#514984", "#52323b", "#424570", "#a76a43"][w],
     sea = ["#403566", "#ff6529", "#3a6693", "#29c4d2"][w];
+  const n12 = window.FastNoiseLite ? new window.FastNoiseLite(173+w) : null;
+  n12?.SetFrequency(.049);
   const H = (x, z) =>
+    .97 * (n12?.GetNoise(x,z) || 0) +
     2.1 +
     1.35 * Math.sin(x * 0.117 + z * 0.04) +
     1.2 * Math.cos(z * 0.154) +
@@ -226,38 +229,28 @@ function valley(e, w) {
       z = (n.y - 9) * 4;
     return new V.Vector3(x, H(x, z) + 0.94, z);
   });
-  box(0, -2.2, 0, 330, 0.3, 330, sea, 4);
-  for (let i = 0; i < 1650; i++)
-    water.cub(
-      R() * 158 - 79,
-      -2,
-      R() * 142 - 71,
-      0.3 + R() * 2,
-      0.04,
-      0.16,
-      w === 1 ? "#ffcd56" : "#99f6ed",
-      4,
-    );
-  let foam = water.mesh(sc, false);
+  vista12(sc,dome,w,diceSeed(151+w),time,sky);
+  const lx=[-43,23,9,-3][w], lz=[-49,-52,-48,-48][w];
+  skyline12(box,w,lx,lz);
   for (let i = 0; i < 65; i++) {
-    let t = (i * TA) / 65,
-      d = 63 + R() * 33,
-      x = Math.sin(t) * d,
-      z = Math.cos(t) * d,
-      y = 5 + R() * 20;
-    for (let l = 0; l < 6; l++)
-      box(
-        x,
-        (l * y) / 6 - 2,
-        z,
-        19 - l * 2.7,
-        y / 6 + 1,
-        19 - l * 2.5,
-        l === 5 ? "#e6f4fa" : w === 3 ? "#478f94" : rock,
-      );
-    if (i % 3 === 0)
-      for (let l = 0; l < 6; l++)
-        box(x + l * 2, 22 + R() * 4, z, 6, 3, 6, "#ffffff");
+    let a=i*TA/65,d=72+R()*25,x=Math.sin(a)*d,z=Math.cos(a)*d;
+    if(Math.hypot(x-lx,z-lz)<18) continue;
+    if(!w){
+      const h=R()*26, r=R()*5+2;
+      for(let j=0;j<4;j++)box(x,h-j*1.83,z,r*(1-j*.2),1.85,r*(1-j*.2),j?"#392972":"#908fe3");
+    }else if(w===2){
+      const h=7+R()*21;
+      box(x,h/2-2,z,7,h,7,"#474777");
+      box(x,h-2,z,7.5,1.43,7.5,"#303159");
+      for(let y=1;y<h-3;y+=3){
+        box(x,y,z,7.12,.96,7.12,R()<.47?"#ffaa68":"#9287b4");
+      }
+    }else{
+      const h=7+R()*16;
+      for(let j=0;j<6;j++)box(x,j*h/6-2,z,17-j*2.7,h/6+1,17-j*2.5,
+        j===5?(w===1?"#ff7225":"#e6f4fa"):w===3?"#478f94":rock);
+      if(i%3===0)for(let j=0;j<6;j++)box(x+j*2,22+R()*4,z,6,3,6,w===1?"#8e4860":"#ffffff");
+    }
   }
   function pine(x, y, z, h) {
     box(x, y + h * 0.32, z, h * 0.125, h * 0.69, h * 0.12, "#713c30");
@@ -279,7 +272,7 @@ function valley(e, w) {
     let col =
       R() < 0.24
         ? ["#de4932", "#ff8138", "#ffb737"]
-        : ["#318e43", "#5ab73d", "#a1d739"];
+        : w===2?["#aa356a","#f7759d","#ffd5ba"]:["#258441", "#69c747", "#c5e544"];
     for (let j = 0; j < 10; j++) {
       let u = j * 2.3,
         d = j < 7 ? h * 0.226 : h * 0.08;
@@ -295,12 +288,32 @@ function valley(e, w) {
     }
   }
   function cottage(x, y, z, q) {
-    const roof = ["#ce3931", "#208792", "#ee7336"][q % 3];
+    const roof = w===2?"#293667":["#ce3931", "#208792", "#ee7336"][q % 3];
     box(x, y - 1, z, 5, 3, 4.7, "#6d4c45");
     box(x, y + 1.9, z, 4.8, 3.8, 4.3, "#ffdea0");
     for (let u of [-2.32, 2.32])
       for (let v of [-2.1, 2.1])
         box(x + u, y + 1.9, z + v, 0.29, 4, 0.29, "#673521");
+    for (let dir of [-1, 1]) {
+      box(x, y + 1.32, z + dir * 2.19, 1.15, 2.6, 0.2, "#763c28");
+      for (let a of [-1.46, 1.46]) {
+        box(x + a, y + 2, z + dir * 2.21, 0.99, 1.31, 0.23, "#4e4442");
+        box(x + a, y + 2, z + dir * 2.27, 0.68, 0.99, 0.25, "#ffcb42");
+        box(x + a, y + 1.34, z + dir * 2.38, 1.24, 0.15, 0.55, "#93501e");
+      }
+      box(x + dir * 2.44, y + 2, z, 0.2, 1.25, 1.4, "#586875");
+      box(x + dir * 2.53, y + 2, z, 0.24, 0.99, 1.1, "#ffdc62");
+    }
+    if(w===2){
+      box(x,y+5.25,z,4.91,3.8,4.42,"#e7b994");
+      box(x,y+3.45,z,5.25,.25,4.55,"#754a53");
+      for(let dir of [-1,1])for(let u of [-1.46,0,1.46]){
+        box(x+u,y+5.28,z+dir*2.24,1.02,1.98,.18,"#3e2d4d");
+        box(x+u,y+5.28,z+dir*2.32,.81,1.61,.12,"#ffd679");
+        box(x+u,y+4.66,z+dir*2.55,1.22,.19,.57,"#514051");
+      }
+      y+=3.4;
+    }
     for (let j = 0; j < 6; j++) {
       box(
         x,
@@ -317,16 +330,6 @@ function valley(e, w) {
     }
     box(x + 1.35, y + 5.45, z - 0.9, 0.74, 2.6, 0.7, "#875045");
     box(x + 1.35, y + 6.78, z - 0.9, 1, 0.26, 1, "#ffcd82");
-    for (let dir of [-1, 1]) {
-      box(x, y + 1.32, z + dir * 2.19, 1.15, 2.6, 0.2, "#763c28");
-      for (let a of [-1.46, 1.46]) {
-        box(x + a, y + 2, z + dir * 2.21, 0.99, 1.31, 0.23, "#4e4442");
-        box(x + a, y + 2, z + dir * 2.27, 0.68, 0.99, 0.25, "#ffcb42");
-        box(x + a, y + 1.34, z + dir * 2.38, 1.24, 0.15, 0.55, "#93501e");
-      }
-      box(x + dir * 2.44, y + 2, z, 0.2, 1.25, 1.4, "#586875");
-      box(x + dir * 2.53, y + 2, z, 0.24, 0.99, 1.1, "#ffdc62");
-    }
   }
   function distRoute(x, z) {
     let d = Infinity;
@@ -346,25 +349,31 @@ function valley(e, w) {
     }
     return d;
   }
-  let houses = [],
+  const blooms=[];
+  let houses = [], trees12=[],
     gap = (x, z) =>
-      Math.abs(x + 17 + Math.sin(z * 0.145) * 4) < 3.15 ||
+      Math.abs(x + 17 + Math.sin(z * 0.145) * 4) < (w===1?5.8:3.55) ||
       Math.abs(x - 22 + Math.cos(z * 0.173) * 4) < 2.7;
   for (let x = -58; x < 59; x += 2)
     for (let z = -42; z < 43; z += 2) {
       let y = Math.floor(H(x, z) * 2) / 2,
         d = distRoute(x, z);
       if (
+        (w===1 && d>14 && Math.abs(x+z*1.1 + 16 * Math.sin(z*.14))<5) ||
         gap(x, z) ||
         Math.abs(z) > 37 + Math.sin(x * 0.2) * 4 ||
         Math.abs(x) > 53 + Math.cos(z * 0.21) * 4 ||
         (w === 0 && d > 36)
       )
         continue;
+      // Occlusion de terrain précalculée dans les couleurs des sommets.
+      const shade = Math.min(.38, .13 * (
+        Math.max(0,H(x+2,z)-y)+Math.max(0,H(x-2,z)-y)+
+        Math.max(0,H(x,z+2)-y)+Math.max(0,H(x,z-2)-y)));
       box(x, (y - 3.04) / 2, z, 2, y + 2.16, 2, rock, 59, 0.8 + R() * 0.24);
-      box(x, y - 0.22, z, 2, 0.44, 2, ground, 55, 0.8 + R() * 0.35);
+      box(x, y - 0.22, z, 2, 0.44, 2, ground, 55, .91 + R() * .24 - shade);
       if (d < 6 || Math.hypot(x + 44, z - 12) < 6.7) continue;
-      if (Math.hypot(x - places[0].x, z - places[0].z) < 10) {
+      if (Math.hypot(x - places[0].x, z - places[0].z) < 15) {
         if (w === 3)
           for (let l = 0; l < 4; l++) {
             let u = x + R() * 1.8 - 0.9,
@@ -384,19 +393,25 @@ function valley(e, w) {
         continue;
       }
       let q = R();
+      const p0=places[0];
+      const ahead=(x-p0.x)*(lx-p0.x)+(z-p0.z)*(lz-p0.z);
+      if(ahead>0 && Math.abs((x-p0.x)*(lz-p0.z)-(z-p0.z)*(lx-p0.x))<345 && q>.84) q=.47;
       if (
         w >= 2 &&
+        (ahead<0 || Math.abs((x-p0.x)*(lz-p0.z)-(z-p0.z)*(lx-p0.x))>435) &&
         d > 55 &&
         d < 105 &&
         q < 0.11 &&
+        trees12.every((a)=>Math.hypot(x-a[0],z-a[1])>5.5) &&
         houses.every((a) => Math.hypot(x - a[0], z - a[1]) > 9)
       ) {
         houses.push([x, z]);
         cottage(x, y, z, houses.length);
         continue;
       }
-      if (houses.some((a) => Math.hypot(x - a[0], z - a[1]) < 4.2)) continue;
-      if (d > 25 && q > 0.84) {
+      if (houses.some((a) => Math.hypot(x - a[0], z - a[1]) < 5.5)) continue;
+      if (d > 30 && q > 0.84) {
+        trees12.push([x,z]);
         if (w < 2) {
           box(x, y + 1, z, 1.5, 2.5, 1.5, rock);
           box(x, y + 2.6, z, 0.82, 1, 0.82, w ? "#f95623" : "#bd9fff");
@@ -404,22 +419,31 @@ function valley(e, w) {
       } else if (q < 0.18) {
         box(x, y + 0.28, z, 0.97, 0.56, 0.82, "#a4a69e");
         box(x + 0.42, y + 0.16, z + 0.35, 0.61, 0.32, 0.6, "#cbcab7");
-      } else if (w === 3 && q < 0.65)
-        for (let j = 0; j < 3; j++) {
-          let u = x + R(),
-            v = z + R();
-          box(u, y + 0.19, v, 0.12, 0.43, 0.12, "#418d38");
-          box(
-            u,
-            y + 0.44,
-            v,
-            0.26,
-            0.23,
-            0.26,
-            ["#fffaca", "#ff5873", "#ffc13e"][j],
-          );
-        }
+      } else if (w === 3 && q < 0.65) {
+        for(let j=0;j<3;j++)blooms.push([x+R(),y,z+R(),.7+R()*.65]);
+      }
     }
+  if(blooms.length){
+    const clump=batch();
+    clump.cub(0,.17,0,.11,.39,.11,"#36823c");
+    clump.cub(0,.4,0,.25,.18,.25,"#fff4d8");
+    const tmp=clump.mesh(sc,false);
+    sc.remove(tmp);
+    const flowers=new V.InstancedMesh(tmp.geometry,tmp.material,blooms.length);
+    blooms.forEach(([x,y,z,k],i)=>{
+      flowers.setMatrixAt(i,new V.Matrix4().makeScale(k,k,k).setPosition(x,y,z));
+      flowers.setColorAt(i,new V.Color(["#fffaca","#ff5873","#ffc13e"][i%3]));
+    });
+    flowers.computeBoundingSphere();
+    flowers.material.onBeforeCompile=s=>{
+      s.uniforms.clock12=time;
+      s.vertexShader="uniform float clock12;\n"+s.vertexShader.replace("#include <begin_vertex>",`
+        vec3 transformed = position;
+        transformed.x += .27*position.y*sin(clock12*2.+instanceMatrix[3].x*.58+instanceMatrix[3].z*.22);
+      `);
+    };
+    sc.add(flowers);
+  }
   // Porte de la mine, lampes et contreforts près du village
   let X = distRoute(-44, 12) > 100 ? -44 : -62,
     Z = 12,
@@ -458,7 +482,7 @@ function valley(e, w) {
         dz = Math.cos(yaw);
       let pt = (u, l) => [
         p.x + dz * u + dx * l,
-        p.y - 0.33 - (l * (b.y - a.y)) / Math.max(0.1, Math.hypot(v.x, v.z)),
+        V.MathUtils.lerp(a.y,b.y,V.MathUtils.smoothstep((t+.5)/10-l/Math.max(.1,Math.hypot(v.x,v.z)),.3,.7))-.27,
         p.z - dx * u + dz * l,
       ];
       const half = Math.hypot(v.x, v.z) / 20;
@@ -513,7 +537,7 @@ function valley(e, w) {
     }
   }
   let terrain = B.mesh(sc),
-    cut = { value: 0 };
+    cut = { value: 8.5 };
   // Grain pixelisé en projection monde, répété sans requête réseau.
   let noise = new Uint8Array(64 * 64 * 4);
   for (let j = 0; j < noise.length; j += 4) {
@@ -523,6 +547,8 @@ function valley(e, w) {
   let tex = new V.DataTexture(noise, 64, 64);
   tex.wrapS = tex.wrapT = V.RepeatWrapping;
   tex.magFilter = V.NearestFilter;
+  tex.generateMipmaps=true;
+  tex.minFilter=V.LinearMipmapLinearFilter;
   tex.needsUpdate = true;
   let pos = terrain.geometry.attributes.position,
     uv = [];
@@ -540,10 +566,10 @@ function valley(e, w) {
       "uniform float range11;\n" +
       shader.fragmentShader.replace(
         "#include <clipping_planes_fragment>",
-        "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-2.1,range11+0.65,vViewPosition.z))*(1.-smoothstep(1.3,2.4,vViewPosition.y));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
+        "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-3.1,range11+1.15,vViewPosition.z))*(1.-smoothstep(2.95,4.7,vViewPosition.y))*(1.-smoothstep(2.2,4.2,abs(vViewPosition.x)));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
       );
   };
-  return { places, foam, cut, orient, dome };
+  return { places, time, cut, orient, dome };
 }
 function board3(home = false, rolling = false, throwing = false) {
   let el = $("#map");
@@ -557,7 +583,7 @@ function board3(home = false, rolling = false, throwing = false) {
   }
   active3D = e;
   let { scene3: sc, cam, on, loop } = e,
-    { places, foam, cut, orient, dome } = valley(e, w),
+    { places, time, cut, orient, dome } = valley(e, w),
     ps = home ? [{ pos: 0, id: 0, n: "Atlas", look: [8] }] : s.ps,
     j = home ? 0 : s.turn % ps.length,
     p = ps[j],
@@ -586,7 +612,7 @@ function board3(home = false, rolling = false, throwing = false) {
         f,
         u.n,
         0,
-        3.68,
+        3.92,
         0,
         i === j ? "#ffda63" : "#ffffff",
         Math.max(1.95, u.n.length * 0.23),
@@ -612,7 +638,7 @@ function board3(home = false, rolling = false, throwing = false) {
   }
   let f = team[j],
     yaw = rot(pos),
-    pitch = 0.44,
+    pitch = 0.28,
     radius = 10.6,
     wide = false,
     drag = false,
@@ -718,8 +744,9 @@ function board3(home = false, rolling = false, throwing = false) {
         el.closest(".stage")?.classList.remove("survey");
         $("#reset").textContent = "Vue globale";
         wide = false;
+        easeRadius=null;
         manual = false;
-        pitch = 0.44;
+        pitch = 0.28;
         yaw = rot(pos);
         radius = 10.6;
         pan.set(0, 0, 0);
@@ -738,26 +765,43 @@ function board3(home = false, rolling = false, throwing = false) {
       const pin = document.createElement("span");
       pin.className = "mapPin";
       pin.textContent =
-        i === 0 ? "Départ +45" : i === 7 ? "Balise" : names[n.v];
+        i === 0 ? "Départ +45 pts · +2 or" : i === 7 ? "Balise" : names[n.v];
       el.parentElement.append(pin);
       pins.push({ pin, point: places[i], v: new V.Vector3() });
     }
   }
   if (!home)
     for (const i of [0, 7]) {
+      if(i===pos || throwing) continue;
       const v = places[i];
       badge11(
         sc,
-        i ? "Balise · +3 or" : "Départ · +45 pts / tour",
+        i ? "Balise · +3 or" : "Tour · +45 pts · +2 or",
         v.x,
         v.y + 5,
         v.z,
         "#ffec94",
-        4.8,
+        3.24,
       );
     }
   const toss = throwing ? mapThrow(e, places[pos], places[s.path[0]]) : null;
   let current = -1;
+  let follow=null, easeRadius=null;
+  const noMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const gem=home ? new V.Mesh(new V.BoxGeometry(.83,.83,.83),
+    [3,4,1,6,2,5].map(k=>{
+      const c=document.createElement("canvas");c.width=c.height=128;
+      const a=c.getContext("2d");
+      a.fillStyle="#ffb420";a.fillRect(0,0,128,128);
+      a.fillStyle="#fff4cc";a.beginPath();a.roundRect(4,4,120,120,15);a.fill();
+      a.fillStyle="#381c41";
+      for(let i=0;i<9;i++)if([[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][k].includes(i)){
+        a.beginPath();a.arc(30+i%3*34,30+Math.floor(i/3)*34,11,0,TA);a.fill();
+      }
+      const map=new V.CanvasTexture(c);map.colorSpace=V.SRGBColorSpace;
+      return new V.MeshLambertMaterial({map});
+    })):null;
+  if(gem)sc.add(gem);
   if (!home && !rolling && !fork) {
     let path = trace(w, pos, s.item === 9 ? 3 : 6);
     path.forEach((v, i) => {
@@ -765,9 +809,9 @@ function board3(home = false, rolling = false, throwing = false) {
       badge11(
         sc,
         String(i + 1) + " · " + names[routes[w][v]],
-        b.x + Math.cos(yaw) * (i % 2 ? 1.9 : -1.9),
+        b.x + Math.cos(yaw) * (i % 2 ? 2.43 : -2.43),
         b.y + 1.16,
-        b.z - Math.sin(yaw) * (i % 2 ? 1.9 : -1.9),
+        b.z - Math.sin(yaw) * (i % 2 ? 2.43 : -2.43),
         "#ffec94",
         2.92,
       );
@@ -789,12 +833,12 @@ function board3(home = false, rolling = false, throwing = false) {
     for (const mark of landmarks) mark(t, wide, throwing && t < 2.35);
     orient(yaw);
     dome.position.copy(cam.position);
-    foam.position.x = Math.sin(t) * 0.45;
+    time.value = now * .001;
     if (toss) {
       toss(t);
       if (t < 2.35) {
         f.userData.tick(t, 0);
-        cut.value = 3.1;
+        cut.value = 5.2;
         return;
       }
       if (!f.visible) team.forEach((m) => (m.visible = true));
@@ -822,16 +866,22 @@ function board3(home = false, rolling = false, throwing = false) {
         f.position.y += Math.sin(u * Pi) * 0.59;
         f.rotation.y = ang;
         if (!manual)
-          yaw += Math.atan2(Math.sin(ang - yaw), Math.cos(ang - yaw)) * 0.18;
+          yaw += Math.atan2(Math.sin(ang - yaw), Math.cos(ang - yaw)) * (1-Math.exp(-dt*9));
       }
     }
-    team.forEach((m, i) => m.userData.tick(t, rolling && i === j ? 1 : 0));
+    team.forEach((m, i) => m.userData.tick(t, rolling && i === j ? 1 : 0,!home&&!rolling&&s.item!=null&&i===j&&t<1.6?"use":undefined));
     if (home) {
-      yaw = rot(0) + Pi + 0.4 + 0.23 * Math.sin(t * 0.25);
+      yaw = rot(0) + Pi + 0.4 + (noMotion?0:.19 * Math.sin(t * 0.25));
       pitch = 0.24;
-      radius = 6.45;
+      radius = cam.aspect<.94 ? 8.6:6.45;
       f.rotation.y = rot(0) + 0.1;
-      pan.set(2.06 * Math.cos(yaw), 0, -2.06 * Math.sin(yaw));
+      const offset=cam.aspect<.94?0:radius*Math.tan(cam.fov*Pi/360)*cam.aspect*.4;
+      pan.set(offset*Math.cos(yaw),cam.aspect<.94?-.52:0,-offset*Math.sin(yaw));
+      gem.position.copy(f.position);
+      gem.position.x+=1.55*Math.cos(yaw);
+      gem.position.z-=1.55*Math.sin(yaw);
+      gem.position.y+=2.52+(noMotion?0:.16*Math.sin(t*1.58));
+      gem.rotation.set(.54,noMotion?.4:t*.54,.24);
     }
     if (!wide && !home && radius > 23)
       pitch = Math.max(pitch, Math.min(1.37, 0.54 + (radius - 23) / 60));
@@ -840,12 +890,18 @@ function board3(home = false, rolling = false, throwing = false) {
     target.x = Math.max(-65, Math.min(65, target.x));
     target.z = Math.max(-52, Math.min(52, target.z));
     target.y += home ? 1.62 : 2.55;
+    if(!follow||noMotion||!rolling) follow=target;
+    else follow.lerp(target,1-Math.exp(-dt*14));
+    target=follow;
+    if(easeRadius===null||noMotion||home||wide) easeRadius=radius;
+    else easeRadius+=(radius-easeRadius)*(1-Math.exp(-dt*13));
     cam.position.set(
-      target.x - radius * Math.sin(yaw) * Math.cos(pitch),
-      target.y + radius * Math.sin(pitch),
-      target.z - radius * Math.cos(yaw) * Math.cos(pitch),
+      target.x - easeRadius * Math.sin(yaw) * Math.cos(pitch),
+      target.y + easeRadius * Math.sin(pitch),
+      target.z - easeRadius * Math.cos(yaw) * Math.cos(pitch),
     );
     cam.lookAt(target);
+    const near12=wide||home||fork?0.28:Math.max(.28,Math.min(6.6,easeRadius*.59));if(Math.abs(cam.near-near12)>.04){cam.near=near12;cam.updateProjectionMatrix()}
     if (wide) {
       cam.updateMatrixWorld();
       for (const { pin, point, v } of pins) {
@@ -857,11 +913,133 @@ function board3(home = false, rolling = false, throwing = false) {
     const obstacle =
       wide || fork || home
         ? 0
-        : Math.max(0, radius - 2.85) *
+        : Math.max(0, easeRadius - 1.65) *
           (1 - V.MathUtils.smoothstep(pitch, 0.81, 1.1));
     cut.value += (obstacle - cut.value) * (1 - Math.exp(-dt * 8));
-    sc.fog.near = wide ? radius + 15 : radius + 18;
-    sc.fog.far = wide ? radius + 110 : radius + 85;
+    sc.fog.near = wide ? easeRadius + 15 : easeRadius + 14;
+    sc.fog.far = wide ? easeRadius + 110 : easeRadius + 96;
   });
   return true;
 }
+
+// L'horizon se déplace avec la caméra : aucun raccord au bord du plateau.
+function vista12(sc, dome, w, R, time, sky) {
+  const cheap = quality11==="Éco", night=w===0||w===2;
+  const stars=[], motes=[];
+  if(night) {
+    for(let i=0;i<(w===0?1700:550);i++){
+      const a=R()*TA,b=R()*2-1,r=230*Math.sqrt(1-b*b);
+      stars.push(r*Math.sin(a),230*b,r*Math.cos(a));
+    }
+    const g=new V.BufferGeometry();
+    g.setAttribute("position",new V.Float32BufferAttribute(stars,3));
+    dome.add(new V.Points(g,new V.PointsMaterial({color:0xfffaff,size:1.55,sizeAttenuation:false,fog:false,depthWrite:false})));
+  }
+  for(const a of [-1.6,.43,2.7]){
+    const moon=new V.Mesh(new V.SphereGeometry(w===0?32:13,20,14),new V.MeshBasicMaterial({color:w===0?0xc386ff:night?0xffefbd:0xfff8bf,fog:false}));
+    moon.position.set(Math.sin(a)*180,45,Math.cos(a)*180);
+    if(w===0){
+      const ring=new V.Mesh(new V.RingGeometry(40,52,48),new V.MeshBasicMaterial({color:0xffd5a5,side:V.DoubleSide,fog:false}));
+      ring.rotation.set(1.34,.3,.2);
+      moon.add(ring);
+    }
+    if(w===0||a===.43)dome.add(moon);
+  }
+  for(let i=0;i<(cheap?210:710);i++)motes.push(R()*114-57,R()*19-2,R()*89-44);
+  const mg=new V.BufferGeometry();
+  mg.setAttribute("position",new V.Float32BufferAttribute(motes,3));
+  const pm=new V.PointsMaterial({color:[0xb8fdff,0xffac20,0xffd89c,0xfffabb][w],size:.105,transparent:true,opacity:.88,depthWrite:false});
+  pm.onBeforeCompile=s=>{
+    s.uniforms.clock12=time;
+    s.vertexShader="uniform float clock12;\n"+s.vertexShader.replace("#include <begin_vertex>",`
+      vec3 transformed = position;
+      transformed.y = mod(position.y + clock12*${w===1?'1.85':'.42'},19.) - 2.;
+      transformed.x += sin(clock12+position.z)*.85;
+    `);
+  };
+  sc.add(new V.Points(mg,pm));
+  if(!w)return;
+  // Reflets stylisés en coordonnées monde, sans passe de rendu supplémentaire.
+  const ocean=new V.Mesh(new V.PlaneGeometry(390,390),new V.ShaderMaterial({
+    uniforms:{uT:time, sky12:{value:new V.Color(sky)}, deep12:{value:new V.Color([0,0x861634,0x112d73,0x037ca1][w])}, light12:{value:new V.Color([0,0xff6a00,0x574b9c,0x1adcc8][w])}},
+    vertexShader:`varying vec3 world12;void main(){vec4 p=modelMatrix*vec4(position,1.);world12=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+    fragmentShader:`
+      varying vec3 world12;
+      uniform float uT;
+      uniform vec3 sky12,deep12,light12;
+      void main(){
+        vec3 eye=normalize(cameraPosition-world12);
+        vec2 p=floor(world12.xz*4.)*.25;
+        float a=sin(p.x*.8+sin(p.y*.82+uT)+uT*.6);
+        float b=cos(p.y*1.6+a+uT*.74);
+        float crest=.5+(a+b)*.25;
+        vec3 c=mix(deep12,light12,crest);
+        ${w===1?`c+=vec3(1.,.61,.055)*(1.-smoothstep(.035,.107,abs(crest-.53)));c+=vec3(.39,.038,.0);`:`
+        float fresnel=pow(1.-clamp(eye.y,.0,1.),3.);
+        vec3 reflected=reflect(-eye,normalize(vec3(a*.07,1.,b*.12)));
+        float glint=pow(max(0.,dot(reflected,normalize(vec3(-.41,.7,.36)))),45.);
+        c=mix(c,sky12,fresnel*.87)+vec3(glint+.24*step(.957,crest));`}
+        gl_FragColor=vec4(mix(c,sky12,smoothstep(64.,118.,length(world12.xz))),1.);
+        #include <colorspace_fragment>
+      }`
+  }));
+  ocean.rotation.x=-Pi/2;
+  ocean.position.y=-2.05;
+  sc.add(ocean);
+}
+
+// Maquettes en gradins, hors du couloir de jeu.
+function skyline12(box,w,x,z){
+  const put=(u,y,v,a,b,c,f)=>box(x+u,y,z+v,a,b,c,f);
+  const lamp="#ffdb6a",white="#fff3d7",ink="#282443";
+  if(w===2){
+    for(let j=0;j<39;j++){
+      const d=.47+7.5*(1-j/39)**3;
+      for(let u of [-1,1])for(let v of [-1,1]){
+        put(u*d,j+.5,v*d,1.53,1.11,1.53,j%4?"#944730":lamp);
+        if(j<17)for(let k of [-1,1]){
+          let strut=k*d*Math.abs((j%6)/3-1);
+          put(strut,j+.5,v*d,1.47,1.18,.81,"#d97f33");
+          put(u*d,j+.5,strut,.82,1.18,1.47,"#d97f33");
+        }
+      }
+      if([8,15,34].includes(j)){
+        put(0,j,0,2*d+4,1,2*d+4,ink);
+        put(0,j+.69,0,2*d+4.1,.42,2*d+4.1,lamp);
+      }
+    }
+    put(0,40,0,.49,5,.49,white);
+    put(0,43,0,1,1,1,lamp);
+  }else if(w===3){
+    put(0,1,0,13,7,13,"#687783");
+    for(let i=0;i<5;i++)put(0,6+i*3,0,7-i*.59,3.01,7-i*.59,i%2?"#f04435":white);
+    put(0,20,0,7,1,7,ink);
+    put(0,22,0,4,3.1,4,lamp);
+    for(let i of [-2,2])for(let j of [-2,2])put(i,22,j,.33,3.3,.33,ink);
+    for(let i=0;i<4;i++)put(0,24+i,0,7-1.6*i,1,7-1.6*i,"#bb2435");
+    put(0,29,0,.36,5,.36,ink);
+    put(2,30,0,4,.98,.17,"#ffcc32");
+  }else if(w===1){
+    for(let i=0;i<22;i++){
+      const a=24-i*.82;
+      put(0,i*1.43-1,0,a,1.44,a,i>=20?"#ff4b11":i%3?"#391e34":"#693144");
+      for(let d of [-1,1]){
+        put(Math.sin(i*.47)*2,i*1.43-1,d*a/2,1.65,1.49,.89,i%3?"#ff4924":lamp);
+        put(d*a/2,i*1.43-1,Math.cos(i*.47)*2,.9,1.49,1.93,"#ff641c");
+      }
+    }
+    for(let i=0;i<8;i++)put(Math.sin(i)*2,31+i*1.76,Math.cos(i)*2,1,1.3,1,i%2?lamp:"#ff6922");
+  }else{
+    for(let j=0;j<10;j++)put(0,1-j,0,17-j*1.55,1.01,17-j*1.55,j?"#4d366f":"#47e3ed");
+    put(0,13,0,6,16,6,white);
+    put(0,15,0,6.3,3,6.3,"#22578a");
+    put(0,17,0,6.4,.57,6.4,"#51ffff");
+    for(let j=0;j<6;j++){
+      put(0,21+j,0,6-j,1.04,6-j,"#ff455c");
+      for(let d of [-1,1])put(d*(6-.5*j),4+j,0,2,1.06,2,"#f03357");
+    }
+    put(0,4,0,4,2,4,ink);
+    put(0,2,0,3,2,3,lamp);
+  }
+}
+
