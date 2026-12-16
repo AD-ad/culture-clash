@@ -4727,7 +4727,7 @@ const book = [
   ],
   [
     "Dé et chemins",
-    "Lance le dé pour avancer. À chaque Y, choisis une route pour tes pas restants. Si le dé s’arrête pile au carrefour, tu gagnes un pas. Les repères A et B montrent où tu arriveras. Passe la balise pour gagner 3 or, puis suis le chemin de retour. Franchir le départ rapporte 45 points même en plein lancer.",
+    "Lance le dé pour avancer. À chaque Y, choisis une route pour tes pas restants. Si le dé s’arrête pile au carrefour, tu gagnes un pas. Les repères A et B montrent où tu arriveras. Passe la balise pour gagner 3 or, puis suis le chemin de retour. Franchir le départ rapporte 45 points et 2 or même en plein lancer.",
     "02 / Déplacement",
   ],
   [
@@ -4742,7 +4742,7 @@ const book = [
   ],
   [
     "Enchaîne les victoires",
-    "Une victoire vaut 100 points et 3 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 1 or et coupe la série. Un duel nul donne 50 points et 2 or à chacun.",
+    "Une victoire vaut 100 points et 4 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 2 or et coupe la série. Un duel nul donne 50 points et 3 or à chacun.",
     "05 / Séries",
   ],
   [
@@ -4752,7 +4752,7 @@ const book = [
   ],
   [
     "Équipe ton champion",
-    "Tu commences avec 6 or. Les collections se débloquent à 100, 200 et 300 points. Les points restent acquis pour les déblocages. Seul l’or est dépensé. Avant chaque lancer, achète au maximum un objet pour ce tour. Chaque objet ajoute un accessoire visible jusqu’au podium. Ton objet de classe est exclusif. L’objet légendaire Éclipse se débloque au seuil affiché et coûte 10 or. Tu peux l’utiliser une fois par partie.",
+    "Tu commences avec 6 or. Les collections se débloquent à 100, 200 et 300 points. Les points restent acquis pour les déblocages. Seul l’or est dépensé. Avant chaque lancer, achète au maximum un objet pour ce tour. Forge une amélioration pour 2 or en consommant sa pièce de base. Une pièce de collection de ta classe équipée donne 1 or de plus par défaite. L’objet légendaire Éclipse se débloque au seuil affiché et coûte 10 or ou 5 or avec les deux composants indiqués. Tu peux l’utiliser une fois par partie.",
     "07 / Boutique",
   ],
   [
