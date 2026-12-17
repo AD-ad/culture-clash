@@ -175,8 +175,8 @@ for(let trial=0;trial<12;trial++){
    assert.equal(s(pact.partner).pact.partner,0)
    if(c.event)events++
    if(c.kind==='custom'){
-    used.add(c.q)
-    assert.notEqual(c.lead,c.q.includes('chaise')?2:1)
+    used.add(s(c.lead).card.q);assert.equal(s((c.lead+1)%4).card.q,null)
+    assert.notEqual(c.lead,s(c.lead).card.q.includes('chaise')?2:1)
     fire(c.lead,'answer',1)
    }else{
     if(pact.opts){
@@ -273,8 +273,8 @@ for(const [,q,a,b] of fr.flat()){
  for(let n=0;n<8;n++){
   const c=state(0).card
   stakes.add(c.stake)
-  if(fr.flat().some(x=>x[1]===c.q))local++
-  for(let i=0;i<4;i++)fire(i,'answer',i%2)
+  if(c.topic.startsWith('Rap FR')||fr.flat().some(x=>x[1]===c.q))local++
+  for(let i=0;i<4;i++)fire(i,'answer',i%c.opts.length)
   const {amount,give,targetId}=state(0).result
   assert.equal(amount,c.stake)
   assert.notEqual(give,targetId)
@@ -302,3 +302,64 @@ for(const [,q,a,b] of fr.flat()){
  }
 }
 console.log('230 cartes, 6 sur 8 en Pop, votes et transferts du podium vérifiés.')
+import {underground,classic} from './rap.mjs'
+assert.equal(underground.length,18)
+assert.equal(classic.length,42)
+for(const [q,...choices] of [...classic,...underground])assert.equal(new Set(choices).size,4,q)
+{
+ const a=[mix({op:'create',name:'A',drink:'soft'})]
+ const add=name=>a.push(mix({op:'join',code:a[0].code,name,drink:'soft'}))
+ add('B'); add('C')
+ const s=i=>mix({...a[i],op:'state'})
+ const fire=(i,op,value)=>mix({...a[i],op,value,rev:s(i).rev})
+ fire(0,'duo',true)
+ assert.throws(()=>fire(0,'start'))
+ add('D')
+ fire(0,'style','rap')
+ const seen=new Set()
+ for(let n=0;n<6;n++){
+  fire(0,'start')
+  const spies=[0,1,2,3].filter(i=>s(i).spy.task)
+  assert.equal(spies.length,1)
+  const spy=spies[0]
+  assert.equal(s((spy+1)%4).spy.task,undefined)
+  fire((spy+1)%4,'mission',spy)
+  assert.throws(()=>fire(spy,'mission','won'))
+  let count=0
+  for(let j=0;j<10;j++){
+   const {card:c,server}=s(0)
+   assert.equal(server,j%4)
+   assert.equal(c.opts.length,4)
+   seen.add(c.q)
+   if(c.topic.includes('Underground'))count++
+   fire(0,'signal',3)
+   assert.throws(()=>fire(0,'answer',4))
+   for(let i=0;i<4;i++)fire(i,'answer',i)
+   assert.equal(s(1).result.winners.length,1)
+   fire(0,'next')
+  }
+  assert.equal(count,3)
+  for(const g of s(0).teams)assert.equal(g.score,g.members.reduce((v,i)=>v+s(i).people[i].score,0))
+  const win=s(0).people.findIndex(x=>x.bank===3)
+  fire(win,'share',(win+1)%4)
+  assert.equal(s(win).people[win].bank,0)
+ }
+ assert.equal(seen.size,60)
+ fire(0,'reset');fire(0,'style','friends');fire(0,'start')
+ let checked=false
+ while(s(0).phase==='play'){
+  const c=s(0).card
+  for(let i=0;i<4;i++)if(!c.pair?.includes(i))fire(i,'answer',c.kind==='vote'?(i===0?1:0):0)
+  if(c.kind==='vote'&&!checked){
+   checked=true
+   assert.throws(()=>fire(1,'peek',0))
+   fire(0,'peek',1)
+   assert.equal(s(0).peek,'B a voté pour A.')
+   assert.equal(s(2).peek,null)
+   assert.throws(()=>fire(0,'peek',2))
+  }
+  fire(0,'next')
+ }
+ assert(checked)
+}
+console.log('Rap 60/60, duos, serveur, mission et joker OK')

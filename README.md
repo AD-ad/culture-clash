@@ -46,3 +46,14 @@ Dans le salon, l’hôte choisit le nombre de manches classique ou 5, 10, 15, 20
 france.mjs contient 80 cartes cinéma et séries et 150 cartes musique. Dans chaque série de 8 quiz Pop, 6 sont tirés de ces paquets et 2 du catalogue américain. Les tirages restent en mémoire sur la même table. Les cartes ont des formats récurrents. Une vérification éditoriale des faits reste nécessaire avant diffusion commerciale.
 
 Les gorgées virtuelles sont des jetons. Quand la manche désigne une cible, elle reçoit la mise (1 à 3). La table donne pour les Dossiers, ou si aucun gagnant distinct ne peut donner. Les autres manches tirent le donneur parmi les gagnants. Les totaux ne comptent aucune consommation. À la fin, les rangs 1 à 3 gagnent respectivement 3, 2 et 1 jetons à attribuer en une fois ou à garder. Les égalités partagent le même rang. Garder son bonus augmente uniquement les jetons reçus. Le podium se trie par points, jetons donnés et jetons reçus.
+
+## Rap FR et jeu en équipe
+Rap FR tire 7 cartes expert et 3 underground par bloc de 10, dans un ordre aléatoire. Quatre réponses, un seul bon choix. Les paquets de 42 et 18 questions ne sont remélangés qu’une fois épuisés à la même table. Les emplacements de rap des cartes francophones utilisent aussi ce tirage. Références de vérification partielle :
+- https://music.apple.com/us/album/adibou-single/6775872730
+- https://music.apple.com/fr/song/1707175694
+- https://music.apple.com/us/album/8gang/1585341218
+- https://music.apple.com/us/album/exit/1728900529
+
+Les duos sont tirés au sort pour 4 à 12 joueurs en nombre pair. La somme des scores finaux décide du classement des équipes. Le podium individuel conserve les bonus à donner ou à garder. Maître Matt permet de garder un jeton et de donner le reste. Le serveur change à chaque manche.
+
+Une mission sociale par partie hors démo, à valider sur l’honneur ou à passer. Réussite +2, accusation correcte +2 pour l’enquêteur et −1 pour la cible au podium. Un essai par personne. Les Dossiers ne donnent plus de points. La cible a un joker par partie pour lire un seul bulletin avant la manche suivante. Les cartes personnalisées restent privées jusqu’à validation, sauf pour leur auteur. Les modes de boisson ne modifient pas les points.

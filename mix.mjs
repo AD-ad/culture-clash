@@ -1,4 +1,5 @@
-import {fr} from './france.mjs'
+import {underground,classic,missions} from './rap.mjs'
+import {fr,rapSlots} from './france.mjs'
 import {pop,secrets} from './apero.mjs'
 import {randomInt,randomUUID} from 'node:crypto'
 import {pools,packs,dilemmas,performances,extraVotes,riddles} from './banque.mjs'
@@ -87,6 +88,8 @@ function setup(r){
  r.offset=randomInt(ids.length);r.teams=[]
  while(ids.length)r.teams.push({members:ids.splice(0,2),progress:0})
  r.duellists=[]
+ r.spy=r.demo?null:{id:shuffle(r.p.map((_,i)=>i))[0],task:draw(r,'missions',missions),done:null}
+ r.server=undefined
  surprises(r)
 }
 function surprises(r){
@@ -112,19 +115,21 @@ function pact(r,me){
  const can=r.phase==='play'&&other&&!other.left&&opts
  return {opts:can||null,received:can&&Number.isInteger(other.signal)?opts[other.signal]:null,sent:can&&Number.isInteger(r.p[me].signal)?opts[r.p[me].signal]:null,partner:partner??null,progress:group.progress,goal:partner==null?2:1,success:group.progress>=(partner==null?2:1)}
 }
-function transfer(r,from,to){
- const count=from.bank
- from.bank=0
+function transfer(r,from,to,count=from.bank){
+ from.bank-=count
  if(to!==from)from.given+=count
  to.taken+=count
  r.transfers.push({from:from.name,to:to.name,count})
 }
 function finish(r){
  r.phase='end';r.until=0
+ if(r.spy?.done==='won')r.p[r.spy.id].score+=2
+ if(r.spy?.done==='caught'){r.p[r.spy.by].score+=2;r.p[r.spy.id].score--}
  for(const g of r.teams){
   g.bonus=g.progress>=(g.members.length===1?2:1)?2:0
   for(const i of g.members)r.p[i].score+=g.bonus
  }
+ for(const g of r.teams)g.score=g.members.reduce((n,i)=>n+r.p[i].score,0)
  for(const p of r.p){
   const rank=1+r.p.filter(x=>!x.left&&x.score>p.score).length
   p.bank=p.left?0:Math.max(0,4-rank)
@@ -148,15 +153,28 @@ function fresh(r,type,pools){
  return [topic,choice]
 }
 
+function rapQuestion(r,c){
+ if(!r.rapOrder.length)r.rapOrder=shuffle([true,true,true,false,false,false,false,false,false,false])
+ const deep=r.rapOrder.pop()
+ const [q,right,...wrong]=draw(r,deep?'deep':'mainRap',deep?underground:classic)
+ c.q=q;c.topic=deep?'Rap FR · Underground':'Rap FR · Expert'
+ c.opts=shuffle([right,...wrong])
+ r.correct=c.opts.indexOf(right)
+ r.reason=''
+}
 function question(r,kind,c){
+ if(r.style==='rap')return rapQuestion(r,c)
  const tag=kind==='film'?0:1
  const local=![3,6].includes(r.popTurn++%8)
  const g=local?fr[tag]:pop[tag]
- const [topic,q,correct,falseAnswer,reason]=draw(r,kind+(local?'FR':'US'),g)
+ const picked=draw(r,kind+(local?'FR':'US'),g)
+ if(rapSlots.has(picked))return rapQuestion(r,c)
+ const [topic,q,correct,falseAnswer,reason]=picked
  c.q=q;c.topic=topic;c.opts=shuffle([correct,falseAnswer])
  r.reason=reason;r.correct=c.opts.indexOf(correct)
 }
 function batch(r){
+   if(r.style==='rap'){r.queue=Array(10).fill('song');return}
    const popKind=()=>draw(r,'popKind',['song','film'])
    const mix=['deal','read','duel','vote','secret','steal',popKind(),...shuffle(['clock','memory','buzz','fact']).slice(0,2)]
    const arcade=shuffle(['clock','memory','buzz','fact','film','song'])
@@ -171,7 +189,7 @@ function batch(r){
     const i=r.queue.findIndex(k=>!['duel','steal','secret',r.previous].includes(k))
     if(i>0)r.queue=r.queue.slice(i).concat(r.queue.slice(0,i))
    }
-   if(r.demo){r.queue=shuffle(['clock','vote','steal','memory','duel','read','fact','film','song','deal','secret','buzz']);const i=r.queue.findIndex(k=>['clock','buzz'].includes(k));r.queue.unshift(r.queue.splice(i,1)[0]);if(r.queue[0]===r.previous)r.queue.reverse()}
+   if(r.demo&&r.style==='mix'){r.queue=shuffle(['clock','vote','steal','memory','duel','read','fact','film','song','deal','secret','buzz']);const i=r.queue.findIndex(k=>['clock','buzz'].includes(k));r.queue.unshift(r.queue.splice(i,1)[0]);if(r.queue[0]===r.previous)r.queue.reverse()}
    r.previous=r.queue.at(-1)
 }
 function advance(r,t){
@@ -186,6 +204,8 @@ function advance(r,t){
  if(r.p.filter(p=>!p.left).length<3||r.n>r.queue.length){finish(r);return}
  if(r.endsAt&&r.endsAt-t<45000&&['duel','custom'].includes(r.queue[r.n-1]))r.queue[r.n-1]='vote'
  const kind=r.queue[r.n-1],ids=r.p.flatMap((p,i)=>p.left?[]:[i])
+ const people=ids.filter(i=>!r.p[i].bot)
+ r.server=people.find(i=>i>r.server)??people[0]
  const lead=ids[(r.n-1+r.offset)%ids.length]
  r.event=r.surprises[r.n]
  const c={kind,lead,stake:['secret','custom'].includes(kind)?0:draw(r,'stakes',[1,1,2,2,3]),event:events[r.event]||null,rule:r.event}
@@ -228,9 +248,9 @@ function advance(r,t){
  if(r.endsAt)r.until=Math.min(r.until,r.endsAt)
  c.duration=r.until-t;r.card=c
  for(const [i,p] of r.p.entries()){
- p.answer=null;p.signal=null
+ p.answer=null;p.signal=null;p.peek=null
  if(kind==='custom'&&i!==c.lead||kind==='duel'&&c.pair.includes(i)){p.answer=-1;continue}
- if(p.bot)p.answer=kind==='buzz'?245+randomInt(450):kind==='vote'?shuffle(ids.filter(j=>i!==j))[0]:kind==='clock'?c.seconds*1000+randomInt(1601)-800:kind==='memory'?randomInt(2,6):randomInt(2)
+ if(p.bot)p.answer=kind==='buzz'?245+randomInt(450):kind==='vote'?shuffle(ids.filter(j=>i!==j))[0]:kind==='clock'?c.seconds*1000+randomInt(1601)-800:kind==='memory'?randomInt(2,6):randomInt(c.opts?.length||2)
  }
 }
 function settle(r){
@@ -253,7 +273,7 @@ function settle(r){
  risk=ids.filter(i=>!winners.includes(i)&&val(i)===Math.max(...ids.map(val)))
  }else if(kind==='custom'){
  title=r.p[lead].name+(val(lead)===1?' relève le défi !':' passe son tour.')
- note=r.card.q
+ note=val(lead)===1?r.card.q:"La carte reste secrète."
  if(val(lead)===1)winners=[lead]
  }else if(kind==='duel'){
  const votes=ids.filter(i=>val(i)===0).length
@@ -278,7 +298,7 @@ function settle(r){
  const tally=i=>ids.filter(j=>val(j)===i).length
  const top=targets.filter(i=>tally(i)===Math.max(...targets.map(tally)))
  title=names(top)||'Aucun vote valide';note=top.length?r.follow:''
- winners=ids.filter(i=>top.includes(val(i)));risk=top
+ winners=[];risk=top
  }else if(kind==='deal'){
  const yes=ids.filter(i=>val(i)===1).length,no=ids.length-yes
  const small=r.event==='minority'
@@ -350,6 +370,7 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
  const host=me===r.host
  tick(r,t)
  if(op==='leave'){
+  if(r.spy?.id===me&&!r.spy.done)r.spy.done='pass'
   if(r.demo||r.p.filter(x=>!x.left).length===1)rooms.delete(code)
   else if(r.phase==='lobby'){r.p.splice(me,1);if(r.host>=me)r.host=Math.max(0,r.host-1)}
   else p.left=true
@@ -357,11 +378,28 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
  }
  if(op!=='state'){
   need(rev===r.rev,'La manche a changé')
-  if(op==='gift'&&r.phase==='end'&&p.bank>0&&Number.isInteger(value)&&r.p[value]&&!r.p[value].left)transfer(r,p,r.p[value])
+  if(op==='duo'&&host&&!r.demo&&r.phase==='lobby'&&typeof value==='boolean')r.duo=value
+  else if(op==='peek'&&r.phase==='result'&&r.card.kind==='vote'&&r.result.targetId===me&&!p.joker){
+   need(Number.isInteger(value)&&value!==me&&Number.isInteger(r.p[value]?.answer)&&r.p[value].answer>=0,'Aucun bulletin à lire')
+   p.joker=true;p.peek=r.p[value].name+' a voté pour '+r.p[r.p[value].answer].name+'.'
+  }else if(op==='mission'&&['play','result'].includes(r.phase)&&r.spy&&!r.spy.done){
+   const m=r.spy
+   if(m.id===me){
+    need(value==='won'||value==='pass')
+    m.done=value
+   }else{
+    need(!p.accused&&Number.isInteger(value)&&value!==me&&r.p[value]&&!r.p[value].left)
+    p.accused=true
+    if(value===m.id){m.done='caught';m.by=me}
+   }
+  }else if(op==='share'&&r.phase==='end'&&p.bank>1&&Number.isInteger(value)&&value!==me&&r.p[value]&&!r.p[value].left){
+   transfer(r,p,r.p[value],Math.ceil(p.bank/2))
+   transfer(r,p,p)
+  }else if(op==='gift'&&r.phase==='end'&&p.bank>0&&Number.isInteger(value)&&r.p[value]&&!r.p[value].left)transfer(r,p,r.p[value])
   else if(op==='minutes'&&host&&r.phase==='lobby'&&[0,5,10,15,20,30,45,60].includes(value))r.minutes=value
   else if(op==='drink'&&['soft','alcool'].includes(value))p.drink=value
   else if(op==='signal'&&r.phase==='play'){
-   need(pact(r,me)?.opts&&p.signal===null&&[0,1].includes(value),'Signal indisponible')
+   need(pact(r,me)?.opts&&p.signal===null&&Number.isInteger(value)&&value>=0&&value<pact(r,me).opts.length,'Signal indisponible')
    p.signal=value
    if(r.demo){const other=r.p[pact(r,me).partner];other.signal=value;other.answer=value}
   }else if(op==='custom'&&r.phase==='lobby'){
@@ -369,11 +407,13 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
    need(!value.trim()||value.trim().length>=5,'Écris au moins cinq caractères.')
    p.challenge=value.trim()
   }else if(op==='close'&&host&&r.phase==='play'&&t>=r.until-(r.card.duration-(r.card.duration===90000?25000:15000)))settle(r)
-  else if(op==='style'&&host&&r.phase==='lobby'&&['mix','friends','arcade','pop'].includes(value))r.style=value
+  else if(op==='style'&&host&&r.phase==='lobby'&&['mix','friends','arcade','pop','rap'].includes(value))r.style=value
   else if(op==='start'&&host&&['lobby','end'].includes(r.phase)){
    need(r.p.filter(x=>!x.left).length>=3,'Il faut 3 joueurs')
    r.p=r.p.filter(x=>!x.left);r.host=r.p.indexOf(p);r.n=0
-   for(const x of r.p)Object.assign(x,{score:0,given:0,taken:0,bank:0})
+   need(!r.duo||r.p.length%2===0,'Les duos demandent un nombre pair de joueurs.')
+   if(r.style==='rap'||!r.rapOrder)r.rapOrder=[]
+   for(const x of r.p)Object.assign(x,{joker:false,peek:null,accused:false,score:0,given:0,taken:0,bank:0})
    r.popTurn=0
    r.transfers=[]
    r.endsAt=r.minutes?t+r.minutes*60000:0
@@ -396,13 +436,20 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
   }
   else if(op==='answer'&&r.phase==='play'&&p.answer===null){
    const k=r.card.kind
-   need(Number.isInteger(value)&&(value===-1||value>=0&&(k==='vote'?value!==me&&r.p[value]&&!r.p[value].left:k==='memory'?value<=5:k==='clock'||k==='buzz'?value<=30000:value<=1)))
+   need(Number.isInteger(value)&&(value===-1||value>=0&&(k==='vote'?value!==me&&r.p[value]&&!r.p[value].left:k==='memory'?value<=5:k==='clock'||k==='buzz'?value<=30000:value<(r.card.opts?.length||2))))
    p.answer=value
   }else need(false)
   tick(r,t)
  }
  const seat=r.p.indexOf(p)
- return {transfers:r.phase==='end'?r.transfers:[],pact:pact(r,seat),teams:r.phase==='end'?r.teams:undefined,customCount:r.p.filter(x=>x.challenge).length,mine:p.challenge||'',code,rev:r.rev,me:r.p.indexOf(p),demo:r.demo,host,style:r.style,phase:r.phase,minutes:r.minutes||0,endsAt:r.endsAt||0,n:r.endsAt?r.round:r.n,total:r.endsAt?null:r.queue?.length,
- until:r.until,now:t,card:r.phase==='lobby'?null:r.card,result:r.result,answer:p.answer,people:r.p.map(x=>({name:x.name,given:x.given||0,taken:x.taken||0,bank:x.bank||0,drink:x.drink,left:!!x.left,score:x.score,ready:x.answer!=null,online:x.bot||t-x.last<20000}))}
+ const m=r.spy
+ const spy=!m||r.phase==='lobby'?null:m.done||r.phase==='end'?{
+  reveal:m.done==='pass'?'Mission passée.':r.p[m.id].name+' · '+m.task+' '+(m.done==='won'?'Réussie (+2 pts au podium).':m.done==='caught'?'Démasqué par '+r.p[m.by].name+' (+2 pts, −1 pour la cible).':'Non validée.')
+ }:m.id===seat?{task:m.task}:{accused:!!p.accused}
+ const peek=r.phase==='result'&&r.card.kind==='vote'&&r.result.targetId===seat?
+  p.peek||(!p.joker?r.p.flatMap((x,i)=>i!==seat&&Number.isInteger(x.answer)&&x.answer>=0?[i]:[]):null):null
+ const card=r.phase==='lobby'?null:r.card.kind==='custom'&&r.card.lead!==seat?{...r.card,q:null}:r.card
+ return {spy,peek,duo:!!r.duo,server:r.server,transfers:r.phase==='end'?r.transfers:[],pact:pact(r,seat),teams:r.phase==='end'||r.duo&&r.phase!=='lobby'?r.teams:undefined,customCount:r.p.filter(x=>x.challenge).length,mine:p.challenge||'',code,rev:r.rev,me:r.p.indexOf(p),demo:r.demo,host,style:r.style,phase:r.phase,minutes:r.minutes||0,endsAt:r.endsAt||0,n:r.endsAt?r.round:r.n,total:r.endsAt?null:r.queue?.length,
+ until:r.until,now:t,card,result:r.result,answer:p.answer,people:r.p.map(x=>({name:x.name,given:x.given||0,taken:x.taken||0,bank:x.bank||0,drink:x.drink,left:!!x.left,score:x.score,ready:x.answer!=null,online:x.bot||t-x.last<20000}))}
 }
 setInterval(()=>{for(const [k,r] of rooms)if(Date.now()-r.last>7200000)rooms.delete(k)},60000).unref()

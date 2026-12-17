@@ -240,3 +240,5 @@ export const fr=[deck('Ciné & séries · France',cinema),[
  ...deck('Scène francophone',music),
  ...deck('Le bon artiste',hits.map(([t,a,b],i)=>[['Qui chante « ','Qui a sorti « ','Tu entends « '][i%3]+t+' »'+(i%3===2?' à la radio. Qui écoute-t-on ?':' ?'),a,b]))
 ]]
+// Les entrées rap de la sélection musicale utilisent le paquet expert.
+export const rapSlots=new Set(fr[1].filter((_,i)=>i<10||i===12||i===13||(i>=15&&i<=18)||(i>=24&&i<=38)||i===48||i===49||(i>=53&&i<=85)))
