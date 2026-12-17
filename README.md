@@ -38,3 +38,6 @@ Choix Alcool ou Soft à l’entrée, modifiable via le bouton en haut de l’éc
 80 questions Entre nous et 2 400 cartes Pop. apero.mjs formule les questions en français à partir des données factuelles compactées dans pop.json.gz. Titres et années américains, année de première apparition dans le classement pour les chansons. Les modèles se répètent. Sources des faits à vérifier avant commercialisation, y compris les conditions de réutilisation :
 - https://github.com/servant-42/wikipedia-movie-data
 - https://github.com/rfordatascience/tidytuesday/tree/master/data/2021/2021-09-14
+
+## Durée de la partie
+Dans le salon, l’hôte choisit le nombre de manches classique ou 5, 10, 15, 20, 30, 45 ou 60 minutes. Le serveur fixe une échéance commune au lancement. Les résultats et les discussions comptent dans le temps de jeu. Le paquet se renouvelle sans remettre à zéro le score ni les alliances. À la fin du temps, le serveur comptabilise les réponses reçues et affiche le podium. Le mode solo propose deux répliques écrites à départager dans Face à face.

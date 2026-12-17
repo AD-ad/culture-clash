@@ -12,6 +12,16 @@ export const choices=[
  ['Parler toutes les langues','Savoir jouer de tout'],['Jamais de dessert','Jamais de frites'],['Une villa à dix','Un studio solo'],
  ['Connaître ton futur salaire','Connaître ton prochain amour'],['Un tatouage choisi par tes potes','Une coupe choisie par ton ex']
 ]
+const sketches=[
+ ['Un verre quitte une paille. Quelle est sa phrase de rupture ?', 'Tu me pompes toute mon énergie.', 'J’ai besoin de voir d’autres verres.'],
+ ['Ton réveil démissionne. Qu’est-ce qu’il te dit ?', 'Ça fait six ans que tu repousses notre rendez-vous.', 'Je pars. J’en ai marre de me faire taper dessus à 7 h.'],
+ ['Ton frigo te surprend à 3 h du matin. Il te dit quoi ?', 'Toujours rien de neuf depuis ta visite de 2 h 52.', 'Ferme la porte, je chauffe le quartier.'],
+ ['Invente une excuse pour avoir raté ton propre mariage.', 'J’ai mis « intéressé » sur l’événement, pas « je participe ».', 'Le GPS a reconnu l’adresse et a fait demi-tour.'],
+ ['Ton téléphone affiche 1 %. Quel est son dernier message ?', 'Dis à mon chargeur que je l’ai attendu.', 'J’ai effacé ton dernier vocal. Tu me remercieras demain.'],
+ ['Une chaussette seule dépose un avis sur la machine à laver.', 'Entrées à deux. Sortie seule. Une étoile.', 'Très bon essorage, mais je cherche encore ma moitié.'],
+ ['Comment un GPS à bout de nerfs annonce un détour ?', 'Tu sais quoi ? Vas-y au feeling.', 'À la prochaine sortie, dépose-moi.'],
+ ['Un pigeon laisse un avis sur ta terrasse.', 'Excellent pain, accueil hostile.', 'Belle vue. Le propriétaire n’a pas aimé ma fresque.']
+]
 const duels=[
  'Vends le téléphone de ton adversaire comme si c’était une relique historique.',
  'Imite la personne qui essaie de rentrer en boîte avec sa carte Vitale.',
@@ -28,7 +38,7 @@ const duels=[
  'Donne ton discours de remerciement pour le prix de la pire mauvaise foi.',
  'Invente une théorie du complot sur un objet dans la pièce.',
  'Fais la pire demande en mariage possible en dix mots.',
- 'Annonce la rupture de deux objets qui sont sur la table.'
+ 'Choisis deux objets sur la table. Fais parler le premier pour expliquer pourquoi il quitte le second. Exemple : « Fourchette, je te quitte. Tu me piques mes frites. »'
 ]
 const dares=[
  'imite ton voisin de gauche','chante ta dernière recherche Internet','raconte ton dernier fou rire','fais une déclaration à une chaise','mime ton métier de rêve','imite le réveil de demain matin','invente une devise pour la table','vends ton verre comme un objet de luxe','invente un surnom pour chaque voisin','fais un toast en trois mots','avoue ton pire achat','présente la soirée comme un match de foot','fais ta meilleure imitation de GPS','invente un titre de film sur la soirée','mime ton emoji préféré','imite ta voix au téléphone avec ton boss','raconte ta pire coupe de cheveux','explique ton dernier retard en rappant','mime ton dernier message','décris ton voisin en trois compliments'
@@ -65,6 +75,10 @@ function setup(r){
  if(r.demo){ids.splice(ids.indexOf(0),1);ids.unshift(0)}
  r.offset=randomInt(ids.length);r.teams=[]
  while(ids.length)r.teams.push({members:ids.splice(0,2),progress:0})
+ r.duellists=[]
+ surprises(r)
+}
+function surprises(r){
  const opts=shuffle(['double','solo','comeback','speedy','blind'])
  r.surprises={}
  const slots=shuffle(r.queue.map((_,i)=>i+1).slice(1).filter(n=>r.queue[n-1]!=='secret'))
@@ -76,7 +90,6 @@ function setup(r){
   if(i>=0)r.surprises[n]=opts.splice(i,1)[0]
   else r.surprises[n]='blind'
  }
- r.duellists=[]
 }
 function pact(r,me){
  if(!r.teams||r.phase==='lobby')return null
@@ -116,9 +129,35 @@ function question(r,kind,c){
  c.q=q;c.topic=topic;c.opts=shuffle([correct,falseAnswer])
  r.reason=reason;r.correct=c.opts.indexOf(correct)
 }
+function batch(r){
+   const popKind=()=>draw(r,'popKind',['song','film'])
+   const mix=['deal','read','duel','vote','secret','steal',popKind(),...shuffle(['clock','memory','buzz','fact']).slice(0,2)]
+   const arcade=shuffle(['clock','memory','buzz','fact','film','song'])
+   const friends=['vote','read','steal','duel','deal','secret']
+   r.queue=shuffle({mix,arcade,friends,pop:['song','film','song','film','song','film','song','film']}[r.style])
+   if(r.style==='friends')r.queue.push(...r.queue.slice(0,2))
+   if(r.style==='pop'){
+    const first=r.previous==='song'?'film':'song'
+    r.queue=Array.from({length:8},(_,i)=>i%2?(first==='film'?'song':'film'):first)
+   }
+   if(['duel','steal','secret',r.previous].includes(r.queue[0])){
+    const i=r.queue.findIndex(k=>!['duel','steal','secret',r.previous].includes(k))
+    if(i>0)r.queue=r.queue.slice(i).concat(r.queue.slice(0,i))
+   }
+   if(r.demo){r.queue=shuffle(['clock','vote','steal','memory','duel','read','fact','film','song','deal','secret','buzz']);const i=r.queue.findIndex(k=>['clock','buzz'].includes(k));r.queue.unshift(r.queue.splice(i,1)[0]);if(r.queue[0]===r.previous)r.queue.reverse()}
+   r.previous=r.queue.at(-1)
+}
 function advance(r,t){
+ if(r.endsAt&&r.n===r.queue.length){
+  batch(r)
+  surprises(r)
+  r.n=0
+ }
+ r.round++
+
  r.rev++;r.result=null;r.n++;r.phase='play';r.until=t+45000
  if(r.p.filter(p=>!p.left).length<3||r.n>r.queue.length){finish(r);return}
+ if(r.endsAt&&r.endsAt-t<45000&&['duel','custom'].includes(r.queue[r.n-1]))r.queue[r.n-1]='vote'
  const kind=r.queue[r.n-1],ids=r.p.flatMap((p,i)=>p.left?[]:[i])
  const lead=ids[(r.n-1+r.offset)%ids.length]
  r.event=r.surprises[r.n]
@@ -145,7 +184,10 @@ function advance(r,t){
   c.pair=[...available,...shuffle(ids.filter(i=>!available.includes(i)))].slice(0,2)
   r.duellists=ids.filter(i=>!c.pair.includes(i))
   if(r.demo)c.pair=[1,2]
-  c.q=draw(r,'duels',allDuels)
+  if(r.demo){
+   const [q,...lines]=draw(r,'sketches',sketches)
+   c.q=q;c.lines=shuffle(lines)
+  }else c.q=draw(r,'duels',allDuels)
   r.until=t+90000
  }
  if(kind==='read'){const [topic,opts]=fresh(r,'read',pools);c.opts=shuffle(opts);c.topic=dilemmas[topic][0]}
@@ -156,6 +198,7 @@ function advance(r,t){
  const id=draw(r,'memo',Array.from({length:1024},(_,i)=>i))
  c.seq=Array.from({length:5},(_,i)=>(id>>(i*2))&3)
  }
+ if(r.endsAt)r.until=Math.min(r.until,r.endsAt)
  c.duration=r.until-t;r.card=c
  for(const [i,p] of r.p.entries()){
  p.answer=null;p.signal=null
@@ -234,6 +277,12 @@ function settle(r){
  r.phase='result';r.rev++;r.until=0
 }
 function tick(r,t){
+ if(r.endsAt&&t>=r.endsAt&&['play','result'].includes(r.phase)){
+  if(r.phase==='play')settle(r)
+  r.rev++
+  finish(r)
+  return
+ }
  if(r.phase==='play'&&(t>=r.until||r.p.every(x=>x.left||x.answer!==null)))settle(r)
 }
 export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
@@ -266,7 +315,8 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
  }
  if(op!=='state'){
   need(rev===r.rev,'La manche a changé')
-  if(op==='drink'&&['soft','alcool'].includes(value))p.drink=value
+  if(op==='minutes'&&host&&r.phase==='lobby'&&[0,5,10,15,20,30,45,60].includes(value))r.minutes=value
+  else if(op==='drink'&&['soft','alcool'].includes(value))p.drink=value
   else if(op==='signal'&&r.phase==='play'){
    need(pact(r,me)?.opts&&p.signal===null&&[0,1].includes(value),'Signal indisponible')
    p.signal=value
@@ -281,22 +331,9 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
    need(r.p.filter(x=>!x.left).length>=3,'Il faut 3 joueurs')
    r.p=r.p.filter(x=>!x.left);r.host=r.p.indexOf(p);r.n=0
    for(const x of r.p)x.score=0
-   const popKind=()=>draw(r,'popKind',['song','film'])
-   const mix=['deal','read','duel','vote','secret','steal',popKind(),...shuffle(['clock','memory','buzz','fact']).slice(0,2)]
-   const arcade=shuffle(['clock','memory','buzz','fact','film','song'])
-   const friends=['vote','read','steal','duel','deal','secret']
-   r.queue=shuffle({mix,arcade,friends,pop:['song','film','song','film','song','film','song','film']}[r.style])
-   if(r.style==='friends')r.queue.push(...r.queue.slice(0,2))
-   if(r.style==='pop'){
-    const first=r.previous==='song'?'film':'song'
-    r.queue=Array.from({length:8},(_,i)=>i%2?(first==='film'?'song':'film'):first)
-   }
-   if(['duel','steal','secret',r.previous].includes(r.queue[0])){
-    const i=r.queue.findIndex(k=>!['duel','steal','secret',r.previous].includes(k))
-    if(i>0)r.queue=r.queue.slice(i).concat(r.queue.slice(0,i))
-   }
-   if(r.demo){r.queue=shuffle(['clock','vote','steal','memory','duel','read','fact','film','song','deal','secret','buzz']);const i=r.queue.findIndex(k=>['clock','buzz'].includes(k));r.queue.unshift(r.queue.splice(i,1)[0])}
-   r.previous=r.queue.at(-1)
+   r.endsAt=r.minutes?t+r.minutes*60000:0
+   r.round=0
+   batch(r)
    const submitted=r.p.flatMap((x,i)=>x.challenge?[{text:x.challenge,by:i}]:[])
    const unused=submitted.filter(x=>!r.used?.includes(x.text))
    if(!unused.length)r.used=[]
@@ -308,8 +345,10 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
    setup(r)
    advance(r,t)
   }else if(op==='reset'&&host&&r.phase==='end'){
-   r.p=r.p.filter(x=>!x.left);r.host=r.p.indexOf(p);r.phase='lobby';r.rev++;r.result=null
-  }else if(op==='next'&&host&&r.phase==='result')advance(r,t)
+   r.p=r.p.filter(x=>!x.left);r.host=r.p.indexOf(p);r.phase='lobby';r.endsAt=0;r.rev++;r.result=null
+  }else if(op==='next'&&host&&r.phase==='result'){
+   if(!r.endsAt||r.endsAt-t>12000)advance(r,t)
+  }
   else if(op==='answer'&&r.phase==='play'&&p.answer===null){
    const k=r.card.kind
    need(Number.isInteger(value)&&(value===-1||value>=0&&(k==='vote'?value!==me&&r.p[value]&&!r.p[value].left:k==='memory'?value<=5:k==='clock'||k==='buzz'?value<=30000:value<=1)))
@@ -318,7 +357,7 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
   tick(r,t)
  }
  const seat=r.p.indexOf(p)
- return {pact:pact(r,seat),teams:r.phase==='end'?r.teams:undefined,customCount:r.p.filter(x=>x.challenge).length,mine:p.challenge||'',code,rev:r.rev,me:r.p.indexOf(p),demo:r.demo,host,style:r.style,phase:r.phase,n:r.n,total:r.queue?.length,
+ return {pact:pact(r,seat),teams:r.phase==='end'?r.teams:undefined,customCount:r.p.filter(x=>x.challenge).length,mine:p.challenge||'',code,rev:r.rev,me:r.p.indexOf(p),demo:r.demo,host,style:r.style,phase:r.phase,minutes:r.minutes||0,endsAt:r.endsAt||0,n:r.endsAt?r.round:r.n,total:r.endsAt?null:r.queue?.length,
  until:r.until,now:t,card:r.phase==='lobby'?null:r.card,result:r.result,answer:p.answer,people:r.p.map(x=>({name:x.name,drink:x.drink,left:!!x.left,score:x.score,ready:x.answer!=null,online:x.bot||t-x.last<20000}))}
 }
 setInterval(()=>{for(const [k,r] of rooms)if(Date.now()-r.last>7200000)rooms.delete(k)},60000).unref()

@@ -211,3 +211,47 @@ const guest=mix({op:'create',name:'Julie',drink:'soft'})
 assert.throws(()=>mix({op:'join',code:guest.code,name:'B',drink:'bad'}))
 assert.equal(mix({...guest,op:'drink',rev:0,value:'alcool'}).people[0].drink,'alcool')
 console.log('Choix du verre, 80 aveux et 2400 cartes Pop distinctes vérifiés.')
+for(const mins of [5,10,15,20,30,45,60]){
+ let t=Date.now()
+ const a=mix({op:'create',name:'Test',drink:'soft',demo:true},t)
+ const get=()=>mix({...a,op:'state'},t)
+ const act=(op,value)=>mix({...a,op,value,rev:get().rev},t)
+ assert.throws(()=>act('minutes',-1))
+ act('minutes',mins)
+ const end=t+mins*60000
+ assert.equal(act('start').endsAt,end)
+ for(let i=1;i<=26;i++){
+  const s=get()
+  assert.equal(s.n,i)
+  if(s.card.kind==='duel')assert.equal(s.card.lines.length,2)
+  t+=1000
+  assert.equal(act('answer',-1).phase,'result')
+  act('next')
+ }
+ if(mins===5)act('answer',-1)
+ t=end-1
+ assert.equal(get().phase,'result')
+ t=end
+ assert.equal(get().phase,'end')
+ assert.equal(act('reset').phase,'lobby')
+ assert.equal(act('start').endsAt,t+mins*60000)
+}
+{
+ let t=Date.now()
+ const a=mix({op:'create',name:'Lou',drink:'soft'},t)
+ const join=name=>mix({op:'join',code:a.code,name,drink:'soft'},t)
+ const b=join('Sam'),c=join('Tom')
+ assert.throws(()=>mix({...b,op:'minutes',value:5,rev:0},t))
+ mix({...a,op:'minutes',value:5,rev:0},t)
+ const view=who=>mix({...who,op:'state'},t)
+ const end=mix({...a,op:'start',rev:0},t).endsAt
+ assert.equal(view(b).endsAt,end)
+ while(end-t>20000){
+  t+=20000
+  const s=view(a)
+  if(s.phase==='result')mix({...a,op:'next',rev:s.rev},t)
+ }
+ t=end
+ for(const x of [a,b,c])assert.equal(view(x).phase,'end')
+}
+console.log('Durées, renouvellement des manches et podium commun vérifiés.')
