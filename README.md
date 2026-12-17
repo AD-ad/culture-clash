@@ -1,5 +1,5 @@
 # TRINQUE • Party Club
-Mix de 9 manches, Entre potes et Pop de 8 manches, Arcade de 6 manches. Pour ajouter une manche, chaque joueur peut soumettre une carte privée dans le salon. Une carte est tirée par partie, sans réutiliser les textes déjà joués tant que des propositions inédites existent. Seul le texte choisi est divulgué pendant la manche.
+Mix de 10 manches, Entre potes et Pop de 8 manches, Arcade de 6 manches. Pour ajouter une manche, chaque joueur peut soumettre une carte privée dans le salon. Une carte est tirée par partie, sans réutiliser les textes déjà joués tant que des propositions inédites existent. Seul le texte choisi est divulgué pendant la manche.
 
 Les alliances gagnent deux points de fin de partie par membre si les deux marquent ensemble au moins une fois. Le joueur isolé doit marquer dans deux manches. Les signaux de réponse sont transmis au partenaire uniquement. Un joueur qui utilise la démo obtient un allié simulé qui suit la suggestion.
 
@@ -48,7 +48,7 @@ france.mjs contient 80 cartes cinéma et séries et 150 cartes musique. Dans cha
 Les gorgées virtuelles sont des jetons. Quand la manche désigne une cible, elle reçoit la mise (1 à 3). La table donne pour les Dossiers, ou si aucun gagnant distinct ne peut donner. Les autres manches tirent le donneur parmi les gagnants. Les totaux ne comptent aucune consommation. À la fin, les rangs 1 à 3 gagnent respectivement 3, 2 et 1 jetons à attribuer en une fois ou à garder. Les égalités partagent le même rang. Garder son bonus augmente uniquement les jetons reçus. Le podium se trie par points, jetons donnés et jetons reçus.
 
 ## Rap FR et jeu en équipe
-Rap FR tire 7 cartes expert et 3 underground par bloc de 10, dans un ordre aléatoire. Quatre réponses, un seul bon choix. Les paquets de 42 et 18 questions ne sont remélangés qu’une fois épuisés à la même table. Les emplacements de rap des cartes francophones utilisent aussi ce tirage. Références de vérification partielle :
+Rap FR tire 7 cartes expert et 3 underground par bloc de 10, dans un ordre aléatoire. Quatre réponses, un seul bon choix. Les paquets de 700 et 300 questions ne sont remélangés qu’une fois épuisés à la même table. Les emplacements de rap des cartes francophones utilisent aussi ce tirage. Références de vérification partielle :
 - https://music.apple.com/us/album/adibou-single/6775872730
 - https://music.apple.com/fr/song/1707175694
 - https://music.apple.com/us/album/8gang/1585341218
@@ -57,3 +57,11 @@ Rap FR tire 7 cartes expert et 3 underground par bloc de 10, dans un ordre aléa
 Les duos sont tirés au sort pour 4 à 12 joueurs en nombre pair. La somme des scores finaux décide du classement des équipes. Le podium individuel conserve les bonus à donner ou à garder. Maître Matt permet de garder un jeton et de donner le reste. Le serveur change à chaque manche.
 
 Une mission sociale par partie hors démo, à valider sur l’honneur ou à passer. Réussite +2, accusation correcte +2 pour l’enquêteur et −1 pour la cible au podium. Un essai par personne. Les Dossiers ne donnent plus de points. La cible a un joker par partie pour lire un seul bulletin avant la manche suivante. Les cartes personnalisées restent privées jusqu’à validation, sauf pour leur auteur. Les modes de boisson ne modifient pas les points.
+
+## Catalogue Rap FR étendu
+
+Le paquet totalise 1 000 questions à quatre choix, dont les 60 originales et 940 cartes générées à partir de métadonnées musicales. Le fichier rap.json.gz contient les deux nouvelles séries (282 underground, 658 expert). Chaque ligne conserve la question, la bonne réponse, trois autres propositions, le rappel après le verdict, l’artiste, l’identifiant du morceau et le type de question. Les catégories artistiques sont des choix éditoriaux. Les éditions peuvent différer.
+
+Les faits ont été sélectionnés à partir du catalogue français iTunes Search et Lookup. Pour contrôler un morceau, utiliser https://itunes.apple.com/lookup?country=fr&id= suivi de son identifiant. Aucun extrait ni pochette. Vérifier les données et les conditions de réutilisation avant commercialisation.
+
+La manche Rap FR arrive dans les trois premiers tours de chaque cycle Mix (10 manches, 13 pour la démo, hors défi personnalisé). Le tirage des questions est commun à tous les modes dans une même table, y compris après un changement de mode. Les cartes déjà jouées restent écartées jusqu’à épuisement du paquet de leur catégorie. Une nouvelle table ou un redémarrage du serveur repart à zéro.

@@ -295,8 +295,8 @@ async function send(op='state',value=null,extra={}){
  }catch{if(id!==seq)return;if(op==='answer'&&state?.phase==='play'){resetMini();render()}notify(auth?'Reconnexion à la table…':'Connexion impossible. Réessaie.')}
  finally{if(id===seq){loading=false;if(auth)poll=setTimeout(()=>send(),!state?0:state.phase==='play'?Math.max(90,Math.min(700,deadline-performance.now()+20)):1250)}else if(!auth)loading=false}
 }
-const games={film:['Grand écran','▶','#ffd19f'],song:['Juke-box','♪','#ffb9cf'],secret:['Entre nous','?','#edbfea'],buzz:['Réflexe','!','#b8e4a5'],deal:['Ça passe ?','±','#9eeecb'],custom:['Carte secrète','★','#ffbde2'],clock:['Chrono fantôme','◴','#BDA5FF'],memory:['Mémo flash','✿','#FBAEDB'],read:['Dans sa tête','◎','#9EEBDB'],vote:['Les dossiers','✷','#FFB287'],fact:['Mytho ou vrai','?!','#FFE270'],steal:['Le casse','♠','#C8F761'],duel:['Face à face','⚡','#9ED1FF']}
-const styles={rap:['Rap FR','10 manches · 4 choix par question, 30 % underground'],mix:['Mix','9 manches · Un peu de tout'],friends:['Potes','8 manches · Aveux, votes et duels'],arcade:['Arcade','6 manches · Réflexes, mémoire et quiz'],pop:['Pop','8 manches · Ciné et musique · 3 cartes francophones sur 4']}
+const games={rap:['Rap FR','♫','#e9b5ff'],film:['Grand écran','▶','#ffd19f'],song:['Juke-box','♪','#ffb9cf'],secret:['Entre nous','?','#edbfea'],buzz:['Réflexe','!','#b8e4a5'],deal:['Ça passe ?','±','#9eeecb'],custom:['Carte secrète','★','#ffbde2'],clock:['Chrono fantôme','◴','#BDA5FF'],memory:['Mémo flash','✿','#FBAEDB'],read:['Dans sa tête','◎','#9EEBDB'],vote:['Les dossiers','✷','#FFB287'],fact:['Mytho ou vrai','?!','#FFE270'],steal:['Le casse','♠','#C8F761'],duel:['Face à face','⚡','#9ED1FF']}
+const styles={rap:['Rap FR','10 manches · 1 000 questions, 4 choix, 30 % underground'],mix:['Mix','10 manches · Rap FR garanti dans les 3 premières manches'],friends:['Potes','8 manches · Aveux, votes et duels'],arcade:['Arcade','6 manches · Réflexes, mémoire et quiz'],pop:['Pop','8 manches · Ciné et musique · 3 cartes francophones sur 4']}
 const tint=c=>document.body.style.setProperty('--tone',c)
 const answer=(text,v,c='')=>action(text,'answer',v,c)
 const card=(title,desc)=>'<section class="pop"><h2>'+title+'</h2><p>'+desc+'</p></section>'
@@ -423,7 +423,7 @@ function playUI(){
  let h=''
  if(k==='buzz')h=card('Le plus rapide gagne.','Appuie sur « Prêt », puis attends que le bouton devienne vert avant de taper.')+'<div id="arena">'+button('Prêt','startBuzz()','dark')+'</div>'
  if(k==='secret')h=card(c.q,'Seul le nombre de « oui » sera révélé. Aucun nom, aucun point en jeu.')+row(answer('Non',0),answer('Oui',1))
- if(k==='film'||k==='song')h=tag(c.topic)+card(c.q,'Touche la bonne réponse.')+c.opts.map((x,i)=>answer('<i>'+('ABCD'[i])+'</i>'+x,i,'pick')).join('')
+ if(k==='film'||k==='song'||k==='rap')h=tag(c.topic)+card(c.q,'Touche la bonne réponse.')+c.opts.map((x,i)=>answer('<i>'+('ABCD'[i])+'</i>'+x,i,'pick')).join('')
  if(k==='deal')h=card(c.q,c.catch)+'<p>'+(c.rule==='minority'?'Choisis le camp le moins nombreux.':'Vote comme la majorité pour marquer.')+'</p>'+row(answer('Je refuse',0),answer('J’accepte',1,'dark'))
  if(k==='clock')h=card('Arrête à '+c.seconds+' secondes.','Le chrono disparaît après le départ. Compte dans ta tête. Le plus proche gagne.')+'<div id="arena">'+button('Démarrer','startTimer()','dark')+'</div>'
  if(k==='memory')h=card(c.rule==='reverse'?'Inverse la suite.':'Retiens la suite.',c.rule==='reverse'?'Observe les 5 symboles. Touche le dernier en premier, puis remonte la suite.':'Regarde les 5 symboles puis reproduis la suite. La meilleure série gagne.')+'<div id="arena">'+button('Voir la séquence','startMemo()','dark')+'</div>'
@@ -446,19 +446,19 @@ function render(){
  let h='<header><span>'+head+'</span>'+glassBtn()+button('Règles','info()','link')+button('Quitter','exitTable()','link')+'</header>'
  tint('#ffdb65')
  if(f==='lobby'){
- h+=demo?'<h2>Deux bots à ta table.</h2><p>Choisis le Mix ou teste le quiz rap.</p>':'<section class="ticket"><small>Code de la table</small><div class="digits">'+auth.code+'</div>'+row(button('Inviter','shareTable()','dark'),button('QR code','scan()'),button('Copier','copy()'))+'</section>'
+ h+=demo?'<h2>Deux bots à ta table.</h2><p>Mix avec une manche rap ou 100 % Rap FR.</p>':'<section class="ticket"><small>Code de la table</small><div class="digits">'+auth.code+'</div>'+row(button('Inviter','shareTable()','dark'),button('QR code','scan()'),button('Copier','copy()'))+'</section>'
  h+=row('<small>Joueurs · '+P.length+'/12</small>','<small>'+state.customCount+' carte'+(state.customCount===1?'':'s')+' perso</small>')+'<div class="list">'+P.map(p=>nameChip(p,me)).join('')+'</div>'
  h+=button(state.mine?'Modifier mon défi secret':'＋ Écrire un défi secret','writeDare()','pact')
  if(!demo)h+=host?'<div class="switch">'+action('Individuel','duo',false,state.duo?'':'dark')+action('Duos','duo',true,state.duo?'dark':'')+'</div>':'<small>'+styles[state.style][0]+' · '+(state.duo?'Duos':'Individuel')+'</small>'
  if(state.duo)h+='<footer>Équipes tirées au sort · 4 à 12 joueurs, nombre pair. Vos points s’additionnent.</footer>'
  if(host)h+='<div class="switch modes">'+Object.entries(styles).filter(([v])=>!demo||['mix','rap'].includes(v)).map(([v,[s]])=>button(s,`send('style','${v}')`,v===state.style?'dark':'')).join('')+'</div>'
- const count=demo&&state.style==='mix'?'12 manches':styles[state.style][1].split(' · ')[0]
+ const count=demo&&state.style==='mix'?'13 manches':styles[state.style][1].split(' · ')[0]
  const duration=timed?state.minutes+' min':count
  h+='<label class="duration">Durée de la partie'+(host?'<select id="minutes" onchange="send(\'minutes\',Number(this.value))">'+[0,5,10,15,20,30,45,60].map(m=>'<option value="'+m+'" '+(m===state.minutes?'selected':'')+'>'+(m?m+' min':count+(state.customCount?' + défi':''))+'</option>').join('')+'</select>':'<b>'+duration+'</b>')+'</label>'
- h+='<footer>'+(timed?'Le chrono démarre au lancement. À zéro, place au podium.':(demo&&state.style==='mix'?'Découvre tous les jeux':styles[state.style][1].split(' · ')[1])+(state.customCount?' + 1 défi perso.':''))+'</footer>'
+ h+='<footer>'+(timed?(state.style==='mix'?'Rap FR dans les 3 premières manches. ':'')+'À zéro, place au podium.':(demo&&state.style==='mix'?'Rap FR garanti dans les 3 premières manches':styles[state.style][1].split(' · ')[1])+(state.customCount?' + 1 défi perso.':''))+'</footer>'
  h+=host&&state.duo&&P.length%2?'<p>Il manque un joueur pour former les duos.</p>':host?(P.length>=3?action(demo?'Essayer les jeux':'Lancer la partie','start',null,'dark'):'<p>Encore '+(3-P.length)+' à inviter</p>'):'<p>L’hôte lance la partie.</p>'
  }else if(f==='play'||f==='result'){
- const [label,icon,color]=state.style==='rap'&&c.kind==='song'?['Rap FR','♫','#e9b5ff']:games[c.kind];tint(color)
+ const [label,icon,color]=c.topic?.startsWith('Rap FR')?['Rap FR','♫','#e9b5ff']:games[c.kind];tint(color)
  if(timed)h+='<div class="gameTime row"><span>Temps de partie restant</span><b id="remaining"></b></div>'
  h+='<div class="roundHead"><div class="badge"><i>'+icon+'</i>'+label+'</div>'+(f==='play'&&c.stake?'<div class="stake"><b>'+drops(c.stake)+'</b><span>virtuelle'+(c.stake>1?'s':'')+' en jeu</span></div>':'')+'</div>'
  if(!demo)h+='<div class="roles">'+button((state.server===me?'Tu sers':named(state.server)+' sert')+' ▾','service()','link')+'<button id="caseBtn" onclick="fileCard()">'+(state.spy?.reveal?'Mission · Verdict':'Mon rôle ▸')+'</button></div>'
@@ -469,7 +469,7 @@ function render(){
  if(host)h+='<div hidden id="closeRound">'+button('Clore avec les réponses reçues',"if(confirm('Clore cette manche ?'))send('close')",'link')+'</div>'
  }else{
  const report=r.details.length
- h+='<div class="explain"><small>'+(c.kind==='song'||c.kind==='film'?'Bonne réponse':'Verdict')+'</small><b>'+r.title+'</b>'+(r.note?'<p>'+r.note+'</p>':'')+'</div>'
+ h+='<div class="explain"><small>'+(c.kind==='rap'||c.kind==='song'||c.kind==='film'?'Bonne réponse':'Verdict')+'</small><b>'+r.title+'</b>'+(r.note?'<p>'+r.note+'</p>':'')+'</div>'
  if(r.target)h+=cheers(r,c)
  if(typeof state.peek==='string')h+='<div class="explain"><small>Pour toi uniquement</small>'+state.peek+'</div>'
  else if(state.peek?.length)h+=button('Joker · Découvrir un vote','inspectVote()','joker')

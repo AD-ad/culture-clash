@@ -123,6 +123,7 @@ for(let size=3;size<=12;size++){
   const dareSet=new Set()
   while(s(0).phase!=='end'){
    const {card:c,rev}=s(0)
+   if(c.kind==='rap'){assert.ok(s(0).n<=3);assert.equal(c.opts.length,4)}
    seen.add(c.kind)
    const start=s(0).people.map(p=>p.score)
    for(let i=0;i<size;i++){
@@ -141,7 +142,7 @@ for(let size=3;size<=12;size++){
    assert.throws(()=>act(1,'next'))
    act(0,'next')
   }
-  assert.equal(seen.size,{mix:9,friends:6,arcade:6}[style])
+  assert.equal(seen.size,{mix:10,friends:6,arcade:6}[style])
   act(0,'reset')
  }
  act(0,'start')
@@ -168,12 +169,13 @@ for(let trial=0;trial<12;trial++){
  for(let n=0;n<2;n++){
   fire(0,'start')
   let events=0,signalled=false
-  assert.equal(s(0).total,10)
+  assert.equal(s(0).total,11)
   while(s(0).phase==='play'){
    const {card:c,pact}=s(0)
    assert.equal(s(0).teams,undefined)
    assert.equal(s(pact.partner).pact.partner,0)
    if(c.event)events++
+   if(c.kind==='rap')assert(s(0).n<=3)
    if(c.kind==='custom'){
     used.add(s(c.lead).card.q);assert.equal(s((c.lead+1)%4).card.q,null)
     assert.notEqual(c.lead,s(c.lead).card.q.includes('chaise')?2:1)
@@ -303,8 +305,8 @@ for(const [,q,a,b] of fr.flat()){
 }
 console.log('230 cartes, 6 sur 8 en Pop, votes et transferts du podium vérifiés.')
 import {underground,classic} from './rap.mjs'
-assert.equal(underground.length,18)
-assert.equal(classic.length,42)
+assert.equal(underground.length,300)
+assert.equal(classic.length,700)
 for(const [q,...choices] of [...classic,...underground])assert.equal(new Set(choices).size,4,q)
 {
  const a=[mix({op:'create',name:'A',drink:'soft'})]
@@ -317,7 +319,7 @@ for(const [q,...choices] of [...classic,...underground])assert.equal(new Set(cho
  add('D')
  fire(0,'style','rap')
  const seen=new Set()
- for(let n=0;n<6;n++){
+ for(let n=0;n<100;n++){
   fire(0,'start')
   const spies=[0,1,2,3].filter(i=>s(i).spy.task)
   assert.equal(spies.length,1)
@@ -344,7 +346,7 @@ for(const [q,...choices] of [...classic,...underground])assert.equal(new Set(cho
   fire(win,'share',(win+1)%4)
   assert.equal(s(win).people[win].bank,0)
  }
- assert.equal(seen.size,60)
+ assert.equal(seen.size,1000)
  fire(0,'reset');fire(0,'style','friends');fire(0,'start')
  let checked=false
  while(s(0).phase==='play'){
@@ -362,4 +364,40 @@ for(const [q,...choices] of [...classic,...underground])assert.equal(new Set(cho
  }
  assert(checked)
 }
-console.log('Rap 60/60, duos, serveur, mission et joker OK')
+console.log('Rap 1000/1000, duos, serveur, mission et joker OK')
+import {additions,context} from './rap.mjs'
+assert.equal(new Set(additions.flat().map(x=>x[7])).size,940)
+assert.equal(context.size,940)
+for(const [q,...rest] of additions.flat()){
+ assert.equal(rest.length,8)
+ assert.ok(rest[4]&&rest[5]&&Number.isInteger(rest[6])&&!/[<>]/.test(q+rest.join('')))
+}
+{
+ const a=mix({op:'create',name:'A',drink:'soft',demo:true})
+ const state=()=>mix({...a,op:'state'})
+ const fire=(op,value)=>mix({...a,op,value,rev:state().rev})
+ const unique=new Set()
+ for(let n=0;n<10;n++){
+  for(const style of ['mix','rap']){
+   fire('style',style)
+   let p=fire('start'),count=0
+   while(p.phase==='play'){
+    const c=p.card
+    if(c.topic?.startsWith('Rap FR')){
+     if(style==='mix')assert(p.n<=3)
+     count++
+     assert(!unique.has(c.q))
+     unique.add(c.q)
+     assert.equal(c.opts.length,4)
+     const resp=fire('answer',3)
+     assert(c.opts.includes(resp.result.title))
+    }else fire('answer',-1)
+    p=fire('next')
+   }
+   assert.equal(count,style==='mix'?1:10)
+   fire('reset')
+  }
+ }
+ assert.equal(unique.size,110)
+}
+console.log('Mix et Rap FR en alternance : 110 cartes différentes pour une table.')

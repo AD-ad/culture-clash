@@ -1,4 +1,4 @@
-import {underground,classic,missions} from './rap.mjs'
+import {underground,classic,missions,context} from './rap.mjs'
 import {fr,rapSlots} from './france.mjs'
 import {pop,secrets} from './apero.mjs'
 import {randomInt,randomUUID} from 'node:crypto'
@@ -111,7 +111,7 @@ function pact(r,me){
  if(!group)return null
  const partner=group.members.find(i=>i!==me)
  const other=r.p[partner]
- const opts={film:r.card?.opts,song:r.card?.opts,deal:['Je refuse','J’accepte'],read:r.card?.opts,fact:['Faux','Vrai'],steal:['Je partage','Je vole']}[r.card?.kind]
+ const opts={rap:r.card?.opts,film:r.card?.opts,song:r.card?.opts,deal:['Je refuse','J’accepte'],read:r.card?.opts,fact:['Faux','Vrai'],steal:['Je partage','Je vole']}[r.card?.kind]
  const can=r.phase==='play'&&other&&!other.left&&opts
  return {opts:can||null,received:can&&Number.isInteger(other.signal)?opts[other.signal]:null,sent:can&&Number.isInteger(r.p[me].signal)?opts[r.p[me].signal]:null,partner:partner??null,progress:group.progress,goal:partner==null?2:1,success:group.progress>=(partner==null?2:1)}
 }
@@ -156,18 +156,28 @@ function fresh(r,type,pools){
 function rapQuestion(r,c){
  if(!r.rapOrder.length)r.rapOrder=shuffle([true,true,true,false,false,false,false,false,false,false])
  const deep=r.rapOrder.pop()
- const [q,right,...wrong]=draw(r,deep?'deep':'mainRap',deep?underground:classic)
+ const key=deep?'deep':'mainRap'
+ if(!r.bags[key]?.length)r.bags[key]=shuffle(deep?underground:classic)
+ const deck=r.bags[key]
+ const recent=r.recent.rap??[]
+ let index=deck.findLastIndex(([q])=>!recent.includes(context.get(q)?.artist)&&q!==r.previousRap)
+ if(index<0)index=deck.length-1
+ const [[q,right,...wrong]]=deck.splice(index,1)
+ const meta=context.get(q)
+ r.recent.rap=[...recent,meta?.artist].slice(-3)
+ r.previousRap=q
  c.q=q;c.topic=deep?'Rap FR · Underground':'Rap FR · Expert'
  c.opts=shuffle([right,...wrong])
  r.correct=c.opts.indexOf(right)
- r.reason=''
+ r.reason=meta?.note||''
 }
+const nonRap=fr[1].filter(x=>!rapSlots.has(x))
 function question(r,kind,c){
  if(r.style==='rap')return rapQuestion(r,c)
  const tag=kind==='film'?0:1
  const local=![3,6].includes(r.popTurn++%8)
- const g=local?fr[tag]:pop[tag]
- const picked=draw(r,kind+(local?'FR':'US'),g)
+ const g=local?(tag&&r.style==='mix'?nonRap:fr[tag]):pop[tag]
+ const picked=draw(r,g===nonRap?'nonRap':kind+(local?'FR':'US'),g)
  if(rapSlots.has(picked))return rapQuestion(r,c)
  const [topic,q,correct,falseAnswer,reason]=picked
  c.q=q;c.topic=topic;c.opts=shuffle([correct,falseAnswer])
@@ -190,6 +200,10 @@ function batch(r){
     if(i>0)r.queue=r.queue.slice(i).concat(r.queue.slice(0,i))
    }
    if(r.demo&&r.style==='mix'){r.queue=shuffle(['clock','vote','steal','memory','duel','read','fact','film','song','deal','secret','buzz']);const i=r.queue.findIndex(k=>['clock','buzz'].includes(k));r.queue.unshift(r.queue.splice(i,1)[0]);if(r.queue[0]===r.previous)r.queue.reverse()}
+   if(r.style==='mix'){
+    const first=r.demo||r.previous==='rap'?1:0
+    r.queue.splice(first+randomInt(3-first),0,'rap')
+   }
    r.previous=r.queue.at(-1)
 }
 function advance(r,t){
@@ -214,6 +228,7 @@ function advance(r,t){
   c.event=['Remontada',ids.filter(i=>r.p[i].score===low).map(i=>r.p[i].name).join(', ')+' · +2 en cas de victoire.']
  }
  if(r.event==='speedy')r.until=t+25000
+ if(kind==='rap')rapQuestion(r,c)
  if(kind==='film'||kind==='song')question(r,kind,c)
  if(kind==='secret')c.q=draw(r,'secret',secrets)
  if(kind==='buzz')c.delay=1200+randomInt(2801)
@@ -261,7 +276,7 @@ function settle(r){
  if(kind==='secret'){
  title=ids.length>=3?ids.filter(i=>val(i)===1).length+' oui sur '+ids.length:'Réponses masquées'
  note=ids.length>=3?'Aucun nom révélé. Qui veut raconter ?':'Il faut trois réponses pour garder le vote discret.'
- }else if(kind==='film'||kind==='song'){
+ }else if(kind==='film'||kind==='song'||kind==='rap'){
  title=opts[r.correct];note=r.reason
  winners=ids.filter(i=>val(i)===r.correct);risk=ids.filter(i=>val(i)!==r.correct)
  }else if(kind==='buzz'){
@@ -425,7 +440,8 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
    r.custom=shuffle(unused.length?unused:submitted)[0]
    if(r.custom){
     r.used=[...(r.used||[]),r.custom.text]
-    r.queue.splice(1+randomInt(r.queue.length-1),0,'custom')
+    const start=Math.max(1,r.queue.indexOf('rap')+1)
+    r.queue.splice(start+randomInt(r.queue.length-start),0,'custom')
    }
    setup(r)
    advance(r,t)

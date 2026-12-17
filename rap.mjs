@@ -1,3 +1,7 @@
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+export const additions=JSON.parse(gunzipSync(readFileSync(new URL('./rap.json.gz',import.meta.url))))
+export const context=new Map(additions.flat().map(([q,,,,,note,artist,id,type])=>[q,{note,artist,id,type}]))
 const parse=s=>s.trim().split('\n').map(l=>l.split('|'))
 export const underground=parse(`
 Sur ADIBOU, qui partage l’affiche avec Jwles ?|8ruki|JMK$|NeS|Luther
@@ -77,3 +81,6 @@ export const missions=[
  'Obtiens un check de deux personnes différentes.',
  'Fais épeler son prénom à un autre joueur.'
 ]
+
+underground.push(...additions[0].map(x=>x.slice(0,5)))
+classic.push(...additions[1].map(x=>x.slice(0,5)))
