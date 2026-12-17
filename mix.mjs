@@ -1,3 +1,4 @@
+import {fr} from './france.mjs'
 import {pop,secrets} from './apero.mjs'
 import {randomInt,randomUUID} from 'node:crypto'
 import {pools,packs,dilemmas,performances,extraVotes,riddles} from './banque.mjs'
@@ -30,20 +31,30 @@ const duels=[
  'Présente ton adversaire comme la star d’une émission de télé-réalité.',
  'Fais une pub de parfum avec un objet sur la table.',
  'Invente le pire premier message à envoyer sur une appli de rencontre.',
- 'Double la bande-annonce de la soirée avec ta plus grosse voix.',
+ 'Prends ta voix la plus grave. Annonce la soirée comme un film d’horreur.',
  'Imite le GPS qui a perdu patience après trois sorties ratées.',
  'Rapporte la météo de demain comme si c’était une finale de Coupe du monde.',
  'Défends les chaussettes en claquettes devant un tribunal.',
- 'Vends une journée de travail le dimanche à tes potes.',
+ 'Convaincs tes potes de bosser dimanche. Invente un avantage absurde.',
  'Donne ton discours de remerciement pour le prix de la pire mauvaise foi.',
  'Invente une théorie du complot sur un objet dans la pièce.',
  'Fais la pire demande en mariage possible en dix mots.',
  'Choisis deux objets sur la table. Fais parler le premier pour expliquer pourquoi il quitte le second. Exemple : « Fourchette, je te quitte. Tu me piques mes frites. »'
 ]
 const dares=[
- 'imite ton voisin de gauche','chante ta dernière recherche Internet','raconte ton dernier fou rire','fais une déclaration à une chaise','mime ton métier de rêve','imite le réveil de demain matin','invente une devise pour la table','vends ton verre comme un objet de luxe','invente un surnom pour chaque voisin','fais un toast en trois mots','avoue ton pire achat','présente la soirée comme un match de foot','fais ta meilleure imitation de GPS','invente un titre de film sur la soirée','mime ton emoji préféré','imite ta voix au téléphone avec ton boss','raconte ta pire coupe de cheveux','explique ton dernier retard en rappant','mime ton dernier message','décris ton voisin en trois compliments'
+ 'fais l’annonce SNCF du dernier train pour ton canapé','mime un videur qui recale une mouche','invente le slogan du kebab de la table','vends la dernière chips aux enchères','fais le commentaire sportif de quelqu’un qui ouvre une bouteille d’eau','chante « le Wi-Fi ne marche plus » comme à l’opéra','donne une étoile au canapé et explique pourquoi','imite un GPS qui vient de se faire larguer','annonce le prix de la pire excuse de la soirée','fais la pub d’un parfum qui sent le métro','présente ton voisin comme un candidat de Koh-Lanta','propose un nom de groupe de rap pour la table','fais le bruit de ton démarrage le lundi matin','donne ton avis sur la déco comme dans D&CO','mime un candidat de Fort Boyard face à une araignée','invente un titre de chanson sur ce qu’il reste à manger','imite ton voisin de gauche','chante le nom de ta ville comme en finale de la Star Ac’','raconte ton dernier fou rire','fais une déclaration à une chaise','mime ton métier de rêve','imite le réveil de demain matin','invente une devise pour la table','vends ton verre comme un objet de luxe','invente un surnom pour chaque voisin','fais un toast en trois mots','avoue ton pire achat','présente la soirée comme un match de foot','fais ta meilleure imitation de GPS','invente un titre de film sur la soirée','mime ton emoji préféré','imite ta voix au téléphone avec ton boss','raconte ta pire coupe de cheveux','explique ton dernier retard en rappant','mime ton dernier message','décris ton voisin en trois compliments'
 ]
 const facts=[
+ ['Le 93, c’est le Val-de-Marne.',0,'Le 93, c’est la Seine-Saint-Denis. Le Val-de-Marne, c’est le 94.'],
+ ['Le Stade de France se trouve à Paris intra-muros.',0,'Il est à Saint-Denis.'],
+ ['Une douzaine d’huîtres et une demi-douzaine, ça fait 18 huîtres.',1,'12 + 6 = 18.'],
+ ['Un TGV qui file à 300 km/h parcourt 5 km en une minute.',1,'300 km divisés par 60 minutes donnent 5 km par minute.'],
+ ['Au Monopoly classique, on touche de l’argent en passant par la case Départ.',1,'Même sans s’arrêter dessus.'],
+ ['À Paris, il existe un 21e arrondissement municipal.',0,'La numérotation s’arrête à 20.'],
+ ['Une partie de pétanque classique se gagne en 21 points.',0,'C’est 13 points.'],
+ ['Brest est plus à l’ouest que Rennes.',1,'Brest se trouve à la pointe de la Bretagne.'],
+ ['Une quinte au poker, c’est cinq cartes de la même couleur, même dans le désordre.',0,'Il faut cinq valeurs qui se suivent.'],
+ ['Si tu dépasses le deuxième d’une course, tu passes premier.',0,'Tu prends sa place. Tu es deuxième.'],
  ['Les pieuvres ont trois cœurs.',1,'Deux irriguent les branchies, le troisième le reste du corps.'],
  ['La capitale de l’Australie est Sydney.',0,'C’est Canberra.'],['Un carré a quatre axes de symétrie.',1,'Deux diagonales, une verticale et une horizontale.'],
  ['Un kilomètre carré fait 1 000 mètres carrés.',0,'1 000 × 1 000 = 1 million.'],['Les dauphins sont des poissons.',0,'Ce sont des mammifères.'],
@@ -54,7 +65,7 @@ const facts=[
  ['L’Islande a une frontière terrestre avec la Norvège.',0,'L’Islande est une île.'],['Mercure est la planète la plus proche du Soleil.',1,'Vénus arrive en deuxième.'],
  ['Un dé classique a 12 arêtes.',1,'Quatre en haut, quatre en bas, quatre verticales.'],['Le double de 25 % de 80 vaut 20.',0,'25 % de 80 vaut 20. Le double vaut 40.']
 ]
-const allDuels=[...duels,...performances],allVotes=[...cards,...extraVotes]
+const allVotes=[...cards,...extraVotes]
 function shuffle(a){let b=a.slice();return a.map(()=>b.splice(randomInt(b.length),1)[0])}
 function need(ok,msg='Action indisponible'){if(!ok)throw Error(msg)}
 function draw(r,key,items){
@@ -101,11 +112,26 @@ function pact(r,me){
  const can=r.phase==='play'&&other&&!other.left&&opts
  return {opts:can||null,received:can&&Number.isInteger(other.signal)?opts[other.signal]:null,sent:can&&Number.isInteger(r.p[me].signal)?opts[r.p[me].signal]:null,partner:partner??null,progress:group.progress,goal:partner==null?2:1,success:group.progress>=(partner==null?2:1)}
 }
+function transfer(r,from,to){
+ const count=from.bank
+ from.bank=0
+ if(to!==from)from.given+=count
+ to.taken+=count
+ r.transfers.push({from:from.name,to:to.name,count})
+}
 function finish(r){
  r.phase='end';r.until=0
  for(const g of r.teams){
   g.bonus=g.progress>=(g.members.length===1?2:1)?2:0
   for(const i of g.members)r.p[i].score+=g.bonus
+ }
+ for(const p of r.p){
+  const rank=1+r.p.filter(x=>!x.left&&x.score>p.score).length
+  p.bank=p.left?0:Math.max(0,4-rank)
+  if(p.bot&&p.bank){
+   const other=shuffle(r.p.filter(x=>x!==p&&!x.left))[0]
+   if(other)transfer(r,p,other)
+  }
  }
 }
 function fresh(r,type,pools){
@@ -124,8 +150,9 @@ function fresh(r,type,pools){
 
 function question(r,kind,c){
  const tag=kind==='film'?0:1
- const g=pop[tag]
- const [topic,q,correct,falseAnswer,reason]=draw(r,kind,g)
+ const local=![3,6].includes(r.popTurn++%8)
+ const g=local?fr[tag]:pop[tag]
+ const [topic,q,correct,falseAnswer,reason]=draw(r,kind+(local?'FR':'US'),g)
  c.q=q;c.topic=topic;c.opts=shuffle([correct,falseAnswer])
  r.reason=reason;r.correct=c.opts.indexOf(correct)
 }
@@ -161,7 +188,7 @@ function advance(r,t){
  const kind=r.queue[r.n-1],ids=r.p.flatMap((p,i)=>p.left?[]:[i])
  const lead=ids[(r.n-1+r.offset)%ids.length]
  r.event=r.surprises[r.n]
- const c={kind,lead,event:events[r.event]||null,rule:r.event}
+ const c={kind,lead,stake:['secret','custom'].includes(kind)?0:draw(r,'stakes',[1,1,2,2,3]),event:events[r.event]||null,rule:r.event}
  if(r.event==='comeback'){
   const low=Math.min(...ids.map(i=>r.p[i].score))
   c.event=['Remontada',ids.filter(i=>r.p[i].score===low).map(i=>r.p[i].name).join(', ')+' · +2 en cas de victoire.']
@@ -187,13 +214,13 @@ function advance(r,t){
   if(r.demo){
    const [q,...lines]=draw(r,'sketches',sketches)
    c.q=q;c.lines=shuffle(lines)
-  }else c.q=draw(r,'duels',allDuels)
+  }else c.q=draw(r,'duelMix',[true,false])?draw(r,'duels',duels):draw(r,'scenes',performances)
   r.until=t+90000
  }
  if(kind==='read'){const [topic,opts]=fresh(r,'read',pools);c.opts=shuffle(opts);c.topic=dilemmas[topic][0]}
  if(kind==='vote')[c.q,r.follow]=draw(r,'vote',allVotes)
  if(kind==='clock')c.seconds=draw(r,'clock',[3,4,5,6,7])
- if(kind==='fact'){const math=draw(r,'factMix',[true,false,false]);[c.q,r.correct,r.reason]=math?draw(r,'calc',riddles):draw(r,'fact',facts)}
+ if(kind==='fact'){const math=draw(r,'factMix',[true,false,false,false]);[c.q,r.correct,r.reason]=math?draw(r,'calc',riddles):draw(r,'fact',facts)}
  if(kind==='memory'){
  const id=draw(r,'memo',Array.from({length:1024},(_,i)=>i))
  c.seq=Array.from({length:5},(_,i)=>(id>>(i*2))&3)
@@ -252,6 +279,15 @@ function settle(r){
  const top=targets.filter(i=>tally(i)===Math.max(...targets.map(tally)))
  title=names(top)||'Aucun vote valide';note=top.length?r.follow:''
  winners=ids.filter(i=>top.includes(val(i)));risk=top
+ }else if(kind==='deal'){
+ const yes=ids.filter(i=>val(i)===1).length,no=ids.length-yes
+ const small=r.event==='minority'
+ const tie=yes===no
+ const win=Number(small?yes<no:yes>no)
+ winners=tie?[]:ids.filter(i=>val(i)===win)
+ risk=winners.length?ids.filter(i=>val(i)!==win):[]
+ title=yes+' pour · '+no+' contre'
+ note=tie?'Égalité, personne ne marque.':!winners.length?'Tout le monde est d’accord. Aucun point.':(win?'Ceux qui acceptent':'Ceux qui refusent')+' marquent.'
  }else if(kind==='fact'){
  title=r.correct?'C’est vrai !':'C’est faux !';note=r.reason
  winners=ids.filter(i=>val(i)===r.correct);risk=ids.filter(i=>val(i)!==r.correct)
@@ -273,7 +309,13 @@ function settle(r){
  const targetId=shuffle(freshTargets.length?freshTargets:risk.filter(i=>!r.p[i].left))[0]??null
  const target=r.p[targetId]?.name
  r.previousTarget=targetId
- r.result={targetId,gains,title,note,target,dare:target&&kind!=='vote'?draw(r,'dares',dares):null,points,winners,details:["duel","custom","deal","secret"].includes(kind)?[]:ids.map(i=>[i,kind==='buzz'?(val(i)===30000?'Faux départ':val(i)+' ms'):kind==='clock'?(val(i)/1000).toFixed(2)+' s':kind==='memory'?val(i)+'/5':kind==='vote'?ids.filter(j=>val(j)===i).length+' voix':kind==='steal'?['Partage','Vol'][val(i)]:kind==='fact'?['Faux','Vrai'][val(i)]:opts[val(i)]])}
+ const give=kind==='vote'?null:shuffle(winners.filter(i=>i!==targetId&&!r.p[i].left))[0]??null
+ const amount=target?r.card.stake:0
+ if(amount){
+  r.p[targetId].taken+=amount
+  if(give!==null)r.p[give].given+=amount
+ }
+ r.result={amount,give:amount?give:null,targetId,gains,title,note,target,dare:target&&kind!=='vote'?draw(r,'dares',dares):null,points,winners,details:["duel","custom","deal","secret"].includes(kind)?[]:ids.map(i=>[i,kind==='buzz'?(val(i)===30000?'Faux départ':val(i)+' ms'):kind==='clock'?(val(i)/1000).toFixed(2)+' s':kind==='memory'?val(i)+'/5':kind==='vote'?ids.filter(j=>val(j)===i).length+' voix':kind==='steal'?['Partage','Vol'][val(i)]:kind==='fact'?['Faux','Vrai'][val(i)]:opts[val(i)]])}
  r.phase='result';r.rev++;r.until=0
 }
 function tick(r,t){
@@ -315,7 +357,8 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
  }
  if(op!=='state'){
   need(rev===r.rev,'La manche a changé')
-  if(op==='minutes'&&host&&r.phase==='lobby'&&[0,5,10,15,20,30,45,60].includes(value))r.minutes=value
+  if(op==='gift'&&r.phase==='end'&&p.bank>0&&Number.isInteger(value)&&r.p[value]&&!r.p[value].left)transfer(r,p,r.p[value])
+  else if(op==='minutes'&&host&&r.phase==='lobby'&&[0,5,10,15,20,30,45,60].includes(value))r.minutes=value
   else if(op==='drink'&&['soft','alcool'].includes(value))p.drink=value
   else if(op==='signal'&&r.phase==='play'){
    need(pact(r,me)?.opts&&p.signal===null&&[0,1].includes(value),'Signal indisponible')
@@ -330,7 +373,9 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
   else if(op==='start'&&host&&['lobby','end'].includes(r.phase)){
    need(r.p.filter(x=>!x.left).length>=3,'Il faut 3 joueurs')
    r.p=r.p.filter(x=>!x.left);r.host=r.p.indexOf(p);r.n=0
-   for(const x of r.p)x.score=0
+   for(const x of r.p)Object.assign(x,{score:0,given:0,taken:0,bank:0})
+   r.popTurn=0
+   r.transfers=[]
    r.endsAt=r.minutes?t+r.minutes*60000:0
    r.round=0
    batch(r)
@@ -357,7 +402,7 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
   tick(r,t)
  }
  const seat=r.p.indexOf(p)
- return {pact:pact(r,seat),teams:r.phase==='end'?r.teams:undefined,customCount:r.p.filter(x=>x.challenge).length,mine:p.challenge||'',code,rev:r.rev,me:r.p.indexOf(p),demo:r.demo,host,style:r.style,phase:r.phase,minutes:r.minutes||0,endsAt:r.endsAt||0,n:r.endsAt?r.round:r.n,total:r.endsAt?null:r.queue?.length,
- until:r.until,now:t,card:r.phase==='lobby'?null:r.card,result:r.result,answer:p.answer,people:r.p.map(x=>({name:x.name,drink:x.drink,left:!!x.left,score:x.score,ready:x.answer!=null,online:x.bot||t-x.last<20000}))}
+ return {transfers:r.phase==='end'?r.transfers:[],pact:pact(r,seat),teams:r.phase==='end'?r.teams:undefined,customCount:r.p.filter(x=>x.challenge).length,mine:p.challenge||'',code,rev:r.rev,me:r.p.indexOf(p),demo:r.demo,host,style:r.style,phase:r.phase,minutes:r.minutes||0,endsAt:r.endsAt||0,n:r.endsAt?r.round:r.n,total:r.endsAt?null:r.queue?.length,
+ until:r.until,now:t,card:r.phase==='lobby'?null:r.card,result:r.result,answer:p.answer,people:r.p.map(x=>({name:x.name,given:x.given||0,taken:x.taken||0,bank:x.bank||0,drink:x.drink,left:!!x.left,score:x.score,ready:x.answer!=null,online:x.bot||t-x.last<20000}))}
 }
 setInterval(()=>{for(const [k,r] of rooms)if(Date.now()-r.last>7200000)rooms.delete(k)},60000).unref()

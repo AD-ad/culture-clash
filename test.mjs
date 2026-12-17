@@ -255,3 +255,50 @@ for(const mins of [5,10,15,20,30,45,60]){
  for(const x of [a,b,c])assert.equal(view(x).phase,'end')
 }
 console.log('Durées, renouvellement des manches et podium commun vérifiés.')
+import {fr} from './france.mjs'
+assert.deepEqual(fr.map(x=>x.length),[80,150])
+assert.equal(new Set(fr.flat().map(x=>x[1])).size,230)
+for(const [,q,a,b] of fr.flat()){
+ assert.ok(q&&a&&b&&a!==b&&!/[<>]/.test(q+a+b))
+}
+{
+ const a=[mix({op:'create',name:'A',drink:'soft'})]
+ for(const name of ['B','C','D'])a.push(mix({op:'join',code:a[0].code,name,drink:'soft'}))
+ const state=i=>mix({...a[i],op:'state'})
+ const fire=(i,op,value)=>mix({...a[i],op,value,rev:state(i).rev})
+ fire(0,'style','pop')
+ fire(0,'start')
+ let local=0
+ const stakes=new Set()
+ for(let n=0;n<8;n++){
+  const c=state(0).card
+  stakes.add(c.stake)
+  if(fr.flat().some(x=>x[1]===c.q))local++
+  for(let i=0;i<4;i++)fire(i,'answer',i%2)
+  const {amount,give,targetId}=state(0).result
+  assert.equal(amount,c.stake)
+  assert.notEqual(give,targetId)
+  fire(0,'next')
+ }
+ assert.equal(local,6)
+ assert.equal(stakes.size,3)
+ const ranked=state(0).people
+ assert.equal(ranked.reduce((n,x)=>n+x.given-x.taken,0),0)
+ const winner=ranked.findIndex(x=>x.bank===3)
+ const to=(winner+1)%4
+ fire(winner,'gift',to)
+ assert.equal(state(to).people[to].taken,ranked[to].taken+3)
+ assert.throws(()=>fire(winner,'gift',to))
+ for(let i=1;i<4;i++)assert.deepEqual(state(i).people,state(0).people)
+ fire(0,'reset')
+ fire(0,'style','friends')
+ fire(0,'start')
+ assert.ok(state(0).people.every(x=>!x.bank&&!x.taken&&!x.given))
+ while(state(0).phase!=='end'){
+  const c=state(0).card
+  for(let i=0;i<4;i++)if(!c.pair?.includes(i))fire(i,'answer',c.kind==='deal'?Number(i>0):c.kind==='vote'?(i+1)%4:0)
+  if(c.kind==='deal')assert.deepEqual(state(0).result.winners,c.rule==='minority'?[0]:[1,2,3])
+  fire(0,'next')
+ }
+}
+console.log('230 cartes, 6 sur 8 en Pop, votes et transferts du podium vérifiés.')

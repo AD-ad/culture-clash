@@ -41,3 +41,8 @@ Choix Alcool ou Soft à l’entrée, modifiable via le bouton en haut de l’éc
 
 ## Durée de la partie
 Dans le salon, l’hôte choisit le nombre de manches classique ou 5, 10, 15, 20, 30, 45 ou 60 minutes. Le serveur fixe une échéance commune au lancement. Les résultats et les discussions comptent dans le temps de jeu. Le paquet se renouvelle sans remettre à zéro le score ni les alliances. À la fin du temps, le serveur comptabilise les réponses reçues et affiche le podium. Le mode solo propose deux répliques écrites à départager dans Face à face.
+
+## Cartes francophones et podium
+france.mjs contient 80 cartes cinéma et séries et 150 cartes musique. Dans chaque série de 8 quiz Pop, 6 sont tirés de ces paquets et 2 du catalogue américain. Les tirages restent en mémoire sur la même table. Les cartes ont des formats récurrents. Une vérification éditoriale des faits reste nécessaire avant diffusion commerciale.
+
+Les gorgées virtuelles sont des jetons. Quand la manche désigne une cible, elle reçoit la mise (1 à 3). La table donne pour les Dossiers, ou si aucun gagnant distinct ne peut donner. Les autres manches tirent le donneur parmi les gagnants. Les totaux ne comptent aucune consommation. À la fin, les rangs 1 à 3 gagnent respectivement 3, 2 et 1 jetons à attribuer en une fois ou à garder. Les égalités partagent le même rang. Garder son bonus augmente uniquement les jetons reçus. Le podium se trie par points, jetons donnés et jetons reçus.

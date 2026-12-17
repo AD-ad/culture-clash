@@ -2,7 +2,7 @@ import {randomInt,randomUUID} from 'node:crypto'
 const rooms=new Map()
 export const cards=[
  [
-  "Qui pourrait retourner avec son ex en un seul vocal ?",
+  "Qui retournerait avec son ex après un simple « tu dors ? » ?",
   "Quel message te ferait craquer ?"
  ],
  [
@@ -10,7 +10,7 @@ export const cards=[
   "Donne ta meilleure excuse bidon."
  ],
  [
-  "Qui a déjà stalké le mauvais profil pendant une heure ?",
+  "Qui aurait déjà passé une heure à fouiller le profil d’un homonyme de son crush ?",
   "C’était qui, ta dernière recherche gênante ?"
  ],
  [
@@ -22,7 +22,7 @@ export const cards=[
   "C’est quoi ton record de message laissé en vu ?"
  ],
  [
-  "Qui raconte tout à son meilleur pote malgré le « tu dis rien » ?",
+  "Qui raconte tout à son meilleur pote même quand on lui dit de garder le secret ?",
   "À qui tu raconterais la soirée en premier ?"
  ],
  [
@@ -35,7 +35,7 @@ export const cards=[
  ],
  [
   "Qui aurait une double vie sans que personne ne le sache ?",
-  "Quel hobby personne ici ne te soupçonne d’avoir ?"
+  "Quel loisir surprendrait le plus la table ?"
  ],
  [
   "Qui est le plus susceptible de tomber amoureux en festival ?",
@@ -122,7 +122,7 @@ export const cards=[
   "Sur quel sujet tu bluffes le plus ?"
  ],
  [
-  "Qui dormirait avec un secret de la soirée ?",
+  "Qui repartirait avec le plus de potins sans avoir dit un mot ?",
   "Quel détail as-tu remarqué avant les autres ce soir ?"
  ],
  [
