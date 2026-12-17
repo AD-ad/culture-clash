@@ -67,8 +67,9 @@ for (const game of [1,7]) {
   command({answer,index:0},120);
   command({answer,index:0},130,1);
   assert.equal(p.points,100);
-  assert.equal(q.points,0);
-  assert.equal(frame(200).quiz.correct,answer);
+  assert.equal(q.points,100);
+  assert.equal(frame(200).quiz.correct,null);
+  assert.equal(frame(6000).quiz.correct,answer);
 }
 {
   const { p, command, frame } = duel(6);
@@ -86,3 +87,23 @@ for (const game of [1,7]) {
   assert.equal(s.ps[0].pts,s.ps[1].pts);
 }
 console.log("8 épreuves réseau contrôlées et égalité vérifiée");
+for(let game=8;game<16;game++){
+  const {p,q,L,frame,command}=duel(game);
+  assert.equal(frame(-1500).quiz.opts.length,0);
+  const a=L.q[0].opts.indexOf(L.q[0].right),b=(a+1)%L.q[0].opts.length;
+  command({answer:b,index:0},120);
+  command({answer:a,index:0},121);
+  command({answer:a,index:0},122,1);
+  const publicFrame=frame(125);
+  assert.deepEqual(publicFrame.ps.map(p=>p.points),[0,0]);
+  assert(!("flag" in publicFrame.ps[0]));
+  assert.equal(A.forSeat(publicFrame,L,0).quiz.mine,b);
+  assert.equal(A.forSeat(publicFrame,L,1).quiz.mine,a);
+  assert.equal(A.forSeat(publicFrame,L,2).quiz.mine,null);
+  assert.equal(p.points,0);assert.equal(q.points,100);
+  assert.equal(frame(6001).quiz.correct,a);
+  command({answer:a,index:0},8010);
+  assert.equal(frame(8020).quiz.i,1);
+  assert.equal(p.points,0);
+}
+console.log("8 thèmes • choix privés, double clic, retard, spectateur et correction");

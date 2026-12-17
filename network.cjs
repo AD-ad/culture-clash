@@ -10,6 +10,13 @@ const app = require("node:child_process").spawn(
     let offset=0;
     Date.now=()=>wallClock()+offset;
     process.on("message",ms=>{offset+=ms;process.send("advanced");});
+    const R=require("./rules.cjs"), original=R.step;
+    R.step=(s,i,a,x,now)=>{
+      original(s,i,a,x,now);
+      if(a==="start" && s.ps[0].n==="SecretTest"){
+        Object.assign(s,{phase:"brief",test:"task",task:"Fais deviner musée sans dire Louvre.",pause:now});
+      }
+    };
     require("./server.cjs");
   `,
   ],
@@ -44,6 +51,20 @@ async function call(a, x, r, err = false, compact = false) {
 }
 app.stdout.once("data", async () => {
   try {
+    {
+      let host=await call("create",{id:1,n:"SecretTest"});
+      let guest=await call("join",{id:2,n:"Ami"},host);
+      host=await call("poll",null,host);
+      for(const action of ["start","ready","propose"]){
+        host=await call(action,action==="start"?10:null,host);
+        guest=await call("poll",null,guest);
+        assert.match(host.s.task,/musée/);
+        assert.doesNotMatch(JSON.stringify(guest),/musée|Louvre/i);
+      }
+      guest=await call("ballot",1,guest);
+      assert.match(guest.s.log,/musée/);
+      console.log("Secret en ligne masqué du briefing au scrutin puis révélé");
+    }
     let p = await call("create", { id: 1, n: "Jade" }),
       q = await call("join", { id: 2, n: "Or" }, p);
     p = await call("poll", null, p);

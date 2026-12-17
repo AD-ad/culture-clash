@@ -1243,7 +1243,7 @@ function home() {
     (localOnly ? "" : btn(soloIcon+"Solo avec bots","intro('solo')")) +
     btn(icon("M2 5h20v13H2z M12 18v4 M8 22h8 M6 11h4 M8 9v4 M15 12h.2 M18 10h.2")+"Même écran","intro('local')") +
     btn(icon("M2 17h20v5H2z M6 17v-3h12v3 M12 14V8 M15 5a3 3 0 11-6 0 3 3 0 016 0 M18 11h3")+"Arcade","arcadeMenu()") +
-    '</div><small>1 À 6 JOUEURS <i>◆</i> 10 À 40 MIN <i>◆</i> ÉDITION XII</small></div></div>' + map + '</section>');
+    '</div><small>1 À 6 JOUEURS <i>◆</i> 10 À 40 MIN <i>◆</i> ÉDITION XII · 12.2</small></div></div>' + map + '</section>');
   island(true);
 }
 const book = [
@@ -1269,7 +1269,7 @@ const book = [
   ],
   [
     "Enchaîne les victoires",
-    "Une victoire vaut 100 points et 4 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 2 or et coupe la série. Un duel nul donne 50 points et 3 or à chacun.",
+    "Une victoire vaut 100 points et 3 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 1 or et coupe la série. Un duel nul donne 50 points et 2 or au joueur actif. Hors de ton tour, une victoire en duel rapporte 50 points et 1 or, un nul 25 points et ta série reste intacte.",
     "05 / Séries",
   ],
   [
@@ -2148,11 +2148,11 @@ function render() {
         (task ? "Défi du groupe" : themeList[s.cat]) +
         '</h2><p style="font-size:20px">' +
         (task
-          ? s.task
+          ? esc(s.task)
           : "Trouve la bonne réponse parmi les propositions. La question apparaît quand tu es prêt.") +
         "</p>" +
         (task
-          ? "<p>Le groupe décidera si tu as réussi. En solo, tu arbitres.</p>"
+          ? "<p>Seul le joueur actif lit la consigne en ligne. Sur un même écran, les autres détournent le regard.</p>"
           : "") +
         (own
           ? act(

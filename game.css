@@ -1611,3 +1611,18 @@ dialog:has(.forge,.bag12){width:min(510px,95vw);max-height:94dvh;padding:9px;ove
  @keyframes makeGear{from{transform:translateY(4px) scale(.93);filter:brightness(1.7) drop-shadow(0 0 9px #67f4dc)}to{filter:none;transform:none}}
 }
 .meter12:not(:empty):not([hidden]){position:fixed;bottom:2px;left:2px;background:#111b;color:white;pointer-events:none;z-index:90;font:11px monospace;padding:3px}
+#buzzer .top13{display:flex;justify-content:space-between;align-items:center;color:#ffdc58}
+#buzzer .card{padding:clamp(16px,3vw,34px);display:grid;gap:14px;max-height:80dvh;overflow:auto}
+#buzzer h3{margin:0;font:clamp(22px,3.8vw,36px)/1.12 H;text-transform:none}
+#buzzer progress{width:100%;height:10px;accent-color:#54e4cb}
+#buzzer button{display:flex;align-items:center;gap:12px;text-align:left;overflow-wrap:anywhere;min-width:0}
+#buzzer button small{color:inherit;border:1px solid currentColor;padding:3px 7px;border-radius:6px;opacity:.72}
+#buzzer button.marked13{background:#ffde5c;color:#17233d;opacity:1}
+#buzzer button.wrong13{background:#822f54;color:white;opacity:1}
+#status13{font-weight:bold;text-align:center;color:#fff4bf;min-height:1.3em}
+@media(max-width:680px),(max-height:560px){
+#buzzer .pair button{font-size:16px;padding:9px;min-height:46px}
+#buzzer .card{gap:7px;max-height:76dvh}
+#buzzer{top:55%}
+#buzzer h3{font-size:21px}
+}

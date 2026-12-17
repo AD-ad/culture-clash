@@ -1,16 +1,18 @@
-const { deck, mix, reward, question12 } = require("./rules.cjs");
+const { deck, underground, mix, reward, question12 } = require("./rules.cjs");
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b)),
   dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-const timers = [30, 24, 40, 25, 25, 30, 20, 25];
+const timers = [30, 24, 40, 25, 25, 48, 20, 25];
 function prepare(s, ids, game, format, now) {
   if ((format === 1 && ids.length !== 2) || (format === 2 && ids.length !== 4))
     throw Error("Effectif incompatible avec le format choisi.");
   if (game === 2 && format === 0) format = ids.length === 2 ? 1 : 4;
+  const category=game>=8 ? game-8 : -1;
+  if(category>=0) game=5;
   s.phase = "lineup";
   s.since = now;
   s.pause ??= now;
   s.round = {
-    game,
+    game, category,
     ids,
     format,
     ready: ids.filter((i) => s.ps[i].bot),
@@ -39,11 +41,18 @@ function open(s, now) {
   r.end = r.start + timers[r.game] * 1000;
   let q = (
     r.game === 5
-      ? Array.from({ length: 6 }, () => question12(s, deck.flat()))
+      ? Array.from({length:6}, (_, i) => {
+         const c=r.category<0 ? (r.mixOrder ??= mix(deck.map((_,j)=>j)))[i] : r.category;
+         return question12(s,c===0 && (i===1 || i===4) ? underground : deck[c]);
+       })
       : []
-  ).map((a) => {
+  ).map((a,i) => {
     let [prompt, right, ...bad] = a.split("|");
-    return { prompt, opts: mix([...bad, right]), right };
+    if(i===2 || i===4){
+      const proposal=Math.random()<.5?right:mix(bad)[0];
+      return {prompt:prompt+" → "+proposal, opts:["Vrai","Faux"],right:proposal===right?"Vrai":"Faux"};
+    }
+    return {prompt,opts:mix([...mix(bad).slice(0,i===0?1:3),right]),right};
   });
   let ps = r.ids.map((i, j) => {
     let a = (j * 6.283) / r.ids.length,
@@ -72,7 +81,7 @@ function open(s, now) {
     elapsed: 0,
     clock: r.start,
     sc: [0, 0],
-    won: -1,
+    answers: ps.map(()=>[]),
     seq: 0,
   };
 }
@@ -91,19 +100,13 @@ function command(s, L, id, x, now) {
   advance(s,L,now);
   if (Number.isInteger(x.keys)) L.keys[j] = x.keys & 31;
   if (t < 0) return;
-  if (
-    g === 5 &&
-    Number.isInteger(x.answer) &&
-    x.index === Math.floor(t / 5) &&
-    p.flag !== x.index &&
-    L.won !== x.index
-  ) {
-    p.flag = x.index;
-    let q = L.q[p.flag];
-    if (q.opts[x.answer] === q.right) {
-      p.points += 100;
-      L.won = p.flag;
-    }
+  if(g===5){
+    const i=Math.floor(t/8), q=L.q[i];
+    if(!q||x.index!==i||t%8>=6||p.flag===i||!Number.isInteger(x.answer)||x.answer<0||x.answer>=q.opts.length)return;
+    p.flag=i;
+    L.answers[j][i]=x.answer;
+    if(q.opts[x.answer]===q.right)p.points+=100;
+    return;
   }
   if (
     g === 6 &&
@@ -169,18 +172,12 @@ function simulate(s, L, dt, t) {
           (g===4 && p.prog%9>5.5 && p.prog%9<7.1 ?16:0);
       }
       if(g!==5 && g!==6 && (t+j*.37)%1.9 < (1-rate)*.46) k=0;
-      if (
-        g === 5 &&
-        t < 30 &&
-        p.flag !== Math.floor(t / 5) &&
-        t % 5 > 3 - rate * 2
-      ) {
-        let i = Math.floor(t / 5);
-        p.flag = i;
-        if (Math.random() < rate && L.won !== i) {
-          L.won = i;
-          p.points += 100;
-        }
+      if(g===5 && t<48 && p.flag!==Math.floor(t/8) && t%8>3-rate*2 && t%8<6){
+        const i=Math.floor(t/8), q=L.q[i];
+        p.flag=i;
+        const good=q.opts.indexOf(q.right);
+        L.answers[j][i]=Math.random()<rate ? good : (good+1)%q.opts.length;
+        if(L.answers[j][i]===good)p.points+=100;
       }
       if (g === 6 && p.flag !== Math.floor(t) && t % 1 > 0.5) {
         p.flag = Math.floor(t);
@@ -329,28 +326,37 @@ function advance(s,L,now){
 }
 function frame(s,L,now){
   const t=advance(s,L,now);
-  let i = Math.min(5, Math.floor(t / 5)),
+  let i = Math.min(5, Math.floor(t / 8)),
     q = L.q[i],
     g = s.round.game;
   return {
     seq: ++L.seq,
     ms: now - s.round.start,
     t,
-    ps: L.ps,
+    // Never broadcast inputs or a scoring change during the answer window.
+    ps: g===5 ? L.ps.map(({id,team,points},j)=>({
+      id,team,points:points-(t-i*8<6 && L.answers[j][i]===q.opts.indexOf(q.right)?100:0)
+    })) : L.ps,
     ball: g === 2 ? L.ball : null,
     obs: g === 3 ? Array.from({ length: 6 }, (_, n) => hazard(n, t)) : null,
     quiz:
       g === 5
         ? {
             i,
-            prompt: q.prompt,
-            opts: q.opts,
-            won: L.won === i,
-            correct: L.won === i ? q.opts.indexOf(q.right) : null,
+            prompt:now<s.round.start ? "" : q.prompt,
+            opts:now<s.round.start ? [] : q.opts,
+            won:t-i*8>=6,
+            left:Math.max(0,6-(t-i*8)),
+            correct:t-i*8>=6 ? q.opts.indexOf(q.right) : null,
           }
         : null,
     target: g === 6 ? target(Math.floor(t), t) : null,
   };
+}
+function forSeat(data,L,seat){
+  if(!data.quiz)return data;
+  const j=L.ps.findIndex(p=>p.id===seat);
+  return {...data,quiz:{...data.quiz,mine:L.answers[j]?.[data.quiz.i]??null}};
 }
 function finish(s, L, now) {
   advance(s,L,now);
@@ -388,4 +394,4 @@ function finish(s, L, now) {
   s.pause = null;
   s.v++;
 }
-module.exports = { open, prepare, frame, finish, command };
+module.exports = { forSeat, open, prepare, frame, finish, command };

@@ -1,3 +1,13 @@
+## 12.2 • Duels privés et économie
+
+- En ligne, seule la personne active reçoit la consigne du défi pendant la préparation, le jeu et le vote. La consigne figure dans le résultat du vote.
+- Le buzzer et les huit face-à-face thématiques acceptent une réponse par personne et par question. Six questions, six secondes de réflexion et deux de correction chacune. Le serveur masque la solution et les points en cours, et renvoie le choix personnel après reconnexion.
+- Les duels du plateau en ligne peuvent aussi proposer ces thèmes. Dans le salon Arcade, sélectionner une épreuve Face-à-face et le format souhaité.
+- 160 entrées générales, 14 rap underground et 20 mots à faire deviner en plus. Les 36 derniers intitulés du processus sont évités quand le paquet le permet. Cet historique court est partagé entre salons et disparaît au redémarrage.
+- Tour actif hors bonus • victoire 3 or, égalité 2, défaite 1. En riposte sur le plateau, 50 pts et 1 or pour une victoire, 25 pts pour une égalité, rien pour une défaite, hors talents. La série du défenseur reste intacte. Réduction des revenus de trois talents économiques.
+- Les trois paires de bottes et les trois sceptres orientent les cases défi ou duel vers un quiz pour pouvoir déclencher leur effet. Correction du bonus de spécialité histoire, monde et sciences.
+- Relancer les clients et créer un salon neuf. Les écrans locaux partagés ne permettent pas de cacher les choix de deux personnes sur le même appareil.
+
 # Culture Clash XII · préversion jouable
 
 Base 11.4 au commit edbdd9a. Les règles du plateau, les salons, le jeu local, les bots et le Comptoir 18+ restent disponibles.

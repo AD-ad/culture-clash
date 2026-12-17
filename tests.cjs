@@ -57,7 +57,7 @@ for (let id = 0; id < 42; id++) {
   assert.equal(s.path.at(-1), p.pos);
 }
 console.log("42 achats et lancers contrôlés");
-for (let g = 0; g < 8; g++)
+for (let g = 0; g < 16; g++)
   for (let f = 0; f < 4; f++) {
     let s = fresh();
     s.variant = 2;
@@ -77,14 +77,14 @@ for (let g = 0; g < 8; g++)
       assert(!d.quiz?.right);
       for (let p of d.ps)
         assert(
-          Number.isFinite(p.points) && p.points >= 0 && Number.isFinite(p.x),
+          Number.isFinite(p.points) && p.points >= 0 && (d.quiz ? !("flag" in p) : Number.isFinite(p.x)),
         );
     }
     A.finish(s, l, s.round.end);
     assert.equal(s.phase, "result");
     assert(s.ps.some((p) => p.pts > 0));
   }
-console.log("32 combinaisons arcade / format simulées");
+console.log("64 combinaisons arcade / format simulées");
 {
   const s = fresh();
   for (let id = 0; id < 3; id++) join(s, { id });
@@ -340,10 +340,11 @@ console.log("Boucles, pas restants, entraves et verdicts validés");
   A.command(s, buz, 1, guess, s.round.start + 50);
   A.command(s, buz, 0, guess, s.round.start + 60);
   const frame = A.frame(s, buz, s.round.start + 100);
-  assert.equal(frame.quiz.correct, guess.answer);
+  assert.equal(frame.quiz.correct,null);
+  assert.equal(A.frame(s,buz,s.round.start+6100).quiz.correct,guess.answer);
   assert.deepEqual(
     frame.ps.map((u) => u.points),
-    [0, 100],
+    [0, 0],
   );
 }
 
@@ -393,7 +394,7 @@ for(let a=0;a<3;a++){
       assert.equal(p.pts,900+(win?120:tie?50:0)+bonus);
       const extra=(win&&n===2?2+a:!win&&!tie&&n===4?1+a:0);
       const affinity=!win&&!tie&&(n===0||n===4)?1:0;
-      assert.equal(p.g-before,(win?4:tie?3:2)+extra+affinity);
+      assert.equal(p.g-before,(win?3:tie?2:1)+extra+affinity);
     }
     const {s,p}=forgeGame12();
     step(s,0,"buy",k);
@@ -407,11 +408,11 @@ for(let a=0;a<3;a++){
     step(s,0,"buy",base+6);
     const before=p.g;
     R.reward(s,0,"quiz",p,win);
-    assert.equal(p.g-before,win?4:3);
+    assert.equal(p.g-before,win?3:2);
     assert.equal(p.pts,win?1020+6*a:900);
   }
 }
-for(const [id,pts,g,won] of [[0,32,2,false],[1,112,4,true],[2,122,4,true],[3,122,9,true],[4,130,4,true],[5,190,4,true],[5,30,2,false],[10,0,2,false],[11,-15,2,false],[11,135,4,true],[12,100,8,true],[12,0,3,false]]){
+for(const [id,pts,g,won] of [[0,32,1,false],[1,112,3,true],[2,122,3,true],[3,122,7,true],[4,130,3,true],[5,190,3,true],[5,30,1,false],[10,0,1,false],[11,-15,1,false],[11,135,3,true],[12,100,7,true],[12,0,2,false]]){
   const {s,p}=forgeGame12(id<5?id*4:0);
   step(s,0,"buy",id);
   if(id===4||id===10)p.st=1;
@@ -446,3 +447,19 @@ for(const type of [9,13]){
 }
 console.log("Forge · 19 recettes, seuils, dépenses, effets, affinités et synergies validés");
 
+{
+ const s=R.fresh();R.join(s,{id:5});R.join(s,{id:12});s.turn=0;
+ const u=s.ps[1],g=u.g;u.st=3;
+ for(let i=0;i<5;i++) R.reward(s,0,"duel",u,true);
+ assert.equal(u.g-g,5);assert.equal(u.st,3);assert.equal(u.pts,250);
+}
+for (const id of [16,19,25,28,34,37]) {
+ const {s,p}=forgeGame12(6);
+ s.map=0;
+ const w=R.worlds[s.map];
+ p.pos=w.edges.find(([i,j])=>w.nodes[i].ways[0]===j&&[6,7].includes(w.nodes[j].v))[0];
+ step(s,0,"buy",id);
+ s.phase="fork";s.left=1;
+ step(s,0,"lane",0);
+ assert.equal(s.phase,"choose");
+}

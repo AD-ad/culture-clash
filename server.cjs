@@ -34,6 +34,9 @@ function view(room, t, stale = false) {
     delete state.bar.right;
     state.bar.picks = state.bar.picks.map((x) => (x ? true : null));
   }
+  if(state.task && i!==actor(state)){
+    state.task = "Consigne secrète · écoute les indices et propose ta réponse à voix haute.";
+  }
   if (state.quiz) delete state.quiz.right;
   return {
     s: state,
@@ -167,7 +170,7 @@ function action({ a, x, token: t, code: c, v, compact }) {
       now,
     );
   if (state.phase === "pick" && S.phase !== "pick")
-    state.kind = crypto.randomInt(8);
+    state.kind = crypto.randomInt(10)<3 ? 8+crypto.randomInt(8) : crypto.randomInt(8);
   if (state.phase === "consent")
     live.prepare(state, [state.turn % old, state.r], state.kind, 1, now);
   if (a === "kick") {
@@ -317,8 +320,9 @@ setInterval(() => {
       data = { done: true };
     }
     if (r.peers?.size) {
-      const packet = JSON.stringify(data) + "\n";
+      const shared = data.quiz ? null : JSON.stringify(data) + "\n";
       for (const res of r.peers) {
+        const packet=shared ?? JSON.stringify(live.forSeat(data,r.live,res.seat))+"\n";
         if (data.done) res.end(packet);
         else if (!res.writableNeedDrain) res.write(packet);
       }
@@ -390,6 +394,7 @@ const server = http.createServer((req, res) => {
           "X-Accel-Buffering": "no",
         });
         res.flushHeaders();
+        res.seat=room.tokens.indexOf(b.token);
         room.peers.add(res);
         res.on("close", () => room.peers.delete(res));
         return;

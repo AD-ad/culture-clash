@@ -444,9 +444,9 @@ const passive = [
   "+8 pts si bonne réponse en moins de 7 s.",
   "+50 pts par défi réussi.",
   "+18 pts en participant à un duel.",
-  "+2 or par victoire.",
-  "+5 or sur les cases mystère.",
-  "+1 or à chaque lancer.",
+  "+1 or par victoire à ton tour.",
+  "+3 or sur les cases mystère.",
+  "+1 or au lancer sous 10 or.",
   "+9 pts par victoire en retard au score.",
   "+32 pts en rap.",
   "+26 pts en cinéma et en arts.",
@@ -657,7 +657,33 @@ collection12(4, "De quel pays % est-elle la capitale ?", "Tbilissi~Géorgie;Ljub
 collection12(5, "Quel astre correspond à cet indice — % ?", "la planète la plus proche du Soleil~Mercure;la planète la plus chaude du Système solaire~Vénus;la Grande Tache rouge~Jupiter;la planète dont Titan est un satellite~Saturne;la planète rouge~Mars;une planète dont l’axe est incliné d’environ 98 degrés~Uranus;la planète dont Triton est un satellite~Neptune;la planète naine accompagnée de Charon~Pluton;le satellite naturel de la Terre~Lune;la plus grande lune du Système solaire~Ganymède;la lune volcanique de Jupiter en deux lettres~Io;l’étoile la plus brillante du ciel nocturne~Sirius");
 collection12(6, "Quelle ville a accueilli les Jeux olympiques d’été en % ?", "1964~Tokyo;1968~Mexico;1972~Munich;1976~Montréal;1980~Moscou;1984~Los Angeles;1988~Séoul;1992~Barcelone;1996~Atlanta;2000~Sydney;2004~Athènes;2008~Pékin");
 collection12(7, "Quel mot désigne % ?", "le petit du sanglier~Marcassin;le petit du lièvre~Levraut;le petit de la grenouille avant sa métamorphose~Têtard;le petit de la chèvre~Chevreau;le petit du lapin~Lapereau;le petit du cheval~Poulain;le petit de la brebis~Agneau;le petit du cerf~Faon;le petit du renard~Renardeau;le petit de l’oie~Oison;le petit du loup~Louveteau;le petit de la baleine~Baleineau");
+// Saison 12.2
+const recentPrompts = [];
+const startUnderground = deck[0].length;
+collection12(0,"À qui doit-on « % » ?","terrien~Urde;QUE LE PIRE~Nymes;BEASTMODE~DEELEE S;Manège~Teklam;Visage~LUCCI;REDWATER FREESTYLE~Samy;Loi de la jungle~Faelix;Notif Snap~Nobodylikesbirdie;Danger~Ajna;Mclovin~Dark Hardy;romeo&juliette~Ricky Bishop;interdit bancaire~wasting shit;chAmpagne~Lala &ce;BFC EZA KOYA~Green Montana");
+underground.push(...deck[0].splice(startUnderground));
+collection12(0,"Sur quel album original trouve-t-on « % » ?","N.Y. State of Mind~Illmatic;Alright~To Pimp a Butterfly;Stan~The Marshall Mathers LP;C.R.E.A.M.~Enter the Wu-Tang (36 Chambers);Juicy~Ready to Die;Ms. Jackson~Stankonia;Stronger~Graduation;Sicko Mode~Astroworld;Accordion~Madvillainy;Shook Ones Pt. II~The Infamous");
+collection12(0,"Dans quel groupe retrouve-t-on % ?","Akhenaton et Shurik’n~IAM;JoeyStarr et Kool Shen~Suprême NTM;Rim’K et AP~113;Lino et Calbo~Ärsenik;Ademo et N.O.S~PNL;Orelsan et Gringe~Casseurs Flowters;André 3000 et Big Boi~OutKast;Q-Tip et Phife Dawg~A Tribe Called Quest;Havoc et Prodigy~Mobb Deep;Mac Tyer et Mac Kregor~Tandem");
+collection12(1,"Qui incarne % au cinéma ?","Jack Sparrow~Johnny Depp;Neo dans Matrix~Keanu Reeves;Amélie Poulain~Audrey Tautou;le Joker de The Dark Knight~Heath Ledger;OSS 117 dans Le Caire, nid d’espions~Jean Dujardin;Furiosa dans Fury Road~Charlize Theron;le père dans La vie est belle de Benigni~Roberto Benigni;Truman Burbank~Jim Carrey;Black Mamba dans Kill Bill~Uma Thurman;le général Maximus dans Gladiator~Russell Crowe");
+collection12(1,"Quel film associe % ?","un hôtel dans les Alpes et un écrivain nommé Jack~Shining;un rat et un restaurant parisien~Ratatouille;des partitions de jazz et un prof nommé Fletcher~Whiplash;une DeLorean et 88 miles à l’heure~Retour vers le futur;un gant et six pierres d’Infinité réunies par Thanos~Avengers Infinity War;une rose sous cloche et un château enchanté~La Belle et la Bête;une cabine téléphonique et un tireur invisible à New York~Phone Game;des lunettes noires et un carlin qui parle~Men in Black;une marmotte et un réveil à répétition~Un jour sans fin;un ballon nommé Wilson et une île déserte~Seul au monde");
+collection12(2,"Qui a composé « % » ?","Les Quatre Saisons~Vivaldi;La Flûte enchantée~Mozart;Clair de lune de la Suite bergamasque~Debussy;Le Boléro~Ravel;Le Lac des cygnes~Tchaïkovski;Carmen~Bizet;La Traviata~Verdi;La Lettre à Élise~Beethoven;Le Sacre du printemps~Stravinsky;Les Gymnopédies~Erik Satie");
+collection12(2,"À quel auteur doit-on le personnage de % ?","Hercule Poirot~Agatha Christie;Sherlock Holmes~Arthur Conan Doyle;Edmond Dantès~Alexandre Dumas;Jean Valjean~Victor Hugo;Emma Bovary~Gustave Flaubert;Raskolnikov~Dostoïevski;Gregor Samsa~Kafka;Robinson Crusoé~Daniel Defoe;Don Quichotte~Cervantès;Carmen dans la nouvelle de 1845~Prosper Mérimée");
+collection12(3,"Quelle année correspond à % ?","la chute de Constantinople~1453;la proclamation de la République française sous la Révolution~1792;la signature de l’armistice de Compiègne pendant la Grande Guerre~1918;la création de l’ONU~1945;la bataille de Hastings~1066;la prise de la Bastille~1789;le début de la Ve République française~1958;le premier pas humain sur la Lune~1969;la réunification allemande après la chute du Mur~1990;la signature du traité de Maastricht~1992");
+collection12(3,"De quelle civilisation vient % ?","le site du Machu Picchu~Incas;la pyramide de Khéops~Égyptiens;le Colisée~Romains;le Parthénon~Grecs;la capitale Tenochtitlan~Aztèques;la cité de Tikal~Mayas;le palais de Persépolis sous Darius Ier~Perses;les temples d’Angkor~Khmers;la cité de Pétra à son apogée antique~Nabatéens;la fondation de Carthage~Phéniciens");
+collection12(4,"Quelle monnaie utilise-t-on % ?","au Japon~Yen;en Corée du Sud~Won;en Pologne~Zloty;au Brésil~Réal;en Thaïlande~Baht;au Maroc~Dirham;en Inde~Roupie;en Hongrie~Forint;en Suisse~Franc suisse;au Royaume-Uni~Livre sterling");
+collection12(4,"Sur quelle île se trouve % ?","Palerme~Sicile;Ajaccio~Corse;Cagliari~Sardaigne;Denpasar~Bali;Héraklion~Crète;Kyoto~Honshū;Sapporo~Hokkaidō;Jakarta~Java;La Havane~Cuba;Funchal~Madère");
+collection12(5,"Quel instrument sert à mesurer % ?","la pression atmosphérique~Baromètre;la vitesse du vent~Anémomètre;le taux d’humidité de l’air~Hygromètre;une intensité électrique~Ampèremètre;la tension électrique~Voltmètre;une résistance électrique~Ohmmètre;la hauteur de pluie~Pluviomètre;le niveau sonore~Sonomètre;la température~Thermomètre;la pression artérielle~Tensiomètre");
+collection12(5,"Quel terme correspond à % ?","la division d’un noyau lourd~Fission;la réunion de noyaux légers~Fusion nucléaire;la transformation directe de la glace en vapeur~Sublimation;le passage d’un gaz à l’état liquide~Liquéfaction;le passage de l’eau liquide à la glace~Solidification;le passage de l’eau liquide à la vapeur~Vaporisation;la déviation de la lumière en entrant obliquement dans l’eau~Réfraction;le renvoi d’un rayon par un miroir~Réflexion;la séparation des couleurs par un prisme~Dispersion;le contournement d’un obstacle par une onde~Diffraction");
+collection12(6,"Dans quel sport s’est illustré % ?","Teddy Riner~Judo;Léon Marchand~Natation;Simone Biles~Gymnastique artistique;Antoine Dupont~Rugby;Clarisse Agbégnénou~Judo;Nikola Karabatic~Handball;Kylian Mbappé~Football;Victor Wembanyama~Basket;Tadej Pogačar~Cyclisme;Serena Williams~Tennis");
+collection12(6,"Qui a remporté le Mondial masculin de football en % ?","1998~France;2002~Brésil;2006~Italie;2010~Espagne;2014~Allemagne;2022~Argentine;1966~Angleterre;1930~Uruguay;1986~Argentine;1970~Brésil");
+collection12(7,"Quel animal % ?","construit des barrages en bois~Castor;fabrique du miel dans une ruche~Abeille;se nourrit surtout de feuilles d’eucalyptus~Koala;est un mammifère à bec qui pond des œufs~Ornithorynque;est un poisson dont le mâle porte les petits dans une poche~Hippocampe;possède une poche et bondit sur ses pattes arrière en Australie~Kangourou;est un grand singe roux de Bornéo~Orang-outan;possède huit bras et trois cœurs~Poulpe;est le félin terrestre le plus rapide~Guépard;est un reptile doté d’une carapace osseuse~Tortue");
+collection12(7,"Quelle plante fournit % ?","les fèves du chocolat~Cacaoyer;les grains de l’expresso~Caféier;le latex du caoutchouc naturel industriel~Hévéa;les stigmates du safran~Crocus à safran;les gousses de vanille~Vanillier;les feuilles du thé vert~Théier;les boutons floraux appelés clous de girofle~Giroflier;les fibres des jeans en coton~Cotonnier;les grappes du vin~Vigne;les dattes~Palmier dattier");
+for (const pair of "ascenseur~étage, monter, bouton;karaoké~chanter, micro, paroles;avocat~tribunal, fruit, vert;tatouage~encre, peau, aiguille;pop-corn~cinéma, maïs, salé;caméléon~couleur, lézard, changer;embouteillage~voiture, bouchon, route;satellite~orbite, Terre, espace;boussole~nord, direction, aiguille;selfie~photo, téléphone, visage;pirate~bateau, trésor, crochet;disque vinyle~platine, musique, tourner;doublage~voix, acteur, film;volcan~lave, éruption, montagne;phare~mer, bateau, lumière;casque~tête, moto, écouteurs;parachute~avion, saut, ciel;éclair~orage, chocolat, foudre;graffiti~mur, bombe, peinture;bougie~anniversaire, feu, souffler".split(";")){
+  const [word,ban]=pair.split("~");
+  tasks.push("Fais deviner « "+word+" » sans dire ces mots • "+ban+".");
+}
 const themeList = names.slice(0, 6).concat(plusThemes);
+gameList.push(...themeList.map(name=>"Face-à-face · "+name));
 const difficulty = ["Facile", "Intermédiaire", "Hardcore"];
 const secondsFor = (s) => [26, 20, 12][s.level];
 const rare = ["Commun", "Rare", "Épique", "Légendaire"];
@@ -682,10 +708,10 @@ function effect11(i) {
     [10 + a * 4, " pts en cas de défaite"],
     [12 + 4 * a, " pts si victoire"],
     [2 + a, " or si victoire"],
-    [3 + 2 * a, " s par quiz"],
+    [3 + 2 * a, " s par quiz. Défi ou duel converti en quiz au choix"],
     [1 + a, " or en cas de défaite"],
     [16 + 5 * a, " pts si victoire en série (2 ou plus)"],
-    [15 + 6 * a, " pts si quiz réussi"],
+    [15 + 6 * a, " pts si quiz réussi. Défi ou duel converti en quiz au choix"],
     [14 + 4 * a, " pts de victoire si derrière au score"],
     [9 + 3 * a, " pts au lancer"],
   ][n];
@@ -803,12 +829,16 @@ function question12(s, bank) {
   const recent = (s.pool.seen ??= []);
   const used = new Set(recent);
   const rest = bank.filter((x) => !used.has(x));
-  const line = rest.length
-    ? rest[rand(rest.length)]
+  const newPrompts = rest.filter(x=>!recentPrompts.includes(x.split("|")[0]));
+  const choices = newPrompts.length ? newPrompts : rest;
+  const line = choices.length
+    ? choices[rand(choices.length)]
     : bank.reduce((a, b) => (recent.indexOf(a) < recent.indexOf(b) ? a : b));
   const i = recent.indexOf(line);
   if (i >= 0) recent.splice(i, 1);
   recent.push(line);
+  recentPrompts.push(line.split("|")[0]);
+  if(recentPrompts.length>36) recentPrompts.shift();
   return line;
 }
 function openBar(s, now) {
@@ -1022,10 +1052,10 @@ function step(s, i, a, x, now = Date.now()) {
     if (a === "config") {
       check(
         x &&
-          Object.hasOwn({ variant: 5, level: 3, game: 8, format: 4 }, x.k) &&
+          Object.hasOwn({ variant: 5, level: 3, game: gameList.length, format: 4 }, x.k) &&
           Number.isInteger(x.v) &&
           x.v >= 0 &&
-          x.v < { variant: 5, level: 3, game: 8, format: 4 }[x.k],
+          x.v < { variant: 5, level: 3, game: gameList.length, format: 4 }[x.k],
       );
       s[x.k] = x.v;
       if (x.k === "variant") s.level = x.v === 1 ? 2 : 1;
@@ -1069,6 +1099,7 @@ function step(s, i, a, x, now = Date.now()) {
     s.first = null;
     s.event = "";
     s.since = now;
+    delete s.task;
     delete s.quiz;
     delete s.verdict;
     delete s.hexNote;
@@ -1233,7 +1264,7 @@ function step(s, i, a, x, now = Date.now()) {
     s.d = 1 + rand(s.item === 9 ? 3 : 6);
     s.event = "Dé " + s.d + " • ";
     if (s.hexNote) s.event += s.hexNote + " • ";
-    if (p.id === 14) {
+    if (p.id === 14 && p.g<10) {
       p.g++;
       s.event += "Kits +1 or • ";
     }
@@ -1329,7 +1360,7 @@ function step(s, i, a, x, now = Date.now()) {
       let m = rand(4);
       if (safe && m === 2) m = 3;
       s.event += ["· +3 or", "· +50 pts", "· −2 or", "· +1 or et +25 pts"][m];
-      p.g = Math.max(0, p.g + [3, 0, -2, 1][m]) + (p.id === 13 ? 5 : 0);
+      p.g = Math.max(0, p.g + [3, 0, -2, 1][m]) + (p.id === 13 ? 3 : 0);
       p.pts += [0, 50, 0, 25][m] + (p.id === 7 ? 32 : 0);
       c = 10;
     }
@@ -1344,6 +1375,8 @@ function step(s, i, a, x, now = Date.now()) {
       }
       c = rand(6);
     }
+    // A quiz-only component must always have a chance to trigger.
+    if ((c===6||c===7) && s.item>=13 && s.item<40 && [3,6].includes((s.item-13)%9)) c=10;
     if (s.variant === 4 && c === 6 && !p.bot && ![1, 6, 7].includes(s.item)) {
       s.task = draw(93, partyTasks);
       s.test = "task";
@@ -1387,7 +1420,7 @@ function step(s, i, a, x, now = Date.now()) {
   }
   if (f === "task") {
     check(a === "vote");
-    result(gain(p, x === 1));
+    result(s.task+"\n"+gain(p, x === 1));
     return;
   }
   if (f === "pick") {
@@ -1594,7 +1627,15 @@ function reward(s, now, f, u, win, tie = false) {
   let b = u.id,
     h = u === p ? s.item : null,
     pts = win ? 100 : tie ? 50 : 0,
-    g = win ? 4 : tie ? 3 : 2;
+    g = win ? 3 : tie ? 2 : 1;
+  // Off-turn challenges should not let the same player farm a full turn.
+  if(f==="duel" && u!==p){
+    const net=(win?50:tie?25:0)+(b===11?18:0)+(b===8&&win?36:0);
+    u.pts+=net;
+    u.bestScore=Math.max(u.bestScore||0,u.pts);
+    if(win)u.g++;
+    return u.n+" · riposte +"+net+" pts · +"+(win?1:0)+" or · série inchangée";
+  }
   const affinity = !win && !tie && attuned12(u);
   if (affinity) g++;
   if (win) {
@@ -1605,13 +1646,13 @@ function reward(s, now, f, u, win, tie = false) {
     if (b === 8 && f === "duel") pts += 36;
     if (b === 9 && f === "quiz" && now - s.since < 7000) pts += 8;
     if (b === 10 && f === "task") pts += 50;
-    if (b === 12) g += 2;
+    if (b === 12) g += 1;
     if (b === 15 && s.behind?.includes(ps.indexOf(u))) pts += 9;
     if (
       f === "quiz" &&
       ((b === 16 && s.cat === 0) ||
         (b === 17 && [1, 2].includes(s.cat)) ||
-        (b === 19 && s.cat >= 3))
+        (b === 19 && s.cat >= 3 && s.cat <= 5))
     )
       pts += b === 16 ? 32 : b === 17 ? 26 : 24;
     if (b === 18 && u.st >= 2) pts += 14;
@@ -4716,7 +4757,7 @@ function home() {
     (localOnly ? "" : btn(soloIcon+"Solo avec bots","intro('solo')")) +
     btn(icon("M2 5h20v13H2z M12 18v4 M8 22h8 M6 11h4 M8 9v4 M15 12h.2 M18 10h.2")+"Même écran","intro('local')") +
     btn(icon("M2 17h20v5H2z M6 17v-3h12v3 M12 14V8 M15 5a3 3 0 11-6 0 3 3 0 016 0 M18 11h3")+"Arcade","arcadeMenu()") +
-    '</div><small>1 À 6 JOUEURS <i>◆</i> 10 À 40 MIN <i>◆</i> ÉDITION XII</small></div></div>' + map + '</section>');
+    '</div><small>1 À 6 JOUEURS <i>◆</i> 10 À 40 MIN <i>◆</i> ÉDITION XII · 12.2</small></div></div>' + map + '</section>');
   island(true);
 }
 const book = [
@@ -4742,7 +4783,7 @@ const book = [
   ],
   [
     "Enchaîne les victoires",
-    "Une victoire vaut 100 points et 4 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 2 or et coupe la série. Un duel nul donne 50 points et 3 or à chacun.",
+    "Une victoire vaut 100 points et 3 or. Dès la deuxième victoire de suite, gagne 20 points supplémentaires, puis 40, puis 60 maximum. Un échec rapporte 1 or et coupe la série. Un duel nul donne 50 points et 2 or au joueur actif. Hors de ton tour, une victoire en duel rapporte 50 points et 1 or, un nul 25 points et ta série reste intacte.",
     "05 / Séries",
   ],
   [
@@ -5621,11 +5662,11 @@ function render() {
         (task ? "Défi du groupe" : themeList[s.cat]) +
         '</h2><p style="font-size:20px">' +
         (task
-          ? s.task
+          ? esc(s.task)
           : "Trouve la bonne réponse parmi les propositions. La question apparaît quand tu es prêt.") +
         "</p>" +
         (task
-          ? "<p>Le groupe décidera si tu as réussi. En solo, tu arbitres.</p>"
+          ? "<p>Seul le joueur actif lit la consigne en ligne. Sur un même écran, les autres détournent le regard.</p>"
           : "") +
         (own
           ? act(
@@ -7059,10 +7100,11 @@ const liveTips = [
   "40 s • ZQSD pour courir et pousser le ballon, Espace pour sprinter. Les bleus marquent à droite et les rouges à gauche.",
   "25 s • ZQSD pour esquiver les six orbes rouges. Chaque impact coûte 25 points.",
   "25 s • Maintiens Z pour courir. Espace pour sauter au bord jaune. Q et D pour ajuster ta trajectoire. Tu repars du dernier bloc après une chute.",
-  "6 questions • Clique en premier sur la bonne réponse. Un seul essai par question, 100 points par bonne réponse.",
+  "6 questions · Chacun a 6 secondes et un essai privé. Toute bonne réponse vaut 100 points. La solution apparaît ensuite pendant 2 secondes.",
   "20 s • Clique sur les cibles mobiles. Centre +20, cercle +10, raté −3. Une cible par seconde.",
   "25 s • ZQSD pour te déplacer et Espace pour charger. Touche un rival pendant ta charge pour gagner 10 points. Une chute coûte 5 points.",
 ];
+liveTips.push(...themeList.map(()=>liveTips[5]));
 function configs(host) {
   function sel(k, title, values) {
     return (
@@ -7172,7 +7214,7 @@ function lineup() {
           (r.format > 1 ? "Moyenne par équipe" : "Individuel"),
       ) +
         "<h2>" +
-        gameList[r.game] +
+        gameList[r.category>=0?8+r.category:r.game] +
         "</h2><p>" +
         liveTips[r.game] +
         "</p>" +
@@ -7209,10 +7251,10 @@ function realtime() {
     received = 0,
     lastScore = "",
     smoothed = null,
-    idx = -1;
+    pending13=null, idx = -1;
   page(
     '<div class="realtime"><canvas width="1100" height="660"></canvas><div class="livebar"><b>' +
-      gameList[g] +
+      gameList[r.category>=0?8+r.category:g] +
       '</b><strong id="clock"></strong><span id="results"></span><div id="hint12" style="color:#76ffe0;font-size:14px"></div></div><div id="ready11"></div><div id="buzzer"></div></div>',
   );
   streamLife = ctrl;
@@ -7349,30 +7391,39 @@ function realtime() {
       $("#hint12").textContent=hint;
     }
     if (d.ms < 0) return;
-    if (g === 5 && d.quiz.i !== idx) {
-      let q = d.quiz;
-      idx = q.i;
-      $("#buzzer").innerHTML = card(
-        cap("Question " + (idx + 1) + " / 6") +
-          '<progress style="width:100%;accent-color:#58d4bd" max="5" id="quizTime"></progress>' +
-          "<h3>" +
-          esc(q.prompt) +
-          '</h3><div class="pair">' +
-          q.opts.map((a) => "<button>" + esc(a) + "</button>").join("") +
-          "</div>",
-      );
-      $("#buzzer")
-        .querySelectorAll("button")
-        .forEach((a, i) => (a.onclick = () => post({ answer: i, index: q.i })));
-    }
-    if(g===5) $("#quizTime").value=Math.max(0,5*(idx+1)-d.t);
-    if (g === 5 && (d.quiz.won || d.ps[id]?.flag === idx || id < 0))
-      $("#buzzer")
-        .querySelectorAll("button")
-        .forEach((a, i) => {
-          a.disabled = true;
-          if (i === d.quiz.correct) a.classList.add("solution");
+    if(g===5) {
+      const q=d.quiz, reveal=q.correct!==null;
+      if(idx!==q.i) {
+        idx=q.i;
+        pending13=null;
+        $("#buzzer").innerHTML=card(
+          '<div class="top13">'+cap((q.opts[0]==="Vrai"?"Vrai ou faux":q.opts.length===2?"Pile ou face":"Choix multiple")+" · "+(idx+1)+" / 6")+'<b id="remain13"></b></div>'+
+          '<progress id="quizTime" max="6"></progress><h3>'+esc(q.prompt)+'</h3><div class="pair">'+
+          q.opts.map((v,i)=>'<button><small>'+String.fromCharCode(65+i)+'</small>'+esc(v)+'</button>').join("")+
+          '</div><div role="status" id="status13"></div>');
+        $("#buzzer").querySelectorAll("button").forEach((el,k)=>el.onclick=()=>{
+          if(id<0||pending13!==null||data.quiz.correct!==null||data.quiz.mine!==null||idx!==q.i)return;
+          pending13=k;
+          el.classList.add("marked13");
+          $("#status13").textContent="Envoi…";
+          api("input",{answer:k,index:idx,start:r.start,seq:++seq}).catch(()=>{
+            if(!signal.aborted&&idx===q.i)pending13=null;
+          });
         });
+      }
+      const marked=q.mine??pending13;
+      $("#quizTime").value=q.left;
+      $("#remain13").textContent=reveal?"Correction":Math.ceil(q.left)+" s";
+      $("#buzzer").querySelectorAll("button").forEach((el,k)=>{
+        el.disabled=id<0||reveal||marked!==null;
+        el.classList.toggle("marked13",marked===k&&!reveal);
+        el.classList.toggle("wrong13",reveal&&q.mine===k&&k!==q.correct);
+        el.classList.toggle("solution",reveal&&k===q.correct);
+      });
+      const msg=reveal ? ((id<0?"Solution":q.mine===null?"Temps écoulé":q.mine===q.correct?"✓ Bien joué · +100 pts":"Raté")+" · "+q.opts[q.correct]) :
+        id<0?"Spectateur · réponses privées":q.mine!==null?"✓ Réponse enregistrée · choix privé":pending13!==null?"Envoi…":"À toi de jouer · chacun a un essai";
+      if($("#status13").textContent!==msg)$("#status13").textContent=msg;
+    }
     if (g === 6) {
       if(player?.flag===Math.floor(d.t)){ctx.clearRect(0,0,1100,660);return;}
       let X = 550 + d.target.x * 55,

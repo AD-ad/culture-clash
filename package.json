@@ -1,6 +1,6 @@
 {
  "name":"culture-clash-xii",
- "version":"12.0.0",
+ "version":"12.2.0",
  "private":true,
  "engines":{"node":">=20"},
  "scripts":{"start":"node server.cjs","build":"node build.cjs","test":"node tests.cjs && node network.cjs && node minitest.cjs && node dicetest.cjs"}

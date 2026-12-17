@@ -9,10 +9,11 @@ const liveTips = [
   "40 s • ZQSD pour courir et pousser le ballon, Espace pour sprinter. Les bleus marquent à droite et les rouges à gauche.",
   "25 s • ZQSD pour esquiver les six orbes rouges. Chaque impact coûte 25 points.",
   "25 s • Maintiens Z pour courir. Espace pour sauter au bord jaune. Q et D pour ajuster ta trajectoire. Tu repars du dernier bloc après une chute.",
-  "6 questions • Clique en premier sur la bonne réponse. Un seul essai par question, 100 points par bonne réponse.",
+  "6 questions · Chacun a 6 secondes et un essai privé. Toute bonne réponse vaut 100 points. La solution apparaît ensuite pendant 2 secondes.",
   "20 s • Clique sur les cibles mobiles. Centre +20, cercle +10, raté −3. Une cible par seconde.",
   "25 s • ZQSD pour te déplacer et Espace pour charger. Touche un rival pendant ta charge pour gagner 10 points. Une chute coûte 5 points.",
 ];
+liveTips.push(...themeList.map(()=>liveTips[5]));
 function configs(host) {
   function sel(k, title, values) {
     return (
@@ -122,7 +123,7 @@ function lineup() {
           (r.format > 1 ? "Moyenne par équipe" : "Individuel"),
       ) +
         "<h2>" +
-        gameList[r.game] +
+        gameList[r.category>=0?8+r.category:r.game] +
         "</h2><p>" +
         liveTips[r.game] +
         "</p>" +
@@ -159,10 +160,10 @@ function realtime() {
     received = 0,
     lastScore = "",
     smoothed = null,
-    idx = -1;
+    pending13=null, idx = -1;
   page(
     '<div class="realtime"><canvas width="1100" height="660"></canvas><div class="livebar"><b>' +
-      gameList[g] +
+      gameList[r.category>=0?8+r.category:g] +
       '</b><strong id="clock"></strong><span id="results"></span><div id="hint12" style="color:#76ffe0;font-size:14px"></div></div><div id="ready11"></div><div id="buzzer"></div></div>',
   );
   streamLife = ctrl;
@@ -299,30 +300,39 @@ function realtime() {
       $("#hint12").textContent=hint;
     }
     if (d.ms < 0) return;
-    if (g === 5 && d.quiz.i !== idx) {
-      let q = d.quiz;
-      idx = q.i;
-      $("#buzzer").innerHTML = card(
-        cap("Question " + (idx + 1) + " / 6") +
-          '<progress style="width:100%;accent-color:#58d4bd" max="5" id="quizTime"></progress>' +
-          "<h3>" +
-          esc(q.prompt) +
-          '</h3><div class="pair">' +
-          q.opts.map((a) => "<button>" + esc(a) + "</button>").join("") +
-          "</div>",
-      );
-      $("#buzzer")
-        .querySelectorAll("button")
-        .forEach((a, i) => (a.onclick = () => post({ answer: i, index: q.i })));
-    }
-    if(g===5) $("#quizTime").value=Math.max(0,5*(idx+1)-d.t);
-    if (g === 5 && (d.quiz.won || d.ps[id]?.flag === idx || id < 0))
-      $("#buzzer")
-        .querySelectorAll("button")
-        .forEach((a, i) => {
-          a.disabled = true;
-          if (i === d.quiz.correct) a.classList.add("solution");
+    if(g===5) {
+      const q=d.quiz, reveal=q.correct!==null;
+      if(idx!==q.i) {
+        idx=q.i;
+        pending13=null;
+        $("#buzzer").innerHTML=card(
+          '<div class="top13">'+cap((q.opts[0]==="Vrai"?"Vrai ou faux":q.opts.length===2?"Pile ou face":"Choix multiple")+" · "+(idx+1)+" / 6")+'<b id="remain13"></b></div>'+
+          '<progress id="quizTime" max="6"></progress><h3>'+esc(q.prompt)+'</h3><div class="pair">'+
+          q.opts.map((v,i)=>'<button><small>'+String.fromCharCode(65+i)+'</small>'+esc(v)+'</button>').join("")+
+          '</div><div role="status" id="status13"></div>');
+        $("#buzzer").querySelectorAll("button").forEach((el,k)=>el.onclick=()=>{
+          if(id<0||pending13!==null||data.quiz.correct!==null||data.quiz.mine!==null||idx!==q.i)return;
+          pending13=k;
+          el.classList.add("marked13");
+          $("#status13").textContent="Envoi…";
+          api("input",{answer:k,index:idx,start:r.start,seq:++seq}).catch(()=>{
+            if(!signal.aborted&&idx===q.i)pending13=null;
+          });
         });
+      }
+      const marked=q.mine??pending13;
+      $("#quizTime").value=q.left;
+      $("#remain13").textContent=reveal?"Correction":Math.ceil(q.left)+" s";
+      $("#buzzer").querySelectorAll("button").forEach((el,k)=>{
+        el.disabled=id<0||reveal||marked!==null;
+        el.classList.toggle("marked13",marked===k&&!reveal);
+        el.classList.toggle("wrong13",reveal&&q.mine===k&&k!==q.correct);
+        el.classList.toggle("solution",reveal&&k===q.correct);
+      });
+      const msg=reveal ? ((id<0?"Solution":q.mine===null?"Temps écoulé":q.mine===q.correct?"✓ Bien joué · +100 pts":"Raté")+" · "+q.opts[q.correct]) :
+        id<0?"Spectateur · réponses privées":q.mine!==null?"✓ Réponse enregistrée · choix privé":pending13!==null?"Envoi…":"À toi de jouer · chacun a un essai";
+      if($("#status13").textContent!==msg)$("#status13").textContent=msg;
+    }
     if (g === 6) {
       if(player?.flag===Math.floor(d.t)){ctx.clearRect(0,0,1100,660);return;}
       let X = 550 + d.target.x * 55,
