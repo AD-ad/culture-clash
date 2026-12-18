@@ -239,7 +239,7 @@ const names = [
 const maps = [
   [
     "Orbite",
-    "Traverse les astéroïdes. La comète donne 2 or et un quiz au choix.",
+    "Aux carrefours, capture une station pour 2 or. Chaque rival qui passe te verse jusqu’à 2 or. Contrôle 3 stations pour gagner 120 pts une fois.",
     "#ad96ff",
   ],
   [
@@ -385,6 +385,17 @@ function trace(w, pos, n, dir = 0) {
     if (nodes[pos].v === 11) break;
   }
   return path;
+}
+const festivals17=[
+ ["Saut orbital","Propulsion",1,"+2 cases après le dé, même aux carrefours."],
+ ["Réveil du dragon","Braver le feu",2,"Sur 4, 5 ou 6, gagne 50 pts. Sinon, la mise est perdue."],
+ ["Nuit des lumières","Pass VIP",3,"+20 pts et choix du thème à la place de l’épreuve."],
+ ["Marée aux perles","Pêche",0,"Dé limité à 3. Gagne 1 or par point du dé."]
+];
+function surge17(s){return s.variant===0 && s.ps.length>0 && Math.floor(s.turn/s.ps.length)%2===1}
+function canSurge17(s,p){return surge17(s)&&s.item==null&&p.g>=festivals17[s.map][2]}
+function blitz13(s){
+  return s.map===0 && s.variant===0 && s.item==null && Math.floor(s.turn/s.ps.length)%3===2;
 }
 function lanes(s) {
   let nodes = worlds[s.map].nodes,
@@ -683,6 +694,20 @@ for (const pair of "ascenseur~étage, monter, bouton;karaoké~chanter, micro, pa
 }
 const themeList = names.slice(0, 6).concat(plusThemes);
 gameList.push(...themeList.map(name=>"Face-à-face · "+name));
+gameList.push("Ruée prismatique","Marée de lave");
+const {games15,cycle15}=require("./mechanics15.cjs");
+gameList.push(...games15.map(row=>row[0]));
+function gems14(t){
+ const wave=Math.floor(t/3);
+ return Array.from({length:7},(_,i)=>{
+ const a=i*2.39996+wave*1.83,r=i%2?4:7;
+ return {x:r*Math.cos(a),y:r*.66*Math.sin(a),value:i?10:25};
+ });
+}
+function lava14(t){
+ const i=Math.floor(t/3),x=[-5,4,0,6,-3,3,-6,0][i%8],y=[2,-2,3,1,-2,3,0,-3][i%8];
+ return {x,y,r:3.3-.14*i,hot:t%3>=2.2};
+}
 const difficulty = ["Facile", "Intermédiaire", "Hardcore"];
 const secondsFor = (s) => [26, 20, 12][s.level];
 const rare = ["Commun", "Rare", "Épique", "Légendaire"];
@@ -824,21 +849,75 @@ const dilemmas = [
   "Pour tes vacances ?|Festival|Road trip",
   "La meilleure revanche ?|Un duel|Un quiz",
 ];
-function question12(s, bank) {
-  const recent = (s.pool.seen ??= []);
-  const used = new Set(recent);
-  const rest = bank.filter((x) => !used.has(x));
-  const newPrompts = rest.filter(x=>!recentPrompts.includes(x.split("|")[0]));
-  const choices = newPrompts.length ? newPrompts : rest;
-  const line = choices.length
-    ? choices[rand(choices.length)]
-    : bank.reduce((a, b) => (recent.indexOf(a) < recent.indexOf(b) ? a : b));
-  const i = recent.indexOf(line);
-  if (i >= 0) recent.splice(i, 1);
-  recent.push(line);
-  recentPrompts.push(line.split("|")[0]);
-  if(recentPrompts.length>36) recentPrompts.shift();
-  return line;
+// Une entrée par fait. Les distracteurs restent dans la même famille.
+const family14=new Map();
+const facts14=`0|Quel artiste a sorti l’album « % » ?|Feu:Nekfeu;Le Chant des sirènes:Orelsan;Dans ma bulle:Diam’s;Fenêtre sur rue:Hugo TSR;Or Noir:Kaaris;Enna:PLK;Commando:Niska;Le Monde Chico:PNL;L’École du micro d’argent:IAM;Mauvais Œil:Lunatic;Lithopédion:Damso;Cyborg:Nekfeu;La Vie de rêve:Bigflo et Oli;Civilisation:Orelsan;Les Derniers Salopards:Maes;Destin:Ninho;La Cour des grands:Bigflo et Oli;JVLIVS:SCH;Batterie faible:Damso;Temps mort:Booba;L’Amour:Disiz;Racine carrée:Stromae;Masque blanc:S.Pri Noir
+0|Tu lances « % ». Qui en est l’interprète principal ?|La Boulette:Diam’s;Désolé:Sexion d’Assaut;Tout va bien:Orelsan;La Tribu de Dana:Manau;Laisse pas traîner ton fils:Suprême NTM;Je danse le mia:IAM;Djadja:Aya Nakamura;Le monde ou rien:PNL;Basique:Orelsan;Lettre à une femme:Ninho;Sapés comme jamais:Gims;Sur ma route:Black M;Macarena:Damso;Nés sous la même étoile:IAM;Caroline:MC Solaar;Formidable:Stromae;Bande organisée:13’Organisé;Réseaux:Niska;Tout oublier:Angèle;Alors on danse:Stromae;La kiffance:Naps;Dans le club:TTC;Les Princes:MZ
+0|Quel nom figure sur la pochette de « % » ?|The Slim Shady LP:Eminem;Good Kid, M.A.A.D City:Kendrick Lamar;The College Dropout:Kanye West;Astroworld:Travis Scott;Illmatic:Nas;The Chronic:Dr. Dre;Doggystyle:Snoop Dogg;Ready to Die:The Notorious B.I.G.;All Eyez on Me:2Pac;Get Rich or Die Tryin’:50 Cent;Take Care:Drake;Pink Friday:Nicki Minaj;Igor:Tyler, the Creator;The Blueprint:Jay-Z;Rodeo:Travis Scott;Ctrl:SZA;Blonde:Frank Ocean;The Miseducation of Lauryn Hill:Lauryn Hill;Die Lit:Playboi Carti;Flower Boy:Tyler, the Creator;Swimming:Mac Miller;Long.Live.ASAP:A$AP Rocky;After Hours:The Weeknd;Graduation:Kanye West
+0|À qui doit-on le projet « % » ?|Une main lave l’autre:Alpha Wann;Adios Bahamas:Népal;Les Étoiles vagabondes:Nekfeu;Trinity:Laylow;L’Étrange Histoire de Mr Anderson:Laylow;24:La Fève;A7:SCH;Nero Nemesis:Booba;Projet Blue Beam:Freeze Corleone;La Menace Fantôme:Freeze Corleone;Jeunes Entrepreneurs:L’Entourage;Nuit:Jazzy Bazz;Memoria:Jazzy Bazz;Flip:Lomepal;Disizilla:Disiz;Perdu d’avance:Orelsan;Enfant lune:Gringe;Deux frères:PNL;XEU:Vald;Agartha:Vald;Polaroïd Experience:Youssoupha;La Vraie Vie:Bigflo et Oli
+1|Dans quel film rencontre-t-on % ?| le concierge Gustave H.:The Grand Budapest Hotel; le chauffeur Travis Bickle:Taxi Driver; le coureur de fond Forrest:Forrest Gump; le général Maximus:Gladiator; l’androïde Ava:Ex Machina; le clown Pennywise:Ça; le parfumeur Jean-Baptiste Grenouille:Le Parfum; le milliardaire Charles Foster Kane:Citizen Kane; le pianiste Sebastian et Mia:La La Land; la petite Chihiro:Le Voyage de Chihiro; le rat Rémy:Ratatouille; le robot qui compacte les déchets sur Terre:WALL-E; le pirate Jack Sparrow:Pirates des Caraïbes; la pilote Furiosa aux côtés de Max:Mad Max Fury Road; l’agent Clarice Starling face à Buffalo Bill:Le Silence des agneaux; le professeur John Keating:Le Cercle des poètes disparus; la jeune Mathilda et un tueur à gages:Léon; l’ogre qui veut récupérer son marais:Shrek; le docteur Emmett Brown:Retour vers le futur; le musicien Miguel au pays des morts:Coco; le banquier Andy Dufresne:Les Évadés; le détective Benoit Blanc:À couteaux tirés
+1|Qui a signé la mise en scène de « % » ?|Le Dîner de cons:Francis Veber;Un prophète:Jacques Audiard;La Cité de la peur:Alain Berbérian;Le Cinquième Élément:Luc Besson;Les Quatre Cents Coups:François Truffaut;Cléo de 5 à 7:Agnès Varda;La Grande Vadrouille:Gérard Oury;Bienvenue chez les Ch’tis:Dany Boon;Le Pacte des loups:Christophe Gans;Anatomie d’une chute:Justine Triet;Portrait de la jeune fille en feu:Céline Sciamma;Titane:Julia Ducournau;Les Choristes:Christophe Barratier;La Môme:Olivier Dahan;Le Fabuleux Destin d’Amélie Poulain:Jean-Pierre Jeunet;Les Visiteurs:Jean-Marie Poiré;La Vie d’Adèle:Abdellatif Kechiche;Le Sens de la fête:Olivier Nakache et Éric Toledano;La Boum:Claude Pinoteau;Les Bronzés:Patrice Leconte;RRRrrrr!!!:Alain Chabat;Le Mépris:Jean-Luc Godard;La Haine:Mathieu Kassovitz;Les Misérables (2019):Ladj Ly
+1|Quel acteur interprète % ?|Indiana Jones dans Les Aventuriers de l’arche perdue:Harrison Ford;Jack dans Titanic:Leonardo DiCaprio;le Joker de The Dark Knight:Heath Ledger;Neo dans Matrix:Keanu Reeves;Walter White dans Breaking Bad:Bryan Cranston;Vito Corleone dans le premier Parrain:Marlon Brando;Edward aux mains d’argent:Johnny Depp;Truman dans The Truman Show:Jim Carrey;Tony Montana dans Scarface:Al Pacino;Wolverine dans Logan:Hugh Jackman;Driss dans Intouchables:Omar Sy;OSS 117 dans Le Caire, nid d’espions:Jean Dujardin;Brice de Nice:Jean Dujardin;le commissaire Juve dans Fantômas en 1964:Louis de Funès;le père de famille dans Parasite:Song Kang-ho;le détective de Shutter Island:Leonardo DiCaprio;Ken dans Barbie en 2023:Ryan Gosling;Paul Atréides dans Dune en 2021:Timothée Chalamet;le héros de Seul au monde:Tom Hanks;le personnage principal de Joker en 2019:Joaquin Phoenix
+2|Qui a écrit « % » ?|La Peste:Albert Camus;Le Rouge et le Noir:Stendhal;Le Père Goriot:Honoré de Balzac;Germinal:Émile Zola;L’Écume des jours:Boris Vian;Bel-Ami:Guy de Maupassant;Les Fleurs du mal:Charles Baudelaire;Le Malade imaginaire:Molière;Le Cid:Pierre Corneille;Phèdre:Jean Racine;Les Liaisons dangereuses:Choderlos de Laclos;Voyage au bout de la nuit:Louis-Ferdinand Céline;L’Assommoir:Émile Zola;Notre-Dame de Paris:Victor Hugo;Le Comte de Monte-Cristo:Alexandre Dumas;Vingt mille lieues sous les mers:Jules Verne;Candide:Voltaire;Bonjour tristesse:Françoise Sagan;L’Amant:Marguerite Duras;La Place:Annie Ernaux;Une saison en enfer:Arthur Rimbaud;Madame Bovary:Gustave Flaubert;Du côté de chez Swann:Marcel Proust;La Princesse de Clèves:Madame de La Fayette;Le Deuxième Sexe:Simone de Beauvoir;La Promesse de l’aube:Romain Gary
+2|À quel écrivain doit-on « % » ?|Hamlet:William Shakespeare;1984:George Orwell;Cent ans de solitude:Gabriel García Márquez;Le Vieil Homme et la Mer:Ernest Hemingway;La Métamorphose:Franz Kafka;Crime et Châtiment:Fiodor Dostoïevski;Guerre et Paix:Léon Tolstoï;Dracula:Bram Stoker;Frankenstein:Mary Shelley;Orgueil et Préjugés:Jane Austen;Le Hobbit:J. R. R. Tolkien;Le Nom de la rose:Umberto Eco;Don Quichotte:Miguel de Cervantes;Le Portrait de Dorian Gray:Oscar Wilde;Moby Dick:Herman Melville;Oliver Twist:Charles Dickens;Fahrenheit 451:Ray Bradbury;Dune:Frank Herbert;Le Meilleur des mondes:Aldous Huxley;Le Parfum:Patrick Süskind;L’Odyssée (attribution traditionnelle):Homère;Alice au pays des merveilles:Lewis Carroll
+2|Qui a composé % ?|Les Quatre Saisons:Antonio Vivaldi;le ballet Le Lac des cygnes:Piotr Ilitch Tchaïkovski;le Boléro:Maurice Ravel;la Lettre à Élise:Ludwig van Beethoven;le ballet Le Sacre du printemps:Igor Stravinsky;la Symphonie du Nouveau Monde:Antonín Dvořák;Carmen:Georges Bizet;La Flûte enchantée:Wolfgang Amadeus Mozart;les Gymnopédies:Erik Satie;les Variations Goldberg:Jean-Sébastien Bach;La Traviata:Giuseppe Verdi;La Mer, trois esquisses symphoniques:Claude Debussy;La Bohème:Giacomo Puccini;la musique du film Interstellar:Hans Zimmer;le thème principal des Dents de la mer:John Williams;la musique du Bon, la Brute et le Truand:Ennio Morricone;le ballet Casse-Noisette:Piotr Ilitch Tchaïkovski
+3|En quelle année a eu lieu % ?|la prise de la Bastille:1789;le sacre de Napoléon Ier:1804;la bataille de Waterloo:1815;la bataille de Marignan:1515;la bataille d’Azincourt:1415;la bataille de Hastings:1066;la chute de Constantinople aux mains des Ottomans:1453;le premier voyage de Christophe Colomb vers les Amériques:1492;la signature de l’édit de Nantes:1598;la révocation de l’édit de Nantes:1685;le début de la Première Guerre mondiale:1914;la signature de l’armistice de Rethondes mettant fin aux combats de la Grande Guerre:1918;la signature du traité de Versailles après la Grande Guerre:1919;le débarquement allié en Normandie:1944;la création de l’ONU:1945;le premier pas humain sur la Lune:1969;la dissolution de l’URSS:1991;la réunification allemande:1990;la proclamation de la Première République française:1792;la proclamation de la Troisième République française:1870;la naissance de la Ve République:1958;la Commune de Paris:1871;la bataille de Verdun:1916;la bataille de Trafalgar:1805;le début de la guerre de Corée:1950;la crise des missiles de Cuba:1962;la catastrophe de Tchernobyl:1986;la mise en circulation des billets et pièces en euros:2002;la chute de Saïgon:1975;la signature du traité de Maastricht:1992
+3|Quel personnage historique % ?|a dirigé la France libre depuis Londres:Charles de Gaulle;a été assassiné à Sarajevo en juin 1914:François-Ferdinand d’Autriche;a été couronné empereur à Rome en 800:Charlemagne;a lancé la marche du sel en Inde:Mahatma Gandhi;a prononcé le discours « I Have a Dream »:Martin Luther King;a refusé de céder sa place dans un bus de Montgomery en 1955:Rosa Parks;a défendu la loi française sur l’IVG en 1974:Simone Veil;a été libéré de prison en 1990 après 27 ans de détention en Afrique du Sud:Nelson Mandela;a rédigé la Déclaration des droits de la femme et de la citoyenne:Olympe de Gouges;a été exécuté le 21 janvier 1793 à Paris:Louis XVI;a été tué aux ides de mars en 44 avant notre ère:Jules César;a remporté la bataille d’Austerlitz:Napoléon Ier;a été surnommé le Roi-Soleil:Louis XIV;a porté le projet du canal de Suez au XIXe siècle:Ferdinand de Lesseps;a été Premier ministre britannique pendant la bataille d’Angleterre:Winston Churchill;a fondé l’Empire mongol au début du XIIIe siècle:Gengis Khan;a été vaincu à Alésia:Vercingétorix;a été le premier président des États-Unis:George Washington;a découvert la tombe de Toutânkhamon en 1922:Howard Carter;a été la dernière reine de France avant l’abolition de la monarchie en 1792:Marie-Antoinette
+3|Quel peuple ou quelle civilisation associe-t-on % ?|au Machu Picchu:Les Incas;à la construction des pyramides de Gizeh:Les Égyptiens;à la cité de Tenochtitlan:Les Aztèques;au Colisée:Les Romains;aux jardins de Babylone dans la tradition antique:Les Babyloniens;aux grands temples d’Angkor:Les Khmers;à la cité de Chichén Itzá:Les Mayas;aux premières cités de Sumer:Les Sumériens;à la cité de Pétra à son apogée caravanière:Les Nabatéens;aux raids en drakkar sur la Seine:Les Vikings
+4|Dans quel pays ferais-tu escale pour visiter % ?|Kyoto:Japon;Marrakech:Maroc;Porto:Portugal;Göteborg:Suède;Tbilissi:Géorgie;Séville:Espagne;Naples:Italie;Cracovie:Pologne;Bruges:Belgique;Munich:Allemagne;Bâle:Suisse;Salzbourg:Autriche;Rotterdam:Pays-Bas;Héraklion:Grèce;Dubrovnik:Croatie;Izmir:Turquie;Hanoï:Vietnam;Busan:Corée du Sud;Chiang Mai:Thaïlande;Bali:Indonésie;Goa:Inde;Shanghai:Chine;Auckland:Nouvelle-Zélande;Melbourne:Australie;Toronto:Canada;Cancún:Mexique;Ushuaïa:Argentine;Valparaíso:Chili;Medellín:Colombie;Cusco:Pérou;Recife:Brésil;Alexandrie, sur la côte méditerranéenne:Égypte;Sousse:Tunisie;Oran:Algérie;Saint-Louis, à l’embouchure du fleuve Sénégal:Sénégal;Mombasa:Kenya;Durban:Afrique du Sud;Zanzibar:Tanzanie;Lagos, sur le golfe de Guinée:Nigeria;Kumasi:Ghana;Anvers:Belgique;Bologne:Italie;Grenade en Andalousie:Espagne;Istanbul:Turquie
+4|Quel cours d’eau traverse % ?|Lyon et Avignon:Rhône;Paris et Rouen:Seine;Bordeaux:Garonne;Nantes et Orléans:Loire;Londres:Tamise;Rome:Tibre;Lisbonne:Tage;Porto:Douro;Florence:Arno;Dublin:Liffey;Cologne:Rhin;Prague:Vltava;Budapest et Vienne:Danube;Varsovie:Vistule;Berlin, près de l’île aux Musées:Spree;Moscou, au pied du Kremlin:Moskova;Le Caire:Nil;Bagdad:Tigre;Bangkok:Chao Phraya;La Nouvelle-Orléans:Mississippi;Séoul:Han;Toulouse:Garonne;Strasbourg, dans la Petite France:Ill
+4|Quel numéro de département correspond % ?|à l’Essonne:91;au Val-de-Marne:94;à la Seine-Saint-Denis:93;aux Yvelines:78;au Val-d’Oise:95;aux Hauts-de-Seine:92;à la Seine-et-Marne:77;au Nord:59;au Pas-de-Calais:62;aux Bouches-du-Rhône:13;aux Alpes-Maritimes:06;à la Gironde:33;à la Haute-Garonne:31;à l’Hérault:34;au Finistère:29;à la Loire-Atlantique:44;au Bas-Rhin:67;à l’Isère:38;au Var:83;à la Seine-Maritime:76;à la Côte-d’Or:21;au Calvados:14
+5|Quel élément chimique a pour symbole % ?|H:Hydrogène;He:Hélium;Li:Lithium;Be:Béryllium;B:Bore;C:Carbone;N:Azote;O:Oxygène;F:Fluor;Ne:Néon;Na:Sodium;Mg:Magnésium;Al:Aluminium;Si:Silicium;P:Phosphore;S:Soufre;Cl:Chlore;Ar:Argon;K:Potassium;Ca:Calcium;Ti:Titane;Cr:Chrome;Mn:Manganèse;Fe:Fer;Co:Cobalt;Ni:Nickel;Cu:Cuivre;Zn:Zinc;Br:Brome;Ag:Argent;Sn:Étain;I:Iode;Xe:Xénon;W:Tungstène;Pt:Platine;Au:Or;Hg:Mercure;Pb:Plomb;U:Uranium;Pu:Plutonium
+5|Quelle unité du SI permet de mesurer % ?|une fréquence:Hertz;une force:Newton;une énergie:Joule;une puissance:Watt;une pression:Pascal;une résistance électrique:Ohm;une différence de potentiel électrique:Volt;une intensité électrique:Ampère;une charge électrique:Coulomb;une capacité électrique:Farad;un flux magnétique:Weber;une inductance:Henry;une température thermodynamique absolue:Kelvin;une quantité de matière:Mole;une activité radioactive:Becquerel;une intensité lumineuse:Candela;un flux lumineux:Lumen;un éclairement lumineux:Lux;une masse dans l’unité de base du SI:Kilogramme;une durée dans l’unité de base du SI:Seconde
+5|Quel terme désigne % ?|le passage direct du solide au gaz:Sublimation;le passage d’un liquide à un solide:Solidification;le passage du solide au liquide:Fusion;le passage d’un gaz à un liquide:Liquéfaction;la séparation de la lumière blanche en couleurs par un prisme:Dispersion;le changement de direction d’une onde en passant entre deux milieux:Réfraction;le renvoi d’une onde sur une surface:Réflexion;la séparation de deux liquides grâce à leurs températures d’ébullition:Distillation;la décomposition de l’eau par courant électrique:Électrolyse;la division d’un noyau lourd en noyaux plus légers:Fission nucléaire;la fabrication de matière organique à partir de lumière et de CO₂ chez les plantes:Photosynthèse;la diffusion du solvant à travers une membrane semi-perméable:Osmose;la tendance d’un corps à conserver sa vitesse sans force résultante:Inertie;la propagation de chaleur par déplacement d’un fluide:Convection;la transformation d’une chenille en papillon:Métamorphose;une réaction qui dégage de la chaleur:Réaction exothermique
+6|Quel pays a remporté la Coupe du monde masculine de football en % ?|1930:Uruguay;1934:Italie;1938:Italie;1950:Uruguay;1954:Allemagne de l’Ouest;1958:Brésil;1962:Brésil;1966:Angleterre;1970:Brésil;1974:Allemagne de l’Ouest;1978:Argentine;1982:Italie;1986:Argentine;1990:Allemagne de l’Ouest;1994:Brésil;1998:France;2002:Brésil;2006:Italie;2010:Espagne;2018:France;2022:Argentine
+6|Quelle discipline a rendu célèbre % ?|Teddy Riner:Judo;Tony Parker:Basketball;Sébastien Loeb:Rallye;Martin Fourcade:Biathlon;Simone Biles:Gymnastique artistique;Clarisse Agbégnénou:Judo;Antoine Dupont:Rugby;Usain Bolt:Sprint;Michael Phelps:Natation;Tadej Pogačar:Cyclisme sur route;Léon Marchand:Natation;Kylian Mbappé:Football;Serena Williams:Tennis;Tiger Woods:Golf;Lewis Hamilton:Formule 1;Valentino Rossi:Vitesse moto;Tony Hawk:Skateboard;Nikola Karabatic:Handball;Earvin Ngapeth:Volley-ball;Laura Flessel:Escrime;Renaud Lavillenie:Saut à la perche;Alain Bernard:Natation;Simone Manuel:Natation;Rafael Nadal:Tennis;Eliud Kipchoge:Course de fond;Shaun White aux Jeux olympiques d’hiver:Snowboard;Félix Lebrun:Tennis de table;LeBron James:Basketball;Mikaela Shiffrin:Ski alpin;Manny Pacquiao:Boxe anglaise;Kévin Mayer:Décathlon
+6|Dans quel sport utilise-t-on l’expression « % » ?|ace sur deuxième balle:Tennis;birdie:Golf;ippon:Judo;hors-jeu sur un centre au second poteau:Football;essai transformé:Rugby;trois lancers francs:Basketball;but en cage vide sur la glace:Hockey sur glace;touchdown:Football américain;home run:Baseball;saut de cheval:Gymnastique;maillot à pois du Tour de France:Cyclisme;albatros sur un par 5:Golf;pole position à Monza en Grand Prix de F1:Formule 1;break au service à Roland-Garros:Tennis;grand départ du peloton:Cyclisme;saut d’obstacles à cheval:Équitation;triple axel:Patinage artistique;smash de volant:Badminton;strike avec dix quilles:Bowling;flèche en pleine cible avec un arc:Tir à l’arc
+6|Quelle ville a accueilli les Jeux olympiques d’été de % ?|1896:Athènes;1924:Paris;1936:Berlin;1948:Londres;1952:Helsinki;1956 (hors équitation):Melbourne;1960:Rome;1964:Tokyo;1968:Mexico;1972:Munich;1976:Montréal;1980:Moscou;1984:Los Angeles;1988:Séoul;1992:Barcelone;1996:Atlanta;2000:Sydney;2004:Athènes;2008:Pékin;2012:Londres;2016:Rio de Janeiro;2020 (disputés en 2021):Tokyo;2024:Paris
+7|Quel animal est le petit % ?|de la chèvre:Chevreau;du mouton:Agneau;de la vache:Veau;du cheval:Poulain;du sanglier:Marcassin;du lièvre:Levraut;du lapin:Lapereau;de la poule:Poussin;du canard:Caneton;de l’oie:Oison;de la biche:Faon;du loup:Louveteau;du renard:Renardeau;de l’ours:Ourson;du lion:Lionceau;de l’éléphant:Éléphanteau;de la girafe:Girafon;du chameau:Chamelon;de l’âne:Ânon;de la baleine:Baleineau;du cygne:Cygneau;du pigeon:Pigeonneau;de l’aigle:Aiglon;de la dinde:Dindonneau
+7|Quel arbre ou arbuste produit % ?|des glands:Chêne;des faines:Hêtre;des marrons d’Inde:Marronnier d’Inde;des châtaignes:Châtaignier;des olives:Olivier;des noix de coco:Cocotier;des dattes:Dattier;des pistaches:Pistachier;des noix de cajou:Anacardier;des noisettes:Noisetier;des amandes:Amandier;des figues:Figuier;des coings:Cognassier;des kakis:Plaqueminier;des prunelles:Prunellier;des pignons de pin:Pin;des avocats:Avocatier;des litchis:Litchi;des mangues:Manguier;des noix de Grenoble:Noyer
+7|À quel groupe appartient % ?|le dauphin:Mammifères;la chauve-souris:Mammifères;le manchot empereur:Oiseaux;le crocodile du Nil:Reptiles;la salamandre tachetée:Amphibiens;la grenouille verte:Amphibiens;le triton crêté:Amphibiens;le python royal:Reptiles;le gecko léopard:Reptiles;la tortue luth:Reptiles;le requin blanc:Poissons cartilagineux;la raie manta:Poissons cartilagineux;la pieuvre:Mollusques;le calmar:Mollusques;la moule:Mollusques;la limace:Mollusques;la crevette:Crustacés;le crabe:Crustacés;le cloporte:Crustacés;le scorpion:Arachnides;la tique:Arachnides;la mygale:Arachnides;la libellule:Insectes;le frelon:Insectes;le puceron:Insectes;le papillon monarque:Insectes;le kiwi de Nouvelle-Zélande (animal):Oiseaux;le casoar:Oiseaux;le cachalot:Mammifères;le pangolin:Mammifères
+7|Quel terme correspond à cette description — % ?|Végétation de mousses et de lichens sur un sol souvent gelé en profondeur:Toundra;Forêt boréale dominée par les conifères:Taïga;Forêt littorale tropicale de palétuviers:Mangrove;Prairie tropicale parsemée d’arbres:Savane;Milieu humide où la matière végétale s’accumule sous forme de tourbe:Tourbière;Vaste prairie semi-aride d’Eurasie:Steppe;Île corallienne en anneau autour d’un lagon:Atoll;Bras de mer profond creusé par un glacier:Fjord;Embouchure où le fleuve se divise en plusieurs bras sur ses dépôts:Delta
+`;
+{
+ const norm=t=>t.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
+ const prompts=new Set(deck.flat().map(q=>norm(q.split("|")[0])));
+ const existing=deck.map(bank=>bank.map(q=>q.split("|").slice(0,2).map(norm)));
+ for(const row of facts14.trim().split("\n")){
+  const [category,template,pairs]=row.split("|"), bank=deck[+category];
+  const facts=pairs.split(";").map(pair=>pair.split(":").map(v=>v.trim()));
+  const answers=[...new Set(facts.map(v=>v[1]))];
+  for(const [j,[hint,answer]] of facts.entries()){
+   const prompt=template.replace("%",hint),key=norm(prompt);
+   if(prompts.has(key)|| (norm(hint).length>=4 && existing[category].some(([q,a])=>q.includes(norm(hint))&&a===norm(answer))))continue;
+   const opts=answers.filter(v=>v!==answer);
+   const line=[prompt,answer,...[0,1,2].map(n=>opts[(j*7+n)%opts.length])].join("|");
+   bank.push(line);prompts.add(key);family14.set(line,template);
+  }
+ }
+}
+const memory14="cc14.prompts";
+try{
+ if(typeof localStorage!=="undefined"){
+  const old=JSON.parse(localStorage.getItem(memory14)||"[]");
+  if(Array.isArray(old))recentPrompts.push(...old.slice(-200).filter(v=>typeof v==="string"));
+ }
+}catch{}
+function question12(s,bank){
+ const recent=(s.pool.seen??=[]),used=new Set(recent),prior=new Set(recentPrompts);
+ const families=recent.slice(-4).map(q=>family14.get(q)||q.slice(0,20));
+ const answers=recent.slice(-10).map(q=>q.split("|")[1]);
+ const rest=bank.filter(x=>!used.has(x));
+ const fresh=rest.filter(q=>!prior.has(q.split("|")[0]));
+ const choices=fresh.length?fresh:rest;
+ const varied=choices.filter(q=>!families.includes(family14.get(q)||q.slice(0,20))&&!answers.includes(q.split("|")[1]));
+ const pick=varied.length?varied:choices;
+ const line=pick.length?pick[rand(pick.length)]:bank.reduce((a,b)=>recent.indexOf(a)<recent.indexOf(b)?a:b);
+ const i=recent.indexOf(line);if(i>=0)recent.splice(i,1);
+ recent.push(line);
+ recentPrompts.push(line.split("|")[0]);if(recentPrompts.length>200)recentPrompts.shift();
+ try{if(typeof localStorage!=="undefined")localStorage.setItem(memory14,JSON.stringify(recentPrompts))}catch{}
+ return line;
 }
 function openBar(s, now) {
   if (s.variant !== 4 || s.turn % s.ps.length || !s.ps.some((p) => !p.bot))
@@ -908,10 +987,11 @@ function settleBar(s, now) {
 function fresh() {
   return {
     phase: "lobby",
-    map: 3,
+    map: 0,
     variant: 0,
     level: 1,
     game: 0,
+    circuit:0,
     format: 0,
     ps: [],
     turn: 0,
@@ -1051,10 +1131,10 @@ function step(s, i, a, x, now = Date.now()) {
     if (a === "config") {
       check(
         x &&
-          Object.hasOwn({ variant: 5, level: 3, game: gameList.length, format: 4 }, x.k) &&
+          Object.hasOwn({ variant: 5, level: 3, circuit:3, game: gameList.length, format: 4 }, x.k) &&
           Number.isInteger(x.v) &&
           x.v >= 0 &&
-          x.v < { variant: 5, level: 3, game: gameList.length, format: 4 }[x.k],
+          x.v < { variant: 5, level: 3, circuit:3, game: gameList.length, format: 4 }[x.k],
       );
       s[x.k] = x.v;
       if (x.k === "variant") s.level = x.v === 1 ? 2 : 1;
@@ -1092,6 +1172,16 @@ function step(s, i, a, x, now = Date.now()) {
     s.until = null;
     s.confirmed = null;
     delete s.shot;
+    if((s.turn+1)%N===0 && s.variant!==2 && !s.round?.festival && ps.some(u=>!u.bot)){
+      const cycle=cycle15;
+      const game=cycle[Math.floor(s.turn/N)%cycle.length];
+      s.phase="lineup";s.pause=s.since=now;
+      s.round={festival:true,game,track:((s.circuit||0)+Math.floor(s.turn/N/cycle.length))%3,category:-1,format:0,ids:ps.map((_,j)=>j),teams:ps.map((_,j)=>j),ready:ps.flatMap((u,j)=>u.bot?[j]:[])};
+      s.event="";s.item=null;delete s.verdict;delete s.quiz;delete s.task;
+      return;
+    }
+    delete s.round;
+    delete s.journey17;
     s.turn++;
     s.phase = s.turn % N === 0 && now >= s.end ? "end" : "board";
     s.item = null;
@@ -1258,10 +1348,26 @@ function step(s, i, a, x, now = Date.now()) {
       return;
     }
     check(a === "roll");
+    const special=x==="surge17",precise=x!=null&&!special;
+    if(special)check(canSurge17(s,p));
+    if(precise){
+      check(s.map===0 && s.item==null && Number.isInteger(x) && x>=1 && x<=6 && p.g>=3);
+      p.g-=3;
+    }
     s.behind = ps.flatMap((u, j) => (ps.some((v) => v.pts > u.pts) ? [j] : []));
     s.origin = p.pos;
-    s.d = 1 + rand(s.item === 9 ? 3 : 6);
-    s.event = "Dé " + s.d + " • ";
+    s.d = precise ? x : 1 + rand(s.item === 9 || (special&&s.map===3) ? 3 : 6);
+    s.event = (precise?"Pilotage −3 or • Dé ":"Dé ") + s.d + " • ";
+    if(special){
+      const [name,,fee]=festivals17[s.map];
+      p.g-=fee;
+      s.journey17=s.map;
+      const extra=s.map===1&&s.d>=4?50:s.map===2?20:0;
+      p.pts+=extra;
+      if(s.map===3)p.g+=s.d;
+      p.bestScore=Math.max(p.bestScore||0,p.pts);
+      s.event+=name+" · "+(fee?"−"+fee+" or · ":"")+["+2 pas",extra?"+50 pts":"Mise perdue","+20 pts · Thème libre","+"+s.d+" or"][s.map]+" • ";
+    }
     if (s.hexNote) s.event += s.hexNote + " • ";
     if (p.id === 14 && p.g<10) {
       p.g++;
@@ -1278,10 +1384,21 @@ function step(s, i, a, x, now = Date.now()) {
       s.event += items[s.item][0] + " +" + bonus + " pts • ";
     }
     s.rollNote = s.event;
-    move(s.d, 0);
+    move(s.d+(s.journey17===0?2:0), 0);
     return;
   }
   if (f === "fork") {
+    if(a==="capture"){
+      check(s.map===0 && p.pos>=1 && p.pos<=6 && p.g>=2 && s.bases?.[p.pos]!==i);
+      p.g-=2;
+      (s.bases??={})[p.pos]=i;
+      s.event+=" • Station capturée";
+      if(!p.empire && Object.values(s.bases).filter(id=>id===i).length>=3){
+        p.empire=true;p.pts+=120;p.bestScore=Math.max(p.bestScore||0,p.pts);
+        s.event+=" • Constellation +120 pts";
+      }
+      return;
+    }
     check(a === "lane" && (x === 0 || x === 1));
     s.origin = p.pos;
     s.event = "Vers " + lanes(s)[x].title + " • ";
@@ -1313,6 +1430,11 @@ function step(s, i, a, x, now = Date.now()) {
           }
         });
     if (routes[s.map][p.pos] === 11) {
+      const owner=s.bases?.[p.pos];
+      if(s.map===0 && owner!=null && owner!==i){
+        const tax=Math.min(p.g,2);
+        p.g-=tax;ps[owner].g+=tax;s.event+="Péage "+tax+" or → "+ps[owner].n+" • ";
+      }
       s.left = Math.max(1, n - s.path.length);
       s.event += worlds[s.map].nodes[p.pos].name;
       phase("fork");
@@ -1373,6 +1495,10 @@ function step(s, i, a, x, now = Date.now()) {
         s.event += "· série brisée";
       }
       c = rand(6);
+    }
+    if(s.journey17===2){c=10;s.event+=" • Pass VIP · thème libre";}
+    if(blitz13(s) && c<6){
+      c=7;s.event+=" • Tempête orbitale → Duel ";
     }
     // A quiz-only component must always have a chance to trigger.
     if ((c===6||c===7) && s.item>=13 && s.item<40 && [3,6].includes((s.item-13)%9)) c=10;
@@ -1545,6 +1671,7 @@ function botAction(s, now = Date.now()) {
       if (p.g >= 3 && !p.fizz) opts.push(5);
       return act("zinc", { k: opts[rand(opts.length)], j });
     }
+    if(canSurge17(s,p)&&(s.map===3?p.g<5:rand(3)!==0))return act("roll","surge17");
     let k = rank(p.id),
       legend = !offer(s, p, 5).points && !p.legend;
     if (s.item == null) {
@@ -1578,7 +1705,15 @@ function botAction(s, now = Date.now()) {
     }
     return act("roll");
   }
-  if (f === "fork") return act("lane", rand(lanes(s).length));
+  if(f==="fork"){
+    if(!s.map && p.g>=2 && s.bases?.[p.pos]!==i && (p.rate>=60||rand(2)))return act("capture");
+    const opts=lanes(s);
+    if(!s.map && p.rate>=60){
+      const cost=o=>{const id=s.bases?.[worlds[0].nodes.findIndex(n=>n.name===o.title)];return id==null?0:id===i?1:2};
+      if(cost(opts[0])!==cost(opts[1]))return act("lane",cost(opts[0])<cost(opts[1])?0:1);
+    }
+    return act("lane",rand(opts.length));
+  }
   if (f === "brief" || f === "consent") return act("ready");
   if (f === "launch") return act("launch");
   if (f === "choose")
@@ -1711,7 +1846,7 @@ function reward(s, now, f, u, win, tie = false) {
     u.st
   );
 }
-module.exports = {
+module.exports = {canSurge17,surge17,festivals17,gems14,lava14,
   recipe12, affinity12, attuned12,
   offer,
   outfit,

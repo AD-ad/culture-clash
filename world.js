@@ -168,7 +168,9 @@ function valley(e, w) {
     nodes = worlds[w].nodes;
   let sun = sc.children.find((o) => o.isDirectionalLight);
   sun.position.set(-32, 56, 25);
-  sun.intensity = 2.05;
+  sun.intensity = w===2?1.52:2.05;
+  if(w===2)sun.color.setHex(0xa5afff);
+  if(w===1)sun.color.setHex(0xffdfbc);
   sun.shadow.normalBias = 0.055;
   Object.assign(sun.shadow.camera, {
     left: -68,
@@ -179,13 +181,13 @@ function valley(e, w) {
   });
   sun.shadow.camera.updateProjectionMatrix();
   sc.children.find((o) => o.isHemisphereLight).intensity = 1.86;
-  let sky = [0x291e60, 0xff8753, 0xdd7c92, 0xbaedff][w];
+  let sky = [0x291e60, 0xff6835, 0x302452, 0x85e2ff][w];
   sc.background = new V.Color(sky);
   const canopy = new V.SphereGeometry(290, 32, 16);
   const colors = [],
     vtx = canopy.attributes.position;
   const horizon = new V.Color(sky),
-    top = new V.Color([0x040513, 0x621647, 0x181044, 0x1675ed][w]);
+    top = new V.Color([0x040513, 0x260d31, 0x090828, 0x0182da][w]);
   for (let i = 0; i < vtx.count; i++) {
     const c = horizon
       .clone()
@@ -209,11 +211,12 @@ function valley(e, w) {
     0.65,
   );
   rim.position.set(45, 21, -45);
+  if(w===2)rim.intensity=1.5;
   sc.add(rim);
   sc.fog = new V.Fog(sky, 25, 103);
   cam.far = 450;
   cam.updateProjectionMatrix();
-  const ground = ["#7868af", "#784347", "#647998", "#81c850"][w],
+  const ground = ["#7868af", "#472843", "#434366", "#71d36c"][w],
     rock = ["#514984", "#52323b", "#424570", "#a76a43"][w],
     sea = ["#403566", "#ff6529", "#3a6693", "#29c4d2"][w];
   const n12 = window.FastNoiseLite ? new window.FastNoiseLite(173+w) : null;
@@ -227,12 +230,13 @@ function valley(e, w) {
   let places = nodes.map((n) => {
     let x = (n.x - 13) * 4,
       z = (n.y - 9) * 4;
-    return new V.Vector3(x, H(x, z) + 0.94, z);
+    return new V.Vector3(x, w===0?3+1.6*Math.sin(.12*x+.04*z)+1.4*Math.cos(.16*z):H(x, z) + 0.94, z);
   });
   vista12(sc,dome,w,diceSeed(151+w),time,sky);
+  const orbit=w===0?orbit13(sc,places,time,R,dome):district14(sc,w,box,diceSeed(407+w),H,distRoute);
   const lx=[-43,23,9,-3][w], lz=[-49,-52,-48,-48][w];
-  skyline12(box,w,lx,lz);
-  for (let i = 0; i < 65; i++) {
+  if(w)skyline12(box,w,lx,lz);
+  for (let i = 0; i < (w?65:0); i++) {
     let a=i*TA/65,d=72+R()*25,x=Math.sin(a)*d,z=Math.cos(a)*d;
     if(Math.hypot(x-lx,z-lz)<18) continue;
     if(!w){
@@ -290,7 +294,7 @@ function valley(e, w) {
   function cottage(x, y, z, q) {
     const roof = w===2?"#293667":["#ce3931", "#208792", "#ee7336"][q % 3];
     box(x, y - 1, z, 5, 3, 4.7, "#6d4c45");
-    box(x, y + 1.9, z, 4.8, 3.8, 4.3, "#ffdea0");
+    box(x, y + 1.9, z, 4.8, 3.8, 4.3, "#ecc097");
     for (let u of [-2.32, 2.32])
       for (let v of [-2.1, 2.1])
         box(x + u, y + 1.9, z + v, 0.29, 4, 0.29, "#673521");
@@ -354,11 +358,22 @@ function valley(e, w) {
     gap = (x, z) =>
       Math.abs(x + 17 + Math.sin(z * 0.145) * 4) < (w===1?5.8:3.55) ||
       Math.abs(x - 22 + Math.cos(z * 0.173) * 4) < 2.7;
-  for (let x = -58; x < 59; x += 2)
+  const decor16=[],rng16=diceSeed(109+w);
+  for(const pt of places){
+    for(let n=0;n<12;n++){
+      const a=rng16()*TA,x=pt.x+Math.sin(a)*6.8,z=pt.z+Math.cos(a)*6.8;
+      if(distRoute(x,z)<29||Math.hypot(x-places[0].x,z-places[0].z)<8||decor16.some(([u,,v])=>Math.hypot(u-x,v-z)<13)||w&&gap(x,z))continue;
+      decor16.push([x,w?H(x,z)-.51:pt.y-2,z,w?.19+rng16()*.07:.17+rng16()*.085,-a]);break
+    }
+  }
+  const moving16=landscape16(sc,w,decor16);
+  for (let x = w?-58:60; x < 59; x += 2)
     for (let z = -42; z < 43; z += 2) {
       let y = Math.floor(H(x, z) * 2) / 2,
         d = distRoute(x, z);
       if (
+        (w===3&&d>21+7*Math.sin(x*.41+z*.23)) ||
+        (w===1&&d>20&&Math.sin(.19*x+z*.31)>.67) ||
         (w===1 && d>14 && Math.abs(x+z*1.1 + 16 * Math.sin(z*.14))<5) ||
         gap(x, z) ||
         Math.abs(z) > 37 + Math.sin(x * 0.2) * 4 ||
@@ -371,7 +386,12 @@ function valley(e, w) {
         Math.max(0,H(x+2,z)-y)+Math.max(0,H(x-2,z)-y)+
         Math.max(0,H(x,z+2)-y)+Math.max(0,H(x,z-2)-y)));
       box(x, (y - 3.04) / 2, z, 2, y + 2.16, 2, rock, 59, 0.8 + R() * 0.24);
-      box(x, y - 0.22, z, 2, 0.44, 2, ground, 55, .91 + R() * .24 - shade);
+      box(x, y - 0.22, z, 2, 0.44, 2, w===3&&d>13?"#ffd585":w===1&&d>16?"#8e3434":ground, 55, .91 + R() * .24 - shade);
+      if(w===2&&d>7&&d<14&&((x*9+z*13)%26===0)){
+       box(x,y+1.5,z,.16,3,.16,"#181531");box(x,y+3,z,.56,.81,.56,"#ffe596");
+       box(x,y+3.49,z,.75,.19,.75,"#201937");continue
+      }
+      if(w===3&&d>12&&((x*7+z*13)%22===0)){palm17(box,x,y,z,3+R()*2);continue}
       if (d < 6 || Math.hypot(x + 44, z - 12) < 6.7) continue;
       if (Math.hypot(x - places[0].x, z - places[0].z) < 15) {
         if (w === 3)
@@ -397,7 +417,7 @@ function valley(e, w) {
       const ahead=(x-p0.x)*(lx-p0.x)+(z-p0.z)*(lz-p0.z);
       if(ahead>0 && Math.abs((x-p0.x)*(lz-p0.z)-(z-p0.z)*(lx-p0.x))<345 && q>.84) q=.47;
       if (
-        w >= 2 &&
+        w === 2 &&
         (ahead<0 || Math.abs((x-p0.x)*(lz-p0.z)-(z-p0.z)*(lx-p0.x))>435) &&
         d > 55 &&
         d < 105 &&
@@ -415,7 +435,7 @@ function valley(e, w) {
         if (w < 2) {
           box(x, y + 1, z, 1.5, 2.5, 1.5, rock);
           box(x, y + 2.6, z, 0.82, 1, 0.82, w ? "#f95623" : "#bd9fff");
-        } else (R() > 0.55 ? tree : pine)(x, y, z, 3 + R() * 4.6);
+        } else if(w===3)palm17(box,x,y,z,4);else (R() > 0.55 ? tree : pine)(x, y, z, 3 + R() * 4.6);
       } else if (q < 0.18) {
         box(x, y + 0.28, z, 0.97, 0.56, 0.82, "#a4a69e");
         box(x + 0.42, y + 0.16, z + 0.35, 0.61, 0.32, 0.6, "#cbcab7");
@@ -445,7 +465,7 @@ function valley(e, w) {
     sc.add(flowers);
   }
   // Porte de la mine, lampes et contreforts près du village
-  let X = distRoute(-44, 12) > 100 ? -44 : -62,
+  if(w){let X = distRoute(-44, 12) > 100 ? -44 : -62,
     Z = 12,
     Y = H(X, Z);
   for (let l = 0; l < 7; l++) {
@@ -470,12 +490,13 @@ function valley(e, w) {
   }
   box(X, Y + 5, Z + 3.3, 6.3, 0.89, 0.86, "#ab6232");
   box(X, Y + 6, Z + 3.29, 5, 1.33, 0.75, ground);
+  }
   for (let [i, j] of worlds[w].edges) {
     let a = places[i],
       b = places[j],
       v = a.clone().sub(b),
       yaw = Math.atan2(v.x, v.z),
-      bridge = gap((a.x + b.x) / 2, (a.z + b.z) / 2);
+      bridge = w && gap((a.x + b.x) / 2, (a.z + b.z) / 2);
     for (let t = 0; t < 10; t++) {
       let p = a.clone().lerp(b, (t + 0.5) / 10),
         dx = Math.sin(yaw),
@@ -491,7 +512,7 @@ function valley(e, w) {
         pt(1.28, half),
         pt(1.28, -half),
         pt(-1.28, -half),
-        bridge ? "#ac6238" : "#f6ce8e",
+        w===0?(t%3===0?"#89faff":"#484597"):bridge ? "#ac6238" : "#f6ce8e",
         0.82 + R() * 0.19,
       );
       if (bridge)
@@ -509,8 +530,8 @@ function valley(e, w) {
   places.forEach((p, i) => {
     let { x, y, z } = p,
       k = nodes[i].v;
-    if (!gap(x, z)) box(x, y - 0.88, z, 2.51, 1.43, 2.51, rock);
-    box(x, y - 0.58, z, 2.76, 0.94, 2.76, "#643e39");
+    if (w&&!gap(x, z)) box(x, y - 0.88, z, 2.51, 1.43, 2.51, rock);
+    box(x, y - 0.58, z, 2.76, 0.94, 2.76, w?"#643e39":"#25214c");
     box(x, y - 0.38, z, 2.88, 0.5, 2.88, tileColor[k]);
     box(x, y - 0.096, z, 2.75, 0.18, 2.75, "#fff0c4");
     tiles[k].push(new V.Matrix4().makeTranslation(x, y + 0.028, z));
@@ -569,13 +590,13 @@ function valley(e, w) {
         "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-3.1,range11+1.15,vViewPosition.z))*(1.-smoothstep(2.95,4.7,vViewPosition.y))*(1.-smoothstep(2.2,4.2,abs(vViewPosition.x)));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
       );
   };
-  return { places, time, cut, orient, dome };
+  return { places, time, cut, orient, dome, orbit:t=>{moving16(t);orbit?.(t)} };
 }
 function board3(home = false, rolling = false, throwing = false) {
   let el = $("#map");
   if (!V || !el) return false;
   let e,
-    w = home ? 3 : s.map;
+    w = home ? 0 : s.map;
   try {
     e = engine(el, w);
   } catch {
@@ -583,7 +604,7 @@ function board3(home = false, rolling = false, throwing = false) {
   }
   active3D = e;
   let { scene3: sc, cam, on, loop } = e,
-    { places, time, cut, orient, dome } = valley(e, w),
+    { places, time, cut, orient, dome, orbit } = valley(e, w),
     ps = home ? [{ pos: 0, id: 0, n: "Atlas", look: [8] }] : s.ps,
     j = home ? 0 : s.turn % ps.length,
     p = ps[j],
@@ -592,6 +613,7 @@ function board3(home = false, rolling = false, throwing = false) {
     let q = places[worlds[w].nodes[i].ways[0]].clone().sub(places[i]);
     return Math.atan2(q.x, q.z);
   };
+  const skyShow17=spectacle17(sc,w,places[w===2?0:pos],rot(w===2?0:pos),!home&&surge17(s));
   let team = ps.map((u, i) => {
     let f = figure(sc, u);
     f.position.copy(places[i === j ? pos : u.pos]);
@@ -638,7 +660,7 @@ function board3(home = false, rolling = false, throwing = false) {
   }
   let f = team[j],
     yaw = rot(pos),
-    pitch = 0.28,
+    pitch = w===2?.285:.255,
     radius = 10.6,
     wide = false,
     drag = false,
@@ -672,6 +694,7 @@ function board3(home = false, rolling = false, throwing = false) {
     yaw = Math.atan2(z.x, z.z);
     pan.copy(z).multiplyScalar(0.42);
   }
+  let surveyAspect=0;
   let zoom = (d) => {
     radius = Math.min(285, Math.max(5, radius * Math.exp(d * 0.16)));
   };
@@ -734,7 +757,7 @@ function board3(home = false, rolling = false, throwing = false) {
         if (wide) return $("#locate").click();
         el.closest(".stage")?.classList.add("survey");
         $("#reset").textContent = "Retour";
-        wide = true;
+        wide = true;surveyAspect=0;
         pitch = 1.51;
         yaw = Pi;
         radius = Math.max(100, Math.min(285, 125 / cam.aspect));
@@ -746,7 +769,7 @@ function board3(home = false, rolling = false, throwing = false) {
         wide = false;
         easeRadius=null;
         manual = false;
-        pitch = 0.28;
+        pitch = w===2?.285:.255;
         yaw = rot(pos);
         radius = 10.6;
         pan.set(0, 0, 0);
@@ -761,11 +784,11 @@ function board3(home = false, rolling = false, throwing = false) {
   const pins = [];
   if (!home && !rolling) {
     for (const [i, n] of worlds[w].nodes.entries()) {
-      if (n.v < 12 && i !== 0) continue;
+      if (n.v < 12 && i !== 0 && (w || i>6)) continue;
       const pin = document.createElement("span");
       pin.className = "mapPin";
       pin.textContent =
-        i === 0 ? "Départ +45 pts · +2 or" : i === 7 ? "Balise" : names[n.v];
+        !w&&i>0&&i<7?n.name+(s.bases?.[i]!=null?" · "+ps[s.bases[i]].n:""):i === 0 ? "Départ +45 pts · +2 or" : i === 7 ? "Balise" : names[n.v];
       el.parentElement.append(pin);
       pins.push({ pin, point: places[i], v: new V.Vector3() });
     }
@@ -805,10 +828,11 @@ function board3(home = false, rolling = false, throwing = false) {
   if (!home && !rolling && !fork) {
     let path = trace(w, pos, s.item === 9 ? 3 : 6);
     path.forEach((v, i) => {
+      if(i>=3)return;
       let b = places[v];
       badge11(
         sc,
-        String(i + 1) + " · " + names[routes[w][v]],
+        String(i + 1) + " · " + (blitz13(s)&&routes[w][v]<6?"Duel":names[routes[w][v]]),
         b.x + Math.cos(yaw) * (i % 2 ? 2.43 : -2.43),
         b.y + 1.16,
         b.z - Math.sin(yaw) * (i % 2 ? 2.43 : -2.43),
@@ -831,7 +855,7 @@ function board3(home = false, rolling = false, throwing = false) {
       icon.rotateZ(0.18 * Math.sin(t * 5));
     }
     for (const mark of landmarks) mark(t, wide, throwing && t < 2.35);
-    orient(yaw);
+    orbit?.(noMotion?0:t);orient(yaw);
     dome.position.copy(cam.position);
     time.value = now * .001;
     if (toss) {
@@ -869,7 +893,8 @@ function board3(home = false, rolling = false, throwing = false) {
           yaw += Math.atan2(Math.sin(ang - yaw), Math.cos(ang - yaw)) * (1-Math.exp(-dt*9));
       }
     }
-    team.forEach((m, i) => m.userData.tick(t, rolling && i === j ? 1 : 0,!home&&!rolling&&s.item!=null&&i===j&&t<1.6?"use":undefined));
+    if(!home&&!rolling&&!fork)f.rotation.y=rot(pos)+Pi-.22;
+    team.forEach((m, i) => m.userData.tick(t, rolling && i === j ? 1 : 0,(home||(!rolling&&s.item==null&&i===j&&!fork))&&t%11<2.4?"wave":!home&&!rolling&&s.item!=null&&i===j&&t<1.6?"use":undefined));
     if (home) {
       yaw = rot(0) + Pi + 0.4 + (noMotion?0:.19 * Math.sin(t * 0.25));
       pitch = 0.24;
@@ -885,6 +910,10 @@ function board3(home = false, rolling = false, throwing = false) {
     }
     if (!wide && !home && radius > 23)
       pitch = Math.max(pitch, Math.min(1.37, 0.54 + (radius - 23) / 60));
+    if(wide&&surveyAspect!==cam.aspect){
+      surveyAspect=cam.aspect;radius=Math.max(100,Math.min(335,121/cam.aspect));
+    }
+    if(!w)sc.fog.density=wide?.0015:.007;
     let target = wide ? new V.Vector3() : f.position.clone();
     target.add(pan);
     target.x = Math.max(-65, Math.min(65, target.x));
@@ -901,12 +930,16 @@ function board3(home = false, rolling = false, throwing = false) {
       target.z - easeRadius * Math.cos(yaw) * Math.cos(pitch),
     );
     cam.lookAt(target);
+    skyShow17(noMotion?0:t,cam,wide||fork||rolling);
+    const frame16=!home&&!wide&&!fork&&!rolling&&cam.aspect<.82;
+    if(frame16&&(!cam.view?.enabled||cam.view.fullWidth!==cam.aspect*1000))cam.setViewOffset(cam.aspect*1000,1000,0,205,cam.aspect*1000,1000);
+    if(!frame16&&cam.view?.enabled)cam.clearViewOffset();
     const near12=wide||home||fork?0.28:Math.max(.28,Math.min(6.6,easeRadius*.59));if(Math.abs(cam.near-near12)>.04){cam.near=near12;cam.updateProjectionMatrix()}
     if (wide) {
       cam.updateMatrixWorld();
       for (const { pin, point, v } of pins) {
         v.copy(point).project(cam);
-        pin.style.left = (1 + v.x) * 50 + "%";
+        const pad=Math.min(48,52/Math.max(1,el.clientWidth)*100);pin.style.left = Math.max(pad,Math.min(100-pad,(1 + v.x) * 50)) + "%";
         pin.style.top = (1 - v.y) * 50 + "%";
       }
     }
@@ -939,6 +972,11 @@ function vista12(sc, dome, w, R, time, sky) {
     const moon=new V.Mesh(new V.SphereGeometry(w===0?32:13,20,14),new V.MeshBasicMaterial({color:w===0?0xc386ff:night?0xffefbd:0xfff8bf,fog:false}));
     moon.position.set(Math.sin(a)*180,45,Math.cos(a)*180);
     if(w===0){
+      moon.material.dispose();
+      moon.material=new V.ShaderMaterial({fog:false,vertexShader:`varying vec3 q;void main(){q=position/32.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec3 q;void main(){float v=q.y+.08*q.x+.023*sin(q.x*8.+q.z*3.);float b=.5+.5*sin(v*21.+sin(v*37.));float sun=.19+.81*smoothstep(-.8,.85,dot(q,normalize(vec3(-.6,.7,.3))));vec3 c=mix(vec3(.27,.036,.64),vec3(1.,.45,.31),smoothstep(-.65,.85,v+.15*b));gl_FragColor=vec4(c*sun*(.82+.18*b),1.);
+      #include <colorspace_fragment>
+      }`});
       const ring=new V.Mesh(new V.RingGeometry(40,52,48),new V.MeshBasicMaterial({color:0xffd5a5,side:V.DoubleSide,fog:false}));
       ring.rotation.set(1.34,.3,.2);
       moon.add(ring);

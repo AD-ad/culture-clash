@@ -1,18 +1,21 @@
-const { deck, underground, mix, reward, question12 } = require("./rules.cjs");
+const { gems14,lava14,deck, underground, mix, reward, question12 } = require("./rules.cjs");
+const {race18,racerLabel18}=require("./race18.cjs");const {init15,simulate15}=require("./mechanics15.cjs");
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b)),
   dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-const timers = [30, 24, 40, 25, 25, 48, 20, 25];
+const timers = [45, 24, 40, 25, 25, 48, 20, 25];
+for(let i=18;i<=25;i++)timers[i]=24;
+timers[16]=timers[17]=24;
 function prepare(s, ids, game, format, now) {
   if ((format === 1 && ids.length !== 2) || (format === 2 && ids.length !== 4))
     throw Error("Effectif incompatible avec le format choisi.");
   if (game === 2 && format === 0) format = ids.length === 2 ? 1 : 4;
-  const category=game>=8 ? game-8 : -1;
+  const category=game>=8 && game<16 ? game-8 : -1;
   if(category>=0) game=5;
   s.phase = "lineup";
   s.since = now;
   s.pause ??= now;
   s.round = {
-    game, category,
+    game, category,track:s.circuit||0,
     ids,
     format,
     ready: ids.filter((i) => s.ps[i].bot),
@@ -37,6 +40,7 @@ function open(s, now) {
   let r = s.round;
   s.phase = "live";
   s.since = now;
+  if(r.game===0)r.track??=s.circuit||0;
   r.start = now + 3000;
   r.end = r.start + timers[r.game] * 1000;
   let q = (
@@ -66,7 +70,7 @@ function open(s, now) {
       vy: 0,
       points: 0,
       prog: 0,
-      side: spawnLane(r,j),
+      side: r.game===0?(j-(r.ids.length-1)/2)*Math.min(2.28,9.3/(r.ids.length-1)):spawnLane(r,j),
       vel: 0,
       last: -3000,
       air: 0,
@@ -75,6 +79,7 @@ function open(s, now) {
   });
   return {
     ps,
+    fx:r.game===0?{waves:[],mines:[]}:r.game>=18?init15(ps,r.game):undefined,
     q,
     keys: ps.map(() => 0),
     ball: { x: 0, y: 0, vx: 0, vy: 0 },
@@ -131,6 +136,12 @@ function simulate(s, L, dt, t) {
     b = L.ball,
     P = L.ps,
     rad = g === 1 ? 8 - t * 0.17 : 8;
+  if(!g)return race18(s,L,dt,t);
+  if(g>=18)return simulate15(L,s,t,dt);
+  if(g===16 && L.wave!==Math.floor(t/3)){
+    L.wave=Math.floor(t/3);L.gems=gems14(t);
+  }
+  const zone=g===17?lava14(t):null;
   const orbs = g === 3 ? Array.from({ length: 6 }, (_, n) => hazard(n,t)) : [];
   for (let [j, p] of P.entries()) {
     let k = L.keys[j],
@@ -144,7 +155,12 @@ function simulate(s, L, dt, t) {
               (a, b) => dist(p, a) - dist(p, b),
             )[0] || b;
       let ex = q.x - p.x, ey = q.y - p.y, action = false;
-      if (g === 2) {
+      if(g===16||g===17){
+        const aim=zone||L.gems.filter(v=>v.value).sort((a,b)=>dist(p,a)-dist(p,b))[0]||{x:0,y:0};
+        ex=aim.x-p.x;ey=aim.y-p.y;
+        action=Math.hypot(ex,ey)>3.5 && rate>.55;
+        if(zone&&t%3<.45+1.15*(1-rate))ex=ey=0;
+      }else if (g === 2) {
         const dir = p.team ? -1 : 1;
         if (dir*ex < -0.3) ey += (p.y > 0 ? 1 : -1)*1.6;
         else ey += b.y*0.16;
@@ -166,7 +182,7 @@ function simulate(s, L, dt, t) {
         }
       }
       k=(ex>.1?8:ex<-.1?2:0)|(ey>.1?4:ey<-.1?1:0)|(action?16:0);
-      if (g===0 || g===4) {
+      if (g===4) {
         const goal=g===4 ? spawnLane(r,j) : rate>.55 ? padAt(Math.floor((p.prog+25)/50)) : 0;
         k=1|(p.side>goal+.25?2:p.side<goal-.25?8:0)|
           (g===4 && p.prog%9>5.5 && p.prog%9<7.1 ?16:0);
@@ -188,31 +204,6 @@ function simulate(s, L, dt, t) {
     let dx = +!!(k & 8) - !!(k & 2),
       dy = +!!(k & 4) - !!(k & 1),
       m = Math.hypot(dx, dy) || 1;
-    if (g === 0) {
-      let curve =
-        0.66 * Math.sin(p.prog * 0.091) + 0.48 * Math.sin(p.prog * 0.18);
-      p.side = clamp(p.side + dt * (dx * 9 + curve * p.vel * 0.27), -5, 5);
-      // Une seule impulsion par dalle, aux mètres 25, 75, 125, 175 et 225.
-      const strip = Math.floor(p.prog / 50);
-      if (p.prog % 50 >= 25 && p.prog % 50 < 29 && p.flag !== strip &&
-          Math.abs(p.side-padAt(strip)) <= 1.15) {
-        p.flag = strip;
-        p.boost = t + .75;
-        p.vel += 6;
-      }
-      p.vel = clamp(
-        p.vel +
-          dt *
-            ((k & 1 ? 13 : -6) -
-              (k & 4 ? 28 : 0) -
-              (Math.abs(p.side) > 4 ? 0.92 : 0) * p.vel),
-        0,
-        (bot ? 13 + rate * 16 : 31) + (p.boost > t ? 6 : 0),
-      );
-      p.prog += dt * p.vel;
-      p.points = Math.floor(p.prog);
-      continue;
-    }
     if (g === 4) {
       if (k & 16 && t - p.last > 0.93) p.last = t;
       p.air = Math.max(0, 1.8 - 12 * (t - p.last - 0.39) ** 2);
@@ -228,13 +219,23 @@ function simulate(s, L, dt, t) {
     }
     if (p.out > t) continue;
     let dash = k & 16 && t - p.last > 1.16;
-    if (dash) p.last = t;
+    if (dash) {
+      p.last=t;
+      if(g===3)p.inv=Math.max(p.inv||0,t+.21);
+    }
     let power = dash ? 10 : 0;
     p.vx = p.vx * 0.88 + (dx / m) * (0.63 + power);
     p.vy = p.vy * 0.88 + (dy / m) * (0.63 + power);
     p.x += dt * p.vx;
     p.y += dt * p.vy;
-    if (g === 2) {
+    if(g===16||g===17){
+      p.x=clamp(p.x,-9.6,9.6);p.y=clamp(p.y,-5.6,5.6);
+      if(zone){
+        if(zone.hot && dist(p,zone)<=zone.r)p.points++;
+      }else for(const gem of L.gems){
+        if(gem.value && dist(p,gem)<.94){p.points+=gem.value;gem.value=0}
+      }
+    }else if (g === 2) {
       p.x = clamp(p.x, -9.6, 9.6);
       p.y = clamp(p.y, -5.7, 5.7);
       if (dist(p, b) < 1.07) {
@@ -246,6 +247,16 @@ function simulate(s, L, dt, t) {
     } else if (g === 3) {
       p.x = clamp(p.x, -9, 9);
       p.y = clamp(p.y, -5.5, 5.5);
+      if(!p.near)p.near=Array(6).fill(false);
+      orbs.forEach((q,j)=>{
+        const d=dist(p,q);
+        if(d<1.16)p.near[j]=false;
+        else if(d<1.65 && !(t<p.inv))p.near[j]=true;
+        else if(d>2 && p.near[j]){
+          p.near[j]=false;
+          if(!(t<p.inv))p.grazes=(p.grazes||0)+1;
+        }
+      });
       let hit = orbs.some(
         (q) => dist(p, q) < 1.16,
       );
@@ -253,7 +264,7 @@ function simulate(s, L, dt, t) {
         p.inv = t + 1.15;
         p.hits = (p.hits || 0) + 1;
       }
-      p.points = Math.max(0, Math.floor(t * 10) - (p.hits || 0) * 25);
+      p.points = Math.max(0, Math.floor(t * 10) + (p.grazes||0)*5 - (p.hits || 0) * 25);
     } else {
       if (Math.hypot(p.x, p.y) > rad) {
         p.x = p.y = p.vx = p.vy = 0;
@@ -262,10 +273,10 @@ function simulate(s, L, dt, t) {
         if (g === 7) p.points = Math.max(0, p.points - 5);
       }
       if (g === 1)
-        p.points = Math.max(0, Math.floor(t * 10) - (p.falls || 0) * 40);
+        p.points = Math.max(0, Math.floor(t * 10) + (p.grazes||0)*5 - (p.falls || 0) * 40);
     }
   }
-  if(g===1 || g===7) {
+  if(g===1 || g===7 || g===17) {
     // Impulsions symétriques, une résolution par paire.
     for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){
       const p=P[i], q=P[j], d=dist(p,q);
@@ -309,6 +320,7 @@ function simulate(s, L, dt, t) {
   }
 }
 function hazard(n, t) {
+  t+=.022*Math.max(0,t-8)**2;
   return {
     x: 9 * Math.sin(t * (0.67 + n * 0.11) + n * 7),
     y: 5 * Math.cos(t * (0.86 + n * 0.067) + n * 5),
@@ -318,7 +330,7 @@ function advance(s,L,now){
   const ms = Math.max(0, Math.min(now,s.round.end)-s.round.start);
   const targetTick = Math.floor(ms/20);
   L.tick ??= 0;
-  while (L.tick < targetTick) {
+  while (!L.done18 && L.tick < targetTick) {
     L.elapsed = ++L.tick/50;
     simulate(s,L,.02,L.elapsed);
   }
@@ -330,6 +342,8 @@ function frame(s,L,now){
     q = L.q[i],
     g = s.round.game;
   return {
+    fx:L.fx,
+    gems:g===16?(L.gems||gems14(0)):undefined,
     seq: ++L.seq,
     ms: now - s.round.start,
     t,
@@ -360,6 +374,16 @@ function forSeat(data,L,seat){
 }
 function finish(s, L, now) {
   advance(s,L,now);
+  if(s.round.festival){
+    const ranked=L.ps.slice().sort((a,b)=>b.points-a.points);
+    s.log=ranked.map(p=>{
+      const place=ranked.findIndex(u=>u.points===p.points);
+      const pts=[90,55,30][place]||15,gold=[3,2][place]||1;
+      const u=s.ps[p.id];u.pts+=pts;u.g+=gold;u.bestScore=Math.max(u.bestScore||0,u.pts);
+      return (place+1)+". "+u.n+" · "+(s.round.game===0?racerLabel18(p):p.points)+" → +"+pts+" pts · +"+gold+" or";
+    }).join("\n");
+    s.phase="result";s.end+=now-s.pause;s.pause=null;s.since=now;s.v=(s.v||0)+1;return;
+  }
   let scores = {};
   for (let p of L.ps) (scores[p.team] ??= []).push(p.points);
   let avg = Object.values(scores).map(
@@ -373,7 +397,7 @@ function finish(s, L, now) {
       win = top && !tie;
     let str =
       s.round.game === 0
-        ? Math.floor(p.points / 250) + " tours + " + (p.points % 250) + " m"
+        ? racerLabel18(p)
         : p.points;
     if (s.variant === 2) {
       u.pts = top ? 100 : 0;

@@ -4,10 +4,10 @@ styles.push(
   "Cornes du néant",
 );
 const liveTips = [
-  "30 s • Maintiens Z pour accélérer, Q et D pour compenser les virages, S pour freiner. Le kart suit la piste. Évite les bandes rouges et vise les chevrons turquoise pour un turbo. Un tour fait 250 m.",
+  "3 tours • 45 s max. Z ou ↑ pour accélérer, Q/D ou ←/→ pour tourner, S ou ↓ pour freiner. Sur tactile, touche une direction pour démarrer. Vise les boîtes dorées et les turbos turquoise. Espace ou Objet pour utiliser ton bonus. Freine en tournant pendant 0,45 s puis relâche pour un mini-turbo.",
   "24 s • ZQSD pour bouger, Espace pour charger. Pousse tes rivaux hors du cercle qui rétrécit. Chaque chute coûte 40 points.",
   "40 s • ZQSD pour courir et pousser le ballon, Espace pour sprinter. Les bleus marquent à droite et les rouges à gauche.",
-  "25 s • ZQSD pour esquiver les six orbes rouges. Chaque impact coûte 25 points.",
+  "25 s • ZQSD pour esquiver les six orbes rouges. Frôle puis éloigne-toi pour +5 pts. Impact −25 pts. Espace donne 0,21 s de protection. Accélération après 8 s.",
   "25 s • Maintiens Z pour courir. Espace pour sauter au bord jaune. Q et D pour ajuster ta trajectoire. Tu repars du dernier bloc après une chute.",
   "6 questions · Chacun a 6 secondes et un essai privé. Toute bonne réponse vaut 100 points. La solution apparaît ensuite pendant 2 secondes.",
   "20 s • Clique sur les cibles mobiles. Centre +20, cercle +10, raté −3. Une cible par seconde.",
@@ -52,6 +52,7 @@ function configs(host) {
         ? sel("level", "Quiz", difficulty)
         : "<small>" + difficulty[s.level] + "</small>") +
     "</div>" +
+    (s.variant!==2||!s.game?sel("circuit","Circuit de kart",tracks18):"")+
     (s.variant === 4
       ? "<p>18+ · Quiz et votes secrets. Avant le dé, ouvre Le Zinc pour distribuer des gorgées virtuelles. Deux classements. Toasts libres, soft ou passe.</p>"
       : "")
@@ -113,19 +114,25 @@ function bag(j) {
   paintHero(dlg.querySelector("canvas"), p);
   dlg.showModal();
 }
+let localArena14;
+const controls14=["ZQSD + Espace","Flèches + Entrée","IJKL + U","Manette 1","Manette 2","Manette 3"];
+liveTips.push("24 s · Ramasse les cristaux avant les autres. Turquoise +10, doré +25. Nouvelle vague toutes les 3 secondes. ZQSD ou flèches et Espace pour charger.","24 s · Rejoins le disque turquoise. Quand le sol devient rouge, chaque instant dans le disque rapporte des points. Charge avec Espace pour éjecter les autres.");
+liveTips.push(...games15.map(row=>row[1]));
 function lineup() {
   let r = s.round;
+  const shared=mode==="local", humans=r.ids.filter(i=>!s.ps[i].bot);
   page(
     card(
       cap(
-        (formats[r.format] || "Deux équipes") +
+        (r.demo?"Festival 3D":r.festival?"Finale de manche "+(1+Math.floor(s.turn/s.ps.length)):(formats[r.format] || "Deux équipes")) +
           " • " +
           (r.format > 1 ? "Moyenne par équipe" : "Individuel"),
       ) +
         "<h2>" +
-        gameList[r.category>=0?8+r.category:r.game] +
+        gameList[r.category>=0?8+r.category:r.game] +(worlds18[r.game]?" · "+worlds18[r.game][1]:"")+
         "</h2><p>" +
-        liveTips[r.game] +
+        (r.game===0?"<b>"+tracks18[r.track||0]+"</b> · "+["Prends les tremplins roses.","Évite les rochers rayés.","Vise les arches d’hypervitesse."][r.track||0]+"<br>":"")+liveTips[r.game]+
+        (!r.game?"<br><small>Turbo · Bulle de protection · Onde sur le prochain rival · Mine derrière toi. Après la première arrivée, il reste au maximum 8 s.</small>":"")+
         "</p>" +
         r.ids
           .map(
@@ -134,12 +141,12 @@ function lineup() {
               (r.format >= 2 ? "Équipe " + (r.teams[j] + 1) + " · " : "") +
               esc(s.ps[i].n) +
               "</b>" +
-              (r.ready.includes(i) ? "✓ Prêt" : "En attente") +
+              (r.ready.includes(i) ? "✓ Prêt" : shared?controls14[humans.indexOf(i)]:"En attente") +
               "</div>",
           )
           .join("") +
         (r.ids.includes(me) && !r.ready.includes(me)
-          ? act("Je suis prêt", "checkin")
+          ? act(shared?"Tout le monde est prêt":"Je suis prêt", "checkin")
           : "Attente des joueurs…") +
         (me === 0 ? btn("Finir", "endBox()", "small") : ""),
     ),
@@ -162,14 +169,16 @@ function realtime() {
     smoothed = null,
     pending13=null, idx = -1;
   page(
-    '<div class="realtime"><canvas width="1100" height="660"></canvas><div class="livebar"><b>' +
+    '<div class="realtime stage18-'+g+'"><canvas width="1100" height="660"></canvas><div class="livebar"><b>' +
       gameList[r.category>=0?8+r.category:g] +
       '</b><strong id="clock"></strong><span id="results"></span><div id="hint12" style="color:#76ffe0;font-size:14px"></div></div><div id="ready11"></div><div id="buzzer"></div></div>',
   );
   streamLife = ctrl;
   let el = $(".realtime canvas"),
     ctx = g === 6 ? el.getContext("2d") : null;
+  const local=mode==="local", hum=r.ids.filter(i=>!s.ps[i].bot), masks=[0,0,0,0,0,0];
   function post(obj = {}) {
+    if(local){masks[0]=keys;return}
     if (
       id < 0 ||
       signal.aborted ||
@@ -195,7 +204,13 @@ function realtime() {
     window.addEventListener(
       ev,
       (e) => {
-        let bit = codes[e.key.toLowerCase()];
+        const key=e.key.toLowerCase();
+        if(local&&hum.length>1){
+          const seat=["arrowup","arrowleft","arrowdown","arrowright","enter"].includes(key)?1:2;
+          const ix=(seat===1?["arrowup","arrowleft","arrowdown","arrowright","enter"]:["i","j","k","l","u"]).indexOf(key);
+          if(ix>=0 && hum[seat]!=null){e.preventDefault();masks[seat]=ev==="keydown"?masks[seat]|(1<<ix):masks[seat]&~(1<<ix);return}
+        }
+        let bit = codes[key];
         if (g !== 5 && g !== 6 && bit && !e.repeat) {
           e.preventDefault();
           keyboard = ev === "keydown" ? keyboard | bit : keyboard & ~bit;
@@ -208,14 +223,16 @@ function realtime() {
   window.addEventListener(
     "blur",
     () => {
-      keys = keyboard = touch = 0;
+      masks.fill(0);keys = keyboard = touch = 0;
       post();
     },
     { signal },
   );
+  let drive18=false;
   if (id >= 0 && g !== 5 && g !== 6)
     thumbPad(g, el, (mask) => {
-      touch = mask;
+      if(!g&&(mask&15))drive18=true;
+      touch = !g&&drive18&&!(mask&4)?mask|1:mask;
       keys = keyboard | touch;
       post();
     });
@@ -242,6 +259,7 @@ function realtime() {
       obs: data.obs?.map(() => ({})),
       ball: {},
     };
+    smoothed.gems=data.gems;smoothed.fx=data.fx;
     smoothed.t = blend(previous.t, data.t);
     function xy(out, a, b) {
       const warp = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 3;
@@ -267,6 +285,7 @@ function realtime() {
     received = performance.now();
     data = d;
     let left = (r.end - r.start - d.ms) / 1000;
+    if(g===0){left=Math.min(left,(d.fx.deadline??45)-d.t);hud18(d,r,id)}
     $("#ready11").textContent =
       d.ms < 0 ? Math.ceil(-d.ms / 1000) : d.ms < 450 && g!==5 && g!==6 ? "GO" : "";
     $("#clock").textContent =
@@ -280,7 +299,7 @@ function realtime() {
           esc(s.ps[p.id].n) +
           " " +
           (g === 0
-            ? Math.floor(p.points / 250) + " T · " + (p.points % 250) + " m"
+            ? racerLabel18(p)+" "+(powers18[p.power]||"")
             : p.points) +
           "</span>",
       )
@@ -292,12 +311,12 @@ function realtime() {
     let player = d.ps[id];
     if (player && g!==5 && g!==6) {
       const remaining = player.last + (g===4?.93:1.16) - d.t;
-      const hint=g===0 ? (Math.round(player.vel*3.6)+" km/h · "+ (player.boost>d.t?"TURBO !":Math.abs(player.side)>4?"Hors piste":"Vise le turquoise")) :
-        g===3 ? (player.hits||0)+" impact(s)" : player.out>d.t?"Retour…" :
+      const hint=g===0 ? tracks18[r.track]+" · "+(player.finish?"Arrivée en "+racerLabel18(player):Math.round(player.vel*3.6)+" km/h · "+ (player.air>.35?"ENVOL":player.drift>.42?"RELÂCHE LE FREIN !":player.spin>d.t?"IMPACT":player.boost>d.t?"TURBO":player.shield>d.t?"BULLE":Math.abs(player.side)>4.15?"Hors piste":"Tour "+(1+Math.floor(player.prog/250))+"/3")) :
+        g===3 ? "Frôlements "+(player.grazes||0)+" · "+(remaining>0?remaining.toFixed(1)+" s":"Esquive prête") : player.out>d.t?"Retour…" :
         remaining>0 ? "Recharge · "+remaining.toFixed(1)+" s" :
         g===4 ? (player.prog%9>5 && player.prog%9<7.2?"SAUTE !":"Saut prêt") :
         g===2 ? "Sprint prêt · "+(player.team?"←":"→") : "Charge prête";
-      $("#hint12").textContent=hint;
+      $("#hint12").textContent=g>=18?hint15(g,d,id):(g===16?"Nouvelle vague dans "+(3-d.t%3).toFixed(1)+" s · ":g===17?(lava14(d.t).hot?"MARQUE !":"Zone dans "+(2.2-d.t%3).toFixed(1)+" s")+" · ":"")+hint;
     }
     if (d.ms < 0) return;
     if(g===5) {
@@ -354,8 +373,8 @@ function realtime() {
   if (g !== 5 && g !== 6) {
     try {
       arenaScene(el, r, Math.max(0, id), sample);
-    } catch {
-      dispose3D();
+    } catch (e) {
+      console.warn("WebGL",e);dispose3D();
       const flat = el.cloneNode(false);
       el.replaceWith(flat);
       const c = flat.getContext("2d");
@@ -378,6 +397,8 @@ function realtime() {
           c.fillStyle = color;
           c.fill();
         }
+        if(g===16)for(const v of d.gems)if(v.value)circle(v.x,v.y,.53,v.value>10?"gold":"cyan");
+        if(g===17){const v=lava14(d.t);circle(v.x,v.y,v.r,"teal")}
         const focus = d.ps[Math.max(id, 0)];
         if (g === 1 || g === 7)
           circle(0, 0, g === 1 ? 8 - 0.17 * d.t : 8, "#48396b");
@@ -427,6 +448,23 @@ function realtime() {
       draw();
     }
   }
+  if(local){
+    const L=localArena14;
+    timer=setInterval(()=>{
+      if(signal.aborted||s.phase!=="live")return;
+      const pads=navigator.getGamepads?.()||[];
+      for(let j=3;j<hum.length;j++){
+        const pad=pads[j-3],x=pad?.axes[0]||0,y=pad?.axes[1]||0;
+        masks[j]=(x>.25?8:x<-.25?2:0)|(y>.25?4:y<-.25?1:0)|(pad?.buttons[0]?.pressed?16:0);
+      }
+      hum.forEach((seat,j)=>L.keys[r.ids.indexOf(seat)]=masks[j]);
+      const now=Date.now();
+      if(now>=r.end||L.done18){arena14.finish(s,L,now);localArena14=null;render();return}
+      const d=arena14.frame(s,L,now);
+      update({...d,ps:d.ps.map(p=>({...p}))});
+    },33);
+    return;
+  }
   timer = setInterval(() => {
     if (keys && g !== 5 && g !== 6) post();
     if (time() > r.end + 1000) request("poll").catch(() => {});
@@ -473,32 +511,17 @@ function arenaScene(el, r, focus, get) {
     B = batch(),
     cub = B.cub,
     R = diceSeed(121);
-  sc.background = new V.Color("#8ddafb");
+  const lean=quality11==="Éco"||profile12==="Automatique";
+  sc.background = new V.Color(g>=16?0x171331:0x8ddafb);
   sc.fog = new V.Fog(0x9fe5fc, 32, 115);
   sc.children[0].intensity = 2.15;
+  if(g===0)return kart18(e,r,focus,get,lean);
   let team = r.ids.map((i, j) => {
     let obj = holder(sc),
-      a = figure(obj, s.ps[i]);
+      a = figure(obj, {...s.ps[i],lod17:lean});
     a.scale.setScalar(g === 0 ? 0.52 : 0.54);
-    let color = r.teams[j] % 2 ? "#ff6461" : "#388dff";
-    if (g === 0) {
-      a.position.y = 0.6;
-      for (let x of [-0.8, 0.8])
-        for (let z of [-0.82, 0.82])
-          mesh(
-            obj,
-            "cyl",
-            [0.42, 0.42, 0.3, 12],
-            0x151632,
-            x,
-            0.43,
-            z,
-          ).rotation.z = Pi / 2;
-      mesh(obj, "box", [1.61, 0.62, 2.38], dyes[s.ps[i].id], 0, 0.62, 0);
-      mesh(obj, "box", [1.87, 0.17, 0.51], 0x1a2442, 0, 1.04, -1.05);
-      for (let x of [-0.61, 0.61])
-        mesh(obj, "box", [0.31, 0.17, 0.16], 0xff4933, x, 0.75, -1.16);
-    } else mesh(obj, "cyl", [0.61, 0.61, 0.09, 18], color, 0, 0.045);
+    let color = g>=18?colors15[j]:r.format<2?["#ffbd38","#49f4fc","#fc5894","#72fe82","#ad83f8","#ffa46b"][j]:r.teams[j] % 2 ? "#ff6461" : "#388dff";
+    mesh(obj, "cyl", [0.61, 0.61, 0.09, 18], color, 0, 0.045);
     badge11(
       obj,
       s.ps[i].n,
@@ -508,157 +531,36 @@ function arenaScene(el, r, focus, get) {
       i === me ? "#ffdb56" : "white",
       2.55,
     );
-    return { obj, a };
+    let pulse;
+    if(g!==0&&g!==4&&quality11!=="Éco"){
+     pulse=new V.Mesh(new V.RingGeometry(.8,.87,24),new V.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,side:V.DoubleSide}));
+     pulse.rotation.x=-Pi/2;pulse.position.y=.12;pulse.visible=false;obj.add(pulse)
+    }
+    return { obj, a,pulse,pts:null,at:-1 };
   });
+  let fx14;
   let ring,
     ball,
     obs = [];
-  function path11(t, side, y = 0) {
-    let a = (t * TA) / 250,
-      d = 39 + 5 * Math.sin(3 * a) + side;
-    return [d * Math.cos(a), y, d * Math.sin(a)];
-  }
-  cub(0, -1.35, 0, 201, 1, 201, "#1da5ac");
-  if (g === 0) {
-    for (let i = 0; i < 250; i++) {
-      let band = (a, b, f, h = 0) =>
-        B.face(
-          path11(i, b, h),
-          path11(i, a, h),
-          path11(i + 1, a, h),
-          path11(i + 1, b, h),
-          f,
-        );
-      band(-6, 6, "#45495c");
-      if(i%50>=25 && i%50<=28) {
-        const mid=-[2.4,-2.4,0,2.4,-2.4][Math.floor(i/50)];
-        band(mid-1.15,mid+1.15,"#10d9ba",.03);
-        for(let sign of [-1,1]) {
-          const edge=mid+sign;
-          B.face(path11(i,edge,.045),path11(i+.6,mid,.045),
-            path11(i+.95,mid,.045),path11(i+.35,edge,.045),"#edffb3");
-        }
-      }
-      if (i % 5 < 3) band(-0.1, 0.1, "#ffec9c", 0.015);
-      for (let side of [-1, 1]) {
-        band(
-          side === 1 ? 4 : -5.5,
-          side === 1 ? 5.5 : -4,
-          i % 4 < 2 ? "#ff4141" : "#ffffff",
-          0.02,
-        );
-        let [x, y, z] = path11(i, 6 * side);
-        cub(x, 0.25, z, 1.6, 0.59, 1.6, i % 6 < 3 ? "#1e2b50" : "#ffb239");
-      }
-      if (!i) {
-        for (let j = -5; j < 5; j++)
-          band(j, j + 1, j % 2 ? "#ffffff" : "#111637", 0.04);
-        cub(39, 5, 0, 14, 1.6, 0.65, "#212a47");
-        for (let j of [-6, 6]) cub(39 + j, 2.4, 0, 0.44, 5, 0.44, "#ffd344");
-        badge11(sc, "SUNSET GP", 39, 5, -0.4, "#ffffaa", 6);
-      }
-    }
-    for (let i = 0; i < 80; i++) {
-      let a = (i * TA) / 80,
-        x = Math.cos(a) * 76,
-        z = Math.sin(a) * 76,
-        h = 9 + R() * 23;
-      for (let k = 0; k < 5; k++)
-        cub(
-          x,
-          (h * k) / 5,
-          z,
-          16 - 2.6 * k,
-          h / 5 + 1,
-          17 - 2.6 * k,
-          k === 4 ? "#fff5cd" : k % 2 ? "#438482" : "#378875",
-        );
-      if (i % 4 === 0) cub(x, 22 + R() * 10, z, 14, 2, 7, "#fffde6");
-    }
-    for (let a = 0; a < 248; a += 8) {
-      let [x, y, z] = path11(a, 7.6),
-        [u, v, l] = path11(a + 4, 7.6);
-      cub(x, 2.1, z, 0.28, 4.6, 0.28, "#192445");
-      cub(x, 4.2, z, 1.85, 0.29, 1.85, "#ffcf50");
-      if (a % 16 === 0) {
-        cub(u, 1.8, l, 0.38, 4.9, 0.38, "#0e584c");
-        cub(u, 4.5, l, 2.2, 1.25, 1.85, "#ef4c62");
-      }
-    }
-    for (let i = 0; i < 320; i++) {
-      let [x, y, z] = path11(R() * 250, (R() < 0.5 ? 1 : -1) * (10 + R() * 20)),
-        h = 2 + 7 * R();
-      cub(x, -0.64, z, 7, 0.96, 7, "#76bb55");
-      cub(x, h * 0.3, z, 0.67, h, 0.67, "#9b5736");
-      for (let j = 0; j < 3; j++)
-        cub(
-          x,
-          h * 0.65 + j * 1.35,
-          z,
-          4 - j,
-          1.7,
-          4 - j,
-          ["#1f8158", "#48b754", "#98d54e"][j],
-        );
-    }
-  } else if (g === 4) {
+  if(g===4)cub(0,-5,0,201,1,600,"#528ccc");
+  if(g>=18) fx14=arena15(sc,g,cub,team,mesh,R);
+  else if (g === 4) {
     for (let n = 0; n < 30; n++) {
       cub(0, -0.52, -n * 9 - 3.6, 7, 1, 7.2, n % 2 ? "#4c68ab" : "#6577ce");
       cub(0, 0, -n * 9 - 6.89, 7, 0.13, 0.61, "#ffdc62");
       for (let j of [-4, 4]) cub(j, 0.44, -n * 9, 1, 1.9, 1, "#ff8549");
     }
   } else {
-    cub(0, -0.81, 0, 45, 1.1, 38, "#262655");
-    for (let j of [-1, 1]) {
-      for (let l = -16; l <= 16; l++) {
-        cub(l, 0.06, j * 8.46, 1, 0.71, 0.45, l % 5 ? "#392c6c" : "#41cccf");
-        for (let i = 0; i < 6; i++) {
-          let h = i * 0.43,
-            z = j * (9 + i),
-            f = ["#696cac", "#e55560", "#ffca43", "#40b6a4"][
-              Math.floor(R() * 4)
-            ];
-          cub(l, h - 0.61, z, 1, 1.43, 1, "#343862");
-          let dy = 0.53 + R() * 0.38;
-          cub(l, h + dy, z, 0.65, 0.79, 0.59, f);
-          cub(
-            l,
-            h + dy + 0.59,
-            z,
-            0.51,
-            0.51,
-            0.51,
-            R() < 0.5 ? "#ffc093" : "#935436",
-          );
-          cub(l, h + dy + 0.83, z, 0.6, 0.18, 0.6, f);
-        }
-      }
-      for (let u of [-1, 1]) {
-        cub(12.5 * j, 1.6, u * 7.4, 0.22, 4, 0.22, "#acafcd");
-        for (let k = 0; k < 4; k++)
-          cub(
-            j * (12.67 + k * 0.42),
-            3.2 + 0.22 * Math.sin(k),
-            u * 7.4,
-            0.45,
-            1,
-            0.12,
-            j < 0 ? "#498afc" : "#e65663",
-          );
-      }
-      for (let a = -7; a <= 7; a++) {
-        cub(15 * j, 0.3, a, 3, 1.3, 1, "#54547f");
-        cub(j * 13.4, 0.11, a, 0.24, 0.47, 1, a % 4 ? "#7350d4" : "#ffb234");
-      }
-    }
-
-    if (g === 1 || g === 7) {
-      ring = mesh(sc, "cyl", [8, 8, 0.68, 48], 0xb65357, 0, -0.35);
+    if(g!==1&&g!==7)cub(0,-.8,0,20.55,1.1,12.6,"#15182d");
+    if(g===16||g===17){
+      fx14=festivalScene14(sc,g,cub);
+    }else if (g === 1 || g === 7) {
+      ring = mesh(sc, "cyl", [8, 8, 0.68, 48], g===1?0xac2542:0xeb7333, 0, -0.35);
       mesh(ring, "cyl", [7.66, 7.66, 0.08, 48], 0xffc971, 0, 0.34);
-      mesh(ring, "cyl", [7.44, 7.44, 0.08, 48], 0x3e528a, 0, 0.36);
+      mesh(ring, "cyl", [7.44, 7.44, 0.08, 48], g===1?0x64314d:0x9c503a, 0, 0.36);
     } else {
       for (let i = -10; i < 10; i++)
-        cub(i + 0.5, -0.4, 0, 1, 0.8, 12, i % 2 ? "#309c75" : "#32ac78");
+        cub(i + 0.5, -0.4, 0, 1, 0.8, 12, g===3?(i%2?"#116680":"#186687"):i % 2 ? "#309c75" : "#32ac78");
       cub(0, 0.01, 0, 0.09, 0.04, 12, "#fcfff5");
       if (g === 2) {
         for (let side of [-1, 1]) {
@@ -685,7 +587,10 @@ function arenaScene(el, r, focus, get) {
           obs.push(mesh(sc, "sphere", [0.55, 12, 10], 0xff3333, 0, 0.58));
     }
   }
-  B.mesh(sc, false);
+  const glow16=universe18(sc,g,B);
+  const stadium17=stage17(sc,g,team,B,lean);
+  const stands=B.mesh(sc, false);
+  if(lean){light17(stands,g);stands.material.dispose();stands.material=new V.MeshBasicMaterial({vertexColors:true})}
   cam.position.set(0, 19, 14);
   cam.lookAt(0, 0, 0);
   let camSide=0;
@@ -693,40 +598,52 @@ function arenaScene(el, r, focus, get) {
     let d = get();
     if (!d) return;
     if (g !== 0 && g !== 4) {
-      const z = Math.max(1, 1.22 / cam.aspect);
+      const z = g===18?Math.max(.79, .95 / cam.aspect):g>=18?Math.max(.91,1.22 / cam.aspect):Math.max(1, 1.22 / cam.aspect);
       cam.position.set(0, 19 * z, 14 * z);
-      cam.lookAt(0, 0, 0);
+      cam.lookAt(0, 0, g>=18?-.55:0);
     }
-    let time = d.t;
+    let time = d.t;fx14?.(d);glow16?.(time);stadium17(d);
     d.ps.forEach((p, i) => {
       let { obj, a } = team[i];
       obj.visible = !(time < p.out);
+      const m=team[i];
+      if(m.pulse){
+       if(m.pts!=null&&m.pts<p.points&&time-m.at>.4)m.at=time;
+       m.pts=p.points;
+       const t=(time-m.at)/.38;
+       m.pulse.visible=t>=0&&t<1;
+       if(m.pulse.visible){m.pulse.scale.setScalar(.85+t*.73);m.pulse.material.opacity=1-t}
+      }
       a.userData.tick(
         time,
-        Math.min(1, Math.hypot(p.vx, p.vy) / 3 + Number(g === 4)),
+        g===22?0:Math.min(1, Math.hypot(p.vx, p.vy) / 3 + Number(g === 4)),
+        time-p.hit<.46?"hit":p.air>.12?"jump":time-p.last<.34&&![4,18,23].includes(g)?"dash":undefined,
+        time-p.hit<.46?time-p.hit:time-p.last,
       );
-      if (g === 0) {
-        let [x, y, z] = path11(p.prog, -p.side);
-        obj.position.set(x, y, z);
-        obj.lookAt(...path11(p.prog + 1, -p.side));
-      } else if (g === 4) {
+      if (g === 4) {
         obj.position.set(p.side, p.air, -p.prog);
         obj.rotation.y = Pi;
       } else {
-        obj.position.set(p.x, 0, p.y);
-        if (p.vx || p.vy) obj.rotation.y = Math.atan2(p.vx, p.vy);
+        obj.position.set(p.x,p.air||0,p.y);
+        if(g===22||g===23)obj.rotation.y=Pi;
+        else if(Math.hypot(p.vx,p.vy)>.12){
+          const angle=Math.atan2(p.vx,p.vy)-obj.rotation.y;
+          obj.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*20));
+        }
       }
     });
     if (ring && g === 1) ring.scale.x = ring.scale.z = 1 - (time * 0.17) / 8;
     if (ball) ball.position.set(d.ball.x, 0.46, d.ball.y);
-    obs.forEach((a, i) => a.position.set(d.obs[i].x, 0.5, d.obs[i].y));
+    obs.forEach((a,i)=>{
+      a.position.set(d.obs[i].x,.56,d.obs[i].y);
+      a.material.emissive?.setHex(time>8?0xee2406:0x9a1020);
+      if(!a.children.length){
+        const band=new V.Mesh(new V.TorusGeometry(.74,.045,5,20),new V.MeshBasicMaterial({color:0xffbd70}));
+        a.add(band);
+      }
+      a.children[0].rotation.set(1.2,time*2+i,0);
+    });
     let p = d.ps[focus];
-    if (g === 0) {
-      camSide+=(p.side-camSide)*(1-Math.exp(-dt*12));
-      const extra=Math.max(0,1-cam.aspect)*4;
-      cam.position.set(...path11(p.prog - 7 - extra, -camSide * 0.7, 4.88+extra));
-      cam.lookAt(...path11(p.prog + 6, -camSide * 0.54, 1.25));
-    }
     if (g === 4) {
       cam.position.set(0, 7, 8 - p.prog);
       cam.lookAt(0, 0, -p.prog - 4);
@@ -1070,7 +987,7 @@ function clubDock(i, own, head) {
     btn("Scores", "showNight()") +
     btn("Sac", "bag(" + (mode === "local" ? i : me) + ")") +
     (own
-      ? btn("Shop", "shop()", "", s.item != null) +
+      ? btn("Boutique", "shop()", "", s.item != null) +
         btn(s.shot ? "Utilisé" : "Le Zinc", "zincMenu()", "zbtn", !!s.shot)
       : "") +
     "</div>" +
@@ -1092,9 +1009,9 @@ function thumbPad(g, el, change) {
       .map(([t, k]) => '<button data-mask="' + k + '">' + t + "</button>")
       .join("") +
     "</div>" +
-    ([1, 2, 4, 7].includes(g)
+    ([0, 1, 2, 3, 4, 7, 16, 17,18,19,20,21,23,25].includes(g)
       ? '<button data-mask="16">' +
-        (g === 4 ? "Saut" : g === 2 ? "Sprint" : "Charge") +
+        (g===0?"Objet":g===23?"Tir":g === 4 || g===18 ? "Saut" : g === 2 ? "Sprint" : "Charge") +
         "</button>"
       : "");
   el.parentNode.append(pad);
@@ -1129,3 +1046,51 @@ function thumbPad(g, el, change) {
 }
 if (location.protocol === "https:" && "serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+function festivalScene14(sc,g,cub){
+ const heat=g===17,main=heat?0xff532a:0x42fadc;
+ const deck=new V.InstancedMesh(new V.BoxGeometry(.97,.45,.97),new V.MeshStandardMaterial({roughness:.5}),240);
+ sc.add(deck);
+ const col=new V.Color(),mat=new V.Matrix4();
+ for(let i=0;i<240;i++){
+  const x=i%20,z=Math.floor(i/20);
+  deck.setMatrixAt(i,mat.makeTranslation(x-9.5,-.21,z-5.5));
+  deck.setColorAt(i,col.set((x+z)%2?0x243363:0x343b7d));
+ }
+ for(const s of [-1,1]){
+  cub(0,0,6.1*s,20.4,.28,.22,main);
+  cub(10.1*s,0,0,.2,.3,12,main);
+  for(let i=0;i<11;i++)cub(i*1.9-9.5,.1,6.45*s,.68,.32,.24,"#fff4cd");
+ }
+ let gems=[];
+ for(let i=0;!heat&&i<7;i++){
+  const geo=new V.OctahedronGeometry(i?.55:.78);
+  const c=i?0x45fffa:0xffc33e;
+  const m=new V.Mesh(geo,new V.MeshStandardMaterial({color:c,emissive:i?0x007e89:0xce5102,flatShading:true}));
+  sc.add(m);m.scale.y=1.36;
+  const base=new V.Mesh(new V.RingGeometry(.53,.67,24),new V.MeshBasicMaterial({color:c}));
+  base.rotation.x=-Pi/2;sc.add(base);gems.push([m,base]);
+ }
+ let zone,last="";
+ if(heat){
+  zone=new V.Mesh(new V.RingGeometry(.92,1,48),new V.MeshBasicMaterial({color:0xffffff}));
+  zone.rotation.x=-Pi/2;sc.add(zone);
+ }
+ return d=>{
+  if(heat){
+   const z=lava14(d.t),state=z.x+" "+z.hot;
+   if(last!==state){
+    last=state;zone.position.set(z.x,.09,z.y);zone.scale.setScalar(z.r);
+    for(let i=0;i<240;i++){
+     const x=i%20-9.5,y=Math.floor(i/20)-5.5;
+     deck.setColorAt(i,col.set(Math.hypot(x-z.x,y-z.y)<z.r?0x15dfce:z.hot?(i%2?0xe13b17:0xff6506):i%2?0x413464:0x35336c));
+    }
+    deck.instanceColor.needsUpdate=true;
+   }
+  }else d.gems?.forEach((v,i)=>{
+   const [m,base]=gems[i];m.visible=base.visible=!!v.value;
+   m.position.set(v.x,.98+.14*Math.sin(d.t*4+i),v.y);m.rotation.y=d.t*2;
+   base.position.set(v.x,.054,v.y);
+  })
+ }
+}

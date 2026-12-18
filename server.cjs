@@ -314,7 +314,7 @@ setInterval(() => {
     for (let i in r.seen)
       if (now - r.seen[i] > 550) r.live.keys[s.round.ids.indexOf(+i)] = 0;
     let data = live.frame(s, r.live, now);
-    if (now >= s.round.end) {
+    if (now >= s.round.end || r.live.done18) {
       live.finish(s, r.live, now);
       r.live = null;
       data = { done: true };
@@ -405,8 +405,9 @@ const server = http.createServer((req, res) => {
     }
   });
 });
-server.listen(process.env.PORT || 3000, "0.0.0.0", () =>
+if(require.main!==module)module.exports=server;
+else server.listen(process.env.PORT || 3000, "0.0.0.0", () =>
   console.log(
-    "Culture Clash XII • http://localhost:" + (process.env.PORT || 3000),
+    "Culture Clash XVIII • http://localhost:" + (process.env.PORT || 3000),
   ),
 );

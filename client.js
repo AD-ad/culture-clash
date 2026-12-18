@@ -1110,7 +1110,7 @@ function island(home = false) {
     y = 0,
     last = 0,
     drag = false;
-  let w = home ? 3 : s.map,
+  let w = home ? 0 : s.map,
     index = home ? 0 : actor(s),
     ps = home ? [] : s.ps,
     branches = !home && s.phase === "fork" ? lanes(s) : null;
@@ -1211,7 +1211,7 @@ function sceneMap() {
     '<div class="bar"><button class="small" id="zout">−</button><button class="small" id="zin">+</button><button class="small" id="locate">Mon pion</button><button class="small" id="pivot">Tourner</button><button class="small" id="reset">Vue globale</button></div></div>' +
     map +
     '<small>Glisse pour tourner · Clic droit pour explorer · Molette ou pincement pour zoomer</small><p class="center">' +
-    maps[s.map][1] +
+    maps[s.map][1]+(s.variant===0?" • Manches paires · "+festivals17[s.map][0]+" · "+festivals17[s.map][3]:"") +
     "</p></div>"
   );
 }
@@ -1243,7 +1243,7 @@ function home() {
     (localOnly ? "" : btn(soloIcon+"Solo avec bots","intro('solo')")) +
     btn(icon("M2 5h20v13H2z M12 18v4 M8 22h8 M6 11h4 M8 9v4 M15 12h.2 M18 10h.2")+"Même écran","intro('local')") +
     btn(icon("M2 17h20v5H2z M6 17v-3h12v3 M12 14V8 M15 5a3 3 0 11-6 0 3 3 0 016 0 M18 11h3")+"Arcade","arcadeMenu()") +
-    '</div><small>1 À 6 JOUEURS <i>◆</i> 10 À 40 MIN <i>◆</i> ÉDITION XII · 12.2</small></div></div>' + map + '</section>');
+    '</div><div class="more15">'+btn("Orbite express","quickOrbit()","express")+btn("Héros 3D","gallery15()","express")+"</div>"+'<small>1 À 6 JOUEURS <i>◆</i> 10 À 40 MIN <i>◆</i> XVIII · GRAND PRIX</small></div></div>' + map + '</section>');
   island(true);
 }
 const book = [
@@ -1355,7 +1355,7 @@ function atlas() {
     '</div><p style="color:' +
     maps[s.map][2] +
     '">' +
-    maps[s.map][1] +
+    maps[s.map][1]+(s.variant===0?" • Manches paires · "+festivals17[s.map][0]+" · "+festivals17[s.map][3]:"") +
     "</p></div>"
   );
 }
@@ -1680,6 +1680,10 @@ async function send(a, x) {
   try {
     if (mode === "local") {
       delay=0;
+      if(a==="next" && s.phase==="result" && s.round?.demo){s=fresh();return arcadeMenu()}
+      if(s.phase==="lineup" && a==="checkin"){
+        s.round.ready=s.round.ids.slice();localArena14=arena14.open(s,Date.now());render();return;
+      }
       let f = s.phase;
       step(
         s,
@@ -1695,7 +1699,7 @@ async function send(a, x) {
       if (
         a === "roll" ||
         a === "lane" ||
-        (a === "auto" && ["board", "fork"].includes(f) && s.phase !== "board")
+        (a === "auto" && ["board", "fork"].includes(f) && s.phase !== "board" && s.phase!==f)
       )
         rollAnim(f === "fork");
       else render();
@@ -1885,13 +1889,13 @@ function need12(o) {
 window.inspect114 = function(k, pg, filter){
  const p=s.ps[actor(s)], o=offer(s,p,k), craft=offer(s,p,k,true), look=outfit(p.look,k), role=affinity12(k),
    recipe=o.recipe, tier=tier114(k), missing=need12(o), lost=(p.look||[]).find(id=>!look.includes(id));
- const active= o.used?"Déjà utilisée":missing?"Manque "+missing:"Cible sans ressources";
+ const active= k<5&&rank(p.id)!==k?"Réservé · "+classes[k]:o.used?"Déjà utilisée":missing?"Manque "+missing:"Cible sans ressources";
  const setBonus=k>=13&&k<40&&look.some(i=>i!==k&&i>=13&&i<40&&bonus11(i)===bonus11(k));
  const parts=(recipe?.parts||[]).map(id=>btn(
    sigil114(id)+'<span>'+items[id][0]+'<small>'+(craft.missing.includes(id)?"Voir le composant":"✓ Équipé")+'</small></span>',
    "inspect114("+id+","+pg+","+filter+")","ingredient tier"+tier114(id))).join("");
  const passive=attuned12(p,look),dual=craft.allowed&&k===5;
- dlg.innerHTML=`<div class="stack forge tier${tier}"><div class="row">${cap(rare[tier]+" · "+p.g+" or")}${btn("‹ Boutique","shop("+pg+","+filter+")","small")}</div>
+ dlg.innerHTML=`<div class="stack forge tier${tier}"><div class="row">${cap(rare[tier]+" · "+p.g+" or")}${btn("‹ Boutique","return16("+pg+","+filter+")","small")}</div>
  <div class="forgeTop">${sigil114(k)}<div><h2>${items[k][0]}</h2>${styles[k]} · ${o.goal?o.goal+" pts":"Sans seuil"}</div></div>
  <div class="forgeShow"><canvas width="340" height="286"></canvas><div><small>${dual?"Aperçu de la forge":"Ce tour"}</small><b>${items[k][1]}</b>
  ${k>=40?"<p>Cible · "+esc(rival(s,p).n)+"</p>":k>=13?`<p class="${setBonus?"setOn":""}">${setBonus?"✓ Duo actif":"Duo"} · +5 pts si victoire avec deux pièces de cette collection.</p>`:""}</div></div>
@@ -1903,44 +1907,38 @@ window.inspect114 = function(k, pg, filter){
  paintHero(dlg.querySelector("canvas"),{...p,look:dual?look.filter(id=>!recipe.parts.includes(id)):look});
  dlg.scrollTop=0;
 };
-function shop(pg=0, filter=-1){
-  const pocket=innerWidth<=760;
-  const p=s.ps[actor(s)],role=rank(p.id),group=affinity12;
-  const visible = [
-    role,
-    ...Array.from({ length: items.length - 5 }, (_, i) => i + 5),
-  ]
-    .filter((k) => filter === -1 || group(k) === filter || (filter===8 && offer(s,p,k,true).allowed) || (filter===9 && offer(s,p,k).allowed))
-    .sort((a, b) => costs[a] - costs[b] || a - b);
-  const size = pocket ? 3 : 40,
-    total = Math.ceil(visible.length / size);
-  pg=Math.max(0, Math.min(pg,total-1));
-  const pager = (arrow, n) =>
-    btn(arrow, "shop(" + n + "," + filter + ")", "", n < 0 || n >= total);
-
-  dlg.innerHTML =
-    '<div class="stack market"><div class="row">' +
-    cap("Boutique · " + p.pts + " pts · " + p.g + " or") +
-    btn("Retour", "closeBox()", "small") +
-    '</div><div class="filters"><select aria-label="Classe des objets" onchange="shop(0,+this.value)">' +
-    ["Tout · prix croissant", ...classes, "Universel", "Éclipse", "Entraves", "À forger", "Abordables"]
-      .map(
-        (x, i) =>
-          '<option value="' +
-          (i - 1) +
-          '" ' +
-          (i - 1 === filter ? "selected" : "") +
-          ">" +
-          x +
-          "</option>",
-      )
-      .join("") +
-    "</select>" +
-    (total > 1
-      ? pager("‹", pg - 1) + (pg + 1) + "/" + total + pager("›", pg + 1)
-      : "") +
-    '</div><small>Aperçu avant achat · Un objet par tour · Les points restent acquis.</small><div class="wares">' +
-    (!visible.length?'<p class="emptyShop">Aucune offre. Équipe une pièce du récif puis atteins 200 pts pour la forger au rang suivant.</p>':"")+
+function dock17(p,own){
+ if(s.variant!==0)return "";
+ const [name,verb,price,hint]=festivals17[s.map];
+ if(!surge17(s))return '<div class="soon17">Prochaine manche · '+name+'</div>';
+ if(s.item!=null)return '<div class="soon17">'+name+' · Objet choisi</div>';
+ const ok=canSurge17(s,p);
+ return '<div class="choice17 world'+s.map+'"><strong>'+name+'</strong><span>'+hint+'</span>'+
+ (own?act((ok?verb+" + lancer":"Or insuffisant")+" · "+(price?price+" or":"gratuit"),"roll","'surge17'","eventRoll17",!ok):"")+'</div>'
+}
+function picks16(p){
+ const role=rank(p.id),all=items.map((_,k)=>k),ready=all.filter(k=>offer(s,p,k).allowed||offer(s,p,k,true).allowed);
+ const choice=ready.filter(k=>k!==role).sort((a,b)=>Number(offer(s,p,b,true).allowed)-Number(offer(s,p,a,true).allowed)||Number(affinity12(b)===role)-Number(affinity12(a)===role)||costs[b]-costs[a]);
+ const n=Math.floor(s.turn/s.ps.length),ids=[role,choice[n%choice.length]].filter(k=>k!=null);
+ return '<div class="picks16">'+btn("Boutique · "+ready.length+" disponibles →","shop()","all16")+
+ ids.map(k=>btn(sigil114(k)+'<span><b>'+items[k][0]+' · '+(offer(s,p,k,true).allowed?"Forge "+offer(s,p,k,true).price:costs[k])+' or</b><small>'+items[k][1]+'</small></span>',"preview16("+k+")","pick16 tier"+tier114(k))).join("")+'</div>'
+}
+let offset16=0;
+window.preview16=k=>{offset16=0;inspect114(k,0,-1);if(!dlg.open)dlg.showModal()};
+window.return16=(pg,f)=>{shop(pg,f);dlg.querySelector(".wares").scrollTop=offset16};
+window.go16=(k,pg,f)=>{offset16=dlg.querySelector(".wares").scrollTop;inspect114(k,pg,f)};
+function shop(pg=0,filter=-1){
+ const p=s.ps[actor(s)],role=rank(p.id),group=affinity12;
+ const available=k=>offer(s,p,k).allowed||offer(s,p,k,true).allowed;
+ const visible=items.map((_,k)=>k)
+  .filter(k=>filter===-1||group(k)===filter||(filter===8&&offer(s,p,k,true).allowed)||(filter===9&&available(k)))
+  .sort((a,b)=>Number(available(b))-Number(available(a))||Number(group(b)===role)-Number(group(a)===role)||costs[a]-costs[b]||a-b);
+ const size=items.length;
+ const category=["Tout",...classes,"Universel","Éclipse","Entraves","À forger","Abordables"];
+ dlg.innerHTML='<div class="stack market"><div class="row">'+cap("Boutique · "+p.pts+" pts · "+p.g+" or")+btn("Retour","closeBox()","small")+
+ '</div><div class="quick16">'+[[-1,"Tout"],[9,"Abordables"],[role,"Ma classe"],[8,"Forge"]].map(([i,n])=>btn(n,"shop(0,"+i+")",filter===i?"lit16":"")).join("")+
+ '</div><div class="find16"><input type="search" placeholder="Nom ou effet…" aria-label="Rechercher un objet"><select aria-label="Catégorie" onchange="shop(0,+this.value)">'+category.map((n,i)=>'<option value="'+(i-1)+'" '+(filter===i-1?"selected":"")+'>'+n+'</option>').join("")+'</select></div>'+
+ '<small><b id="count16">'+visible.length+'</b> objets · 1 achat par tour · Remplace l’événement éventuel</small><div class="wares">'+
     visible
       .slice(pg * size, (pg + 1) * size)
       .map((k) => {
@@ -1953,7 +1951,7 @@ function shop(pg=0, filter=-1){
           allowed,
         } = offer(s, p, k);
         const forge=offer(s,p,k,true);
-        const reason = forge.allowed?"◆ Forge · "+forge.price+" or":
+        const reason = k<5&&role!==k?"Réservé · "+classes[k]:forge.allowed?"◆ Forge · "+forge.price+" or":
           k >= 40 && !points && !gold && !allowed
             ? "Cible sans ressources"
             : used
@@ -1987,12 +1985,21 @@ function shop(pg=0, filter=-1){
             '<span class="marketStatus">' +
             reason +
             "</span>",
-          "inspect114(" + k + "," + pg + "," + filter + ")",
+          "go16(" + k + "," + pg + "," + filter + ")",
           "tier" + tier114(k) + (forge.allowed?" craftReady":allowed?"":" locked"),
         ).replace("<button ", '<button title="'+esc(hint)+'" ');
       })
       .join("") +
     "</div></div>";
+  const input=dlg.querySelector(".find16 input"),grid=dlg.querySelector(".wares"),empty=document.createElement("p");
+  grid.append(empty);
+  const normalize=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  (input.oninput=()=>{
+    let n=0;
+    grid.querySelectorAll("button").forEach((el,i)=>{el.hidden=!normalize(items[visible[i]].join(" ")).includes(normalize(input.value.trim()));if(!el.hidden)n++});
+    empty.hidden=n>0;empty.textContent=filter===8&&!input.value?"Aucune forge disponible. Réunis les composants indiqués dans la fiche d’un objet.":"Aucun résultat. Essaie un autre filtre.";
+    dlg.querySelector("#count16").textContent=n;grid.scrollTop=0
+  })();
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }
@@ -2066,6 +2073,7 @@ function render() {
       '<div class="card stack">' +
       (s.variant === 4 ? clubDock(i, own, head) : "") +
       head +
+      (blitz13(s)?'<div class="fleet">Tempête · quiz de couleur → duel ce tour</div>':'')+
       (s.hexNote ? "<b>" + esc(s.hexNote) + "</b>" : "") +
       '<div class="outfit"><canvas width="300" height="252" id="avatar"></canvas><div><h2>' +
       heroes[p.id] +
@@ -2079,12 +2087,15 @@ function render() {
       " or · Éclipse à " +
       threshold(s) +
       " pts · " + costs[5] + " or</small>" +
-      btn("Inventaire", "bag(" + (mode === "local" ? i : me) + ")", "small") +
+      btn("Inventaire · "+(p.look||[]).length+" objets", "bag(" + (mode === "local" ? i : me) + ")", "small") +
+      dock17(p,own)+
       (own
         ? (s.item == null
-            ? btn("Boutique", "shop()")
+            ? picks16(p)
             : cap(items[s.item][0] + " activé")) + act("Lancer le dé", "roll")
         : "<p>En attente du lancer…</p>") +
+      (!s.map?'<div class="fleet">'+s.ps.map((u,j)=>esc(u.n)+' ◆ '+Object.values(s.bases||{}).filter(v=>v===j).length+(u.empire?' ★':'')).join('　')+'</div>':'')+
+      (!s.map&&own&&s.item==null?'<details class="odds"><summary>Choisir mon dé · 3 or</summary><div class="bar">'+Array.from({length:6},(_,j)=>act(String(j+1),'roll',j+1,'small',p.g<3)).join('')+'</div></details>':'')+
       '<details class="odds"><summary>Destinations du dé</summary><div class="bar">' +
       Array.from(
         { length: s.item === 9 ? 3 : 6 },
@@ -2092,7 +2103,7 @@ function render() {
           '<span class="chip">' +
           (j + 1) +
           " · " +
-          names[routes[s.map][trace(s.map, p.pos, j + 1).at(-1)]] +
+          (blitz13(s)&&routes[s.map][trace(s.map,p.pos,j+1).at(-1)]<6?"Duel":names[routes[s.map][trace(s.map,p.pos,j+1).at(-1)]]) +
           "</span>",
       ).join("") +
       "</div></details><p>" +
@@ -2106,7 +2117,9 @@ function render() {
       '<div class="card stack routeBox">' +
       head +
       event +
-      "<h2>Ta route</h2><p>" +
+      (!s.map?'<div class="fleet">'+(s.bases?.[p.pos]==null?'Station libre':'Station de '+esc(s.ps[s.bases[p.pos]].n))+
+      (own&&s.bases?.[p.pos]!==i?act("Capturer · 2 or","capture",null,"small",p.g<2):'')+'</div>':'')+
+      "<h2>Ta route</h2>"+(!s.map?"<small>Péage de 2 or par rival. Détiens 3 stations pour +120 pts, une fois.</small>":"")+"<p>" +
       s.left +
       " pas à jouer. Les repères A et B indiquent ton épreuve. Chaque itinéraire mène ensuite vers la zone indiquée.</p>" +
       choices
@@ -2114,9 +2127,9 @@ function render() {
           act(
             (k ? "B" : "A") +
               " · " +
-              title +
+              title + (!s.map && s.bases?.[worlds[0].nodes.findIndex(n=>n.name===title)]!=null?' ◆ '+esc(s.ps[s.bases[worlds[0].nodes.findIndex(n=>n.name===title)]].n):'') +
               "<h3>" +
-              names[routes[s.map][arrive]] +
+              (blitz13(s)&&routes[s.map][arrive]<6?"Duel":names[routes[s.map][arrive]]) +
               "</h3><small>" +
               len +
               " cases jusqu’à " +
@@ -2255,8 +2268,11 @@ function render() {
         (s.verdict
           ? `<div class="verdict ${s.verdict.ok ? "won" : ""}" role="status"><small>${esc(p.n)} · ${themeList[s.cat]}</small><h2>${s.verdict.ok ? "✓ Bonne réponse !" : s.verdict.late ? "Temps écoulé" : "✕ Mauvaise réponse"}</h2><p>${esc(s.quiz.q)}</p><small>Bonne réponse</small><strong>${esc(s.verdict.correct)}</strong>${!s.verdict.ok && s.verdict.choice ? "Réponse donnée · " + esc(s.verdict.choice) : ""}</div><p>` +
             esc(s.log.split("\n").slice(1).join(" "))
-          : "<h3>Résultat</h3><p>" + esc(s.log)) +
+          : (s.round?.festival?"<h3>Classement · "+(s.round.game===0?tracks18[s.round.track]:gameList[s.round.game])+"</h3>":"<h3>Résultat</h3>") + '<p style="white-space:pre-line">' + esc(s.log)) +
         "</p>" +
+        (s.round?.demo&&s.round.game===0?'<div class="pair">'+
+          btn("Revanche","demo14(0,"+s.round.track+","+s.ps.filter(u=>!u.bot).length+")")+
+          btn("Circuit suivant","demo14(0,"+((s.round.track+1)%3)+","+s.ps.filter(u=>!u.bot).length+")")+'</div>':"")+
         act(
           "Continuer →",
           "next",
@@ -2264,7 +2280,7 @@ function render() {
           "primary",
           s.variant === 2 ? me !== 0 : !own && me !== 0,
         );
-    b = card(head + event + b);
+    b = card((s.round?.festival?"":head + event) + b);
   }
   page(h + b + '<div id="skip"></div>');
   if (f === "board" || f === "fork") island();
@@ -2401,6 +2417,11 @@ function recall(v) {
   $("#seq").textContent = count + " / 8";
 }
 Object.assign(window, {
+  quickOrbit(){
+    mode="local";solo=true;me=0;training=false;s=fresh();
+    join(s,{id:0,n:"Joueur 1"});step(s,0,"botAdd",1);step(s,0,"botAdd",2);
+    step(s,0,"start",10);render();
+  },
   guide,
   countIn,
   botMenu,
@@ -2427,22 +2448,23 @@ Object.assign(window, {
   stopTime,
 });
 
-duels.push("Grand Prix", "Cibles néon", "Pulse");
+duels.push("Contre-la-montre classique", "Cibles néon", "Pulse");
 tips.push(
   "30 secondes sur un circuit fermé en 3D. ZQSD ou flèches pour conduire. Fais le maximum de tours. Si WebGL est indisponible, la course classique prend le relais.",
-  "18 disques mobiles, une seconde par disque. Touche ou clique au centre pour 20 pts, dans le cercle pour 10. Un clic à côté coûte 3 pts. Le meilleur score gagne.",
-  "12 vagues. Quand le cercle blanc se referme sur l’anneau vert, touche l’écran ou appuie sur Espace. Une tentative par vague. Plus tu es précis, plus tu te rapproches des 20 pts. Le meilleur total gagne.",
+  "18 disques mobiles, une seconde chacun. Tous les 6 tirs, ils accélèrent et rétrécissent. Touche ou clique au centre pour 20 pts, dans le cercle pour 10. Un clic à côté coûte 3 pts. Le meilleur score gagne.",
+  "12 vagues. Quand le cercle blanc rejoint le vert en ouverture ou en fermeture, touche l’écran ou appuie sur Espace. Une tentative par vague. Plus tu es précis, plus tu te rapproches des 20 pts. Le meilleur total gagne.",
 );
 let training = false;
 function arcadeMenu() {
   training = true;
   page(
     card(
-      cap("Arcade • Entraînement solo") +
-        "<h2>Choisis ton défi</h2>" +
+      cap("Arcade • Défis rapides") +
+        raceMenu18()+"<h2>Festival 3D</h2>" +
+        '<div class="grid15">'+cycle15.filter(Boolean).map(g=>btn(gameList[g],"demo14("+g+")","game15 g"+g)).join("")+'</div><details><summary>Autres défis</summary>' +
         duels
           .map((t, i) => btn(t + " →", "train(" + i + ")"))
-          .join("") +
+          .join("") + "</details>"+
         btn("Accueil", "home()"),
     ),
   );
@@ -2463,7 +2485,15 @@ function train(i) {
     ),
   );
 }
-Object.assign(window, { train, arcadeMenu });
+Object.assign(window, { train, arcadeMenu, demo14(g,track=0,seats=1){
+  mode="local";me=0;training=false;solo=true;s=fresh();
+  s.circuit=track;
+  for(let i=0;i<seats;i++)join(s,{id:[14,15,2][i],n:"Joueur "+(i+1)});
+  for(let n=seats;n<4;n++)step(s,0,"botAdd",n-1);
+  step(s,0,"start",10);
+  arena14.prepare(s,[0,1,2,3],g,0,Date.now());
+  s.round.festival=true;s.round.demo=true;render();
+}});
 function arcade(k) {
   const race = k === 3,
     aim = k === 4,
@@ -2533,6 +2563,7 @@ function arcade(k) {
     total = 0,
     last = -1,
     hit = -1,
+    streak13 = 0,
     feedback = "",
     flash = -1,
     X,
@@ -2563,8 +2594,9 @@ function arcade(k) {
           ((e.clientX - b.left) * W) / b.width - X,
           ((e.clientY - b.top) * H) / b.height - Y,
         );
-      if (d > R) return add(-3);
-      add(d < R * 0.45 ? 20 : 10);
+      if(d>R){streak13=0;return add(-3)}
+      streak13=d<R*.45?(hit===idx-1?streak13+1:1):0;
+      add(streak13?20:10);
     } else add(Math.max(0, 20 - Math.round(Math.abs(delta) * 0.35)));
     hit = idx;
   }
@@ -2746,8 +2778,9 @@ function arcade(k) {
     for (let i = 0; i < 90; i++)
       disc(random(i) * 960, random(i + 207) * 540, 1 + (i % 3), "#b19bff60");
     if (aim) {
-      R = 68;
-      X = 153 + random(idx) * 654 + 66 * Math.sin(u * 4 + idx);
+      R = 68-Math.floor(idx/6)*10;
+      txt("PHASE "+(1+Math.floor(idx/6))+"   •   CENTRES ×"+(hit<idx-1?0:streak13),480,99,21,cyan);
+      X = 153 + random(idx) * 654 + 66 * Math.sin(u * (4+Math.floor(idx/6)) + idx);
       Y = 200 + random(52 + idx) * 180 + 50 * Math.cos(u * 5 + idx);
       if (hit !== idx) {
         c.shadowColor = cyan;
@@ -2760,7 +2793,9 @@ function arcade(k) {
         disc(X, Y, R * 0.71, "#ffffff55", 2);
       }
     } else {
-      delta = 175 * (0.52 + random(idx) * 0.3 - u);
+      const reverse=idx>=4 && idx%2===1;
+      delta = (reverse?-1:1)*(175+Math.floor(idx/4)*34) * (0.52 + random(idx) * 0.3 - u);
+      txt(reverse?"OUVERTURE":"FERMETURE",480,104,23,reverse?pink:cyan);
       disc(480, 277, 94, "#bcff6022");
       disc(480, 277, 94, lime, 14);
       if (hit !== idx) disc(480, 277, Math.max(2, 94 + delta), "white", 5);
@@ -2831,21 +2866,22 @@ page = function (h) {
   oldPage(h);
 };
 function engine(el, world) {
+  const arena=el.closest(".realtime")!=null, economy=(arena||el.id==="map")&&profile12==="Automatique";
   const T = THREE7,
     renderer = new T.WebGLRenderer({
       powerPreference: quality11 === "Éco" ? "low-power" : "default",
       canvas: el,
-      antialias: quality11 !== "Éco",
+      antialias: quality11 !== "Éco" && !economy,
     });
   renderer.setPixelRatio(
     Math.min(
-      devicePixelRatio,
+      devicePixelRatio,economy?(arena?.82:.94):2,
       quality11 === "Éco" ? 0.65 : quality11 === "Ultra" ? 1.8 : quality11==="Élevé"?1.25:1,
     ),
   );
-  renderer.shadowMap.enabled = quality11 !== "Éco";
+  renderer.shadowMap.enabled = quality11 !== "Éco" && !economy;
   renderer.shadowMap.type = T.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = el.id !== "map";
+  renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.NoToneMapping;
@@ -2955,12 +2991,12 @@ function engine(el, world) {
       }
       const gap = now - before;
       if (auto && gap > 0 && gap < 3000) {
-        slow = Math.max(0, slow + (gap > 140 ? 5 : gap > 41 ? 1 : -1));
-        if (slow >= 14) {
+        slow = Math.max(0, slow + (gap > 140 ? 5 : gap > 34 ? 1 : -1));
+        if (slow >= (economy?5:9)) {
           slow = 0;
           const ratio = renderer.getPixelRatio();
           if (ratio > 0.55)
-            renderer.setPixelRatio(Math.max(0.55, ratio * 0.82));
+            renderer.setPixelRatio(Math.max(0.55, ratio * (economy?.72:.82)));
           else renderer.shadowMap.enabled = false;
         }
       }
@@ -2969,7 +3005,7 @@ function engine(el, world) {
       resize();
       fn(now, dt);
       if (stopped || !el.isConnected) return;
-      if(el.id==="map" && quality11!=="Éco" && frames%4===0)renderer.shadowMap.needsUpdate=true;
+      if(renderer.shadowMap.enabled && frames%(el.id==="map"?5:3)===0)renderer.shadowMap.needsUpdate=true;
       renderer.render(scene3, cam);
       frames++;
       if(now-lastSample>=1000){

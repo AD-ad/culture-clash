@@ -13,11 +13,12 @@ const app = require("node:child_process").spawn(
     const R=require("./rules.cjs"), original=R.step;
     R.step=(s,i,a,x,now)=>{
       original(s,i,a,x,now);
+      if(a==="start" && s.ps[0].n==="FestivalTest")Object.assign(s,{turn:1,phase:"result"});
       if(a==="start" && s.ps[0].n==="SecretTest"){
         Object.assign(s,{phase:"brief",test:"task",task:"Fais deviner musée sans dire Louvre.",pause:now});
       }
     };
-    require("./server.cjs");
+    require("./server.cjs").listen(+process.env.PORT,"127.0.0.1",()=>console.log("ready"));
   `,
   ],
   {
@@ -64,6 +65,26 @@ app.stdout.once("data", async () => {
       guest=await call("ballot",1,guest);
       assert.match(guest.s.log,/musée/);
       console.log("Secret en ligne masqué du briefing au scrutin puis révélé");
+    }
+    {
+      let h=await call("create",{id:1,n:"FestivalTest"}),g=await call("join",{id:2,n:"Ami"},h);
+      h=await call("start",10,await call("poll",null,h));
+      h=await call("next",null,h);
+      assert.equal(h.s.phase,"lineup");assert.equal(h.s.round.game,18);
+      g=await call("poll",null,g);
+      h=await call("checkin",null,h);
+      assert.equal(h.s.phase,"lineup");
+      g=await call("checkin",null,g);
+      assert.equal(g.s.phase,"live");
+      h=await call("poll",null,h);
+      assert.deepEqual(h.s.round,g.s.round);
+      await call("input",{start:g.s.round.start,keys:8,seq:1},g);
+      await advance(27500);
+      h=await call("poll",null,h);g=await call("poll",null,g);
+      assert.equal(h.s.phase,"result");assert.deepEqual(h.s.ps,g.s.ps);
+      h=await call("next",null,h);
+      assert.equal(h.s.turn,2);assert.equal(h.s.phase,"board");
+      console.log("Festival HTTP • 2 clients synchronisés, prêts, récompenses et reprise");
     }
     let p = await call("create", { id: 1, n: "Jade" }),
       q = await call("join", { id: 2, n: "Or" }, p);
@@ -146,6 +167,7 @@ app.stdout.once("data", async () => {
         { k: "variant", v: 2 },
         await call("poll", null, host),
       );
+      host = await call("config",{k:"circuit",v:2},host);
       host = await call("start", 10, host);
       return [host, await call("poll", null, other)];
     }
@@ -155,6 +177,7 @@ app.stdout.once("data", async () => {
     await Promise.all([u, v].map((r) => call("checkin", null, r)));
     let running = await call("poll", null, u);
     assert.equal(running.s.phase, "live");
+    assert.equal(running.s.round.track,2);
     assert.equal(running.s.round.ready.length, 2);
     const auth = { code: running.code, token: running.token };
     const stream = await fetch(base + "/stream", {
@@ -174,7 +197,7 @@ app.stdout.once("data", async () => {
     await advance(3600);
     const resumed = await call("poll", null, v);
     assert.equal(resumed.s.round.start, start);
-    await advance(31000);
+    await advance(running.s.round.end-start+1000);
     assert.equal((await call("poll", null, v)).s.phase, "result");
     const [host, missing] = await arcade();
     await call("checkin", null, host);

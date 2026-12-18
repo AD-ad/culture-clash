@@ -1,7 +1,7 @@
 {
- "name":"culture-clash-xii",
- "version":"12.2.0",
+ "name":"culture-clash-xviii",
+ "version":"18.0.0",
  "private":true,
  "engines":{"node":">=20"},
- "scripts":{"start":"node server.cjs","build":"node build.cjs","test":"node tests.cjs && node network.cjs && node minitest.cjs && node dicetest.cjs"}
+ "scripts":{"start":"node server.cjs","build":"node build.cjs","test":"node tests.cjs && node network.cjs && node minitest.cjs && node dicetest.cjs && node orbit-test.cjs && node festival-test.cjs && node season-test.cjs && node race-test.cjs"}
 }

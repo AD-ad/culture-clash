@@ -57,7 +57,7 @@ for (let id = 0; id < 42; id++) {
   assert.equal(s.path.at(-1), p.pos);
 }
 console.log("42 achats et lancers contrôlés");
-for (let g = 0; g < 16; g++)
+for (let g = 0; g < 26; g++)
   for (let f = 0; f < 4; f++) {
     let s = fresh();
     s.variant = 2;
@@ -84,7 +84,7 @@ for (let g = 0; g < 16; g++)
     assert.equal(s.phase, "result");
     assert(s.ps.some((p) => p.pts > 0));
   }
-console.log("64 combinaisons arcade / format simulées");
+console.log("104 combinaisons arcade / format simulées");
 {
   const s = fresh();
   for (let id = 0; id < 3; id++) join(s, { id });
@@ -104,11 +104,12 @@ console.log("64 combinaisons arcade / format simulées");
     for (let j = 0; j < 3; j++) {
       s.phase = "result";
       step(s, 0, "next", null, 350);
+      if(j===2){ assert(s.round.festival); const l=A.open(s,350); A.finish(s,l,s.round.end);step(s,0,"next",null,s.since+1); }
     }
   }
   step(s, 0, "secret", { n: 6, k: 1, b: 1 }, 400);
   const saved = JSON.stringify(s.ps);
-  step(s, 0, "closeBar", null, 46000);
+  step(s, 0, "closeBar", null, s.since+46000);
   assert(s.bar.cancel);
   assert.equal(JSON.stringify(s.ps), saved);
 }
