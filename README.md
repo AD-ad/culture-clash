@@ -1,4 +1,4 @@
-# Culture Clash XVIII • Festival
+# Culture Clash XIX • Atelier (aperçu)
 
 Utilise « Orbite express » pour 10 minutes contre deux bots. Solo avec bots et Même écran permettent de choisir le personnage, la durée et les adversaires. La carte Orbite est sélectionnée par défaut.
 

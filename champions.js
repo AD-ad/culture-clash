@@ -60,6 +60,7 @@ function figure(root,p){
  rig.scale.set(sc*width,sc,sc);
  const add=(...v)=>els.push(v);
  for(const n of kit){
+  if(gearShape19(n,add))continue;
   const slot=n>=13&&n<40?(n-13)%9:({0:4,1:1,2:6,3:7,4:2,5:8,6:0,7:3,8:5,9:8,10:3,11:2,12:6,40:5,41:0})[n];
   const col=n>=13&&n<40?[6,8,5][Math.floor((n-13)/9)]:5;
   if(slot===0)add(1,0,9,6.8,13,1.1,1.1,col);
@@ -139,7 +140,7 @@ window.gallery15=function(index=0){
  <div class="vaultHead"><button onclick="home()">← Accueil</button><span>COLLECTION　/　20 HÉROS</span></div>
  <div class="vaultMid"><div class="vaultView"><canvas id="model15"></canvas><div class="swipe15">Glisse pour tourner</div></div>
  <div class="vaultInfo"><small id="type15"></small><h1 id="name15"></h1><p id="skill15"></p>
- <div id="clip15">${["Repos","Course","Signature","Saut","Charge","Choc","Victoire","Défaite"].map((x,i)=>'<button data-clip="'+i+'">'+x+'</button>').join("")}</div></div></div>
+ <button id="artConcept19" class="conceptLink19" type="button">Fiche concept · vues face / dos</button><label class="tryGear19">Essayer un équipement<select id="tryGear19"><option value="-1">Sans équipement</option>${items.map((it,n)=>'<option value="'+n+'">'+it[0]+'</option>').join("")}</select></label><div id="clip15">${["Repos","Course","Signature","Saut","Charge","Choc","Victoire","Défaite"].map((x,i)=>'<button data-clip="'+i+'">'+x+'</button>').join("")}</div></div></div>
  <div id="roster15"><div class="tabs16">${classes.map((c,k)=>'<button data-group="'+k+'">'+c+'</button>').join("")}</div>${heroes.map((name,i)=>'<button style="--d:'+dyes[i]+'" data-char="'+i+'">'+name+'</button>').join("")}</div></section>`);
  const el=$("#model15"),e=active3D=engine(el,0),{cam,scene3:sc,mesh}=e;
  sc.background=new V.Color(0x12152c);sc.fog=null;
@@ -152,7 +153,8 @@ window.gallery15=function(index=0){
  let hero,clip=2,start=0,yaw=-.42,drag;
  function switch15(i){
   if(hero){sc.remove(hero);hero.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}
-  hero=figure(sc,{id:i});start=performance.now();index=i;
+  hero=figure(sc,{id:i,look:+$("#tryGear19").value<0?[]:[+$("#tryGear19").value]});start=performance.now();index=i;
+  $("#artConcept19").onclick=()=>window.open("assets/art19-concept-"+rank(i)+".webp","_blank","noopener");
   $("#type15").textContent=String(i+1).padStart(2,"0")+" / "+classes[rank(i)].toUpperCase();
   $("#name15").textContent=heroes[i];$("#skill15").textContent=passive[i];btns[2].textContent=moves16[i];
   $(".vault15").style.setProperty("--accent",dyes[i]);glow.material.color.set(dyes[i]);bg.material.color.set(dyes[i]);
@@ -164,6 +166,7 @@ window.gallery15=function(index=0){
  btns.forEach(b=>b.onclick=()=>{clip=+b.dataset.clip;start=performance.now();btns.forEach(a=>a.classList.toggle("on15",a===b))});
  document.querySelectorAll("[data-char]").forEach(b=>b.onclick=()=>switch15(+b.dataset.char));
  document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>switch15(+b.dataset.group*4));
+ $("#tryGear19").onchange=()=>switch15(index);
  switch15(index);btns[2].click();
  el.onpointerdown=ev=>{drag=ev.clientX;el.setPointerCapture(ev.pointerId)};
  el.onpointermove=ev=>{if(drag!=null){yaw+=(ev.clientX-drag)*.014;drag=ev.clientX}};

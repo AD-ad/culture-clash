@@ -1,0 +1,82 @@
+[
+  {
+    "key": "orbite",
+    "path": "assets/art19-orbite.webp",
+    "type": "2d texture",
+    "prompt": "Original Culture Clash high quality voxel-inspired stylized 3D indie party game environment matte-painted 360 degree equirectangular skybox texture, full spherical panorama projected flat, seamless left and right edges matching in color and horizon (no split or border), plausible horizon exactly at image center, faraway scenery only, no foreground, no gameplay board, no vehicles, no characters, no readable text, no logos, no interface, no close objects; saturated but restrained color accents, crisp stylized low-poly angular silhouettes, professional game art atmosphere, top half mostly clear smooth sky, bottom half dark or distant ground/water for wrapping sphere, background not a screenshot. Landscape wide panoramic composition. Theme: deep midnight violet and cyan outer space, enormous distant ringed lavender gas giant, subtle nebulas, fragmented asteroid silhouettes far away, no ground.",
+    "job_id": "5acf4215-c480-4f76-af2a-f7b9408f16ff",
+    "model": "nano_banana_3"
+  },
+  {
+    "key": "caldeira",
+    "path": "assets/art19-caldeira.webp",
+    "type": "2d texture",
+    "prompt": "Original Culture Clash high quality voxel-inspired stylized 3D indie party game environment matte-painted 360 degree equirectangular skybox texture, full spherical panorama projected flat, seamless left and right edges matching in color and horizon (no split or border), plausible horizon exactly at image center, faraway scenery only, no foreground, no gameplay board, no vehicles, no characters, no readable text, no logos, no interface, no close objects; saturated but restrained color accents, crisp stylized low-poly angular silhouettes, professional game art atmosphere, top half mostly clear smooth sky, bottom half dark or distant ground/water for wrapping sphere, background not a screenshot. Landscape wide panoramic composition. Theme: volcanic fantasy lava caldera with distant layered black basalt spires, glowing magma in the valleys, warm orange ash clouds, distant eruptions as small silhouettes, readable sky.",
+    "job_id": "fbb978ad-e131-437a-9ed0-0455c54843f5",
+    "model": "nano_banana_3"
+  },
+  {
+    "key": "paris",
+    "path": "assets/art19-paris.webp",
+    "type": "2d texture",
+    "prompt": "Original Culture Clash high quality voxel-inspired stylized 3D indie party game environment matte-painted 360 degree equirectangular skybox texture, full spherical panorama projected flat, seamless left and right edges matching in color and horizon (no split or border), plausible horizon exactly at image center, faraway scenery only, no foreground, no gameplay board, no vehicles, no characters, no readable text, no logos, no interface, no close objects; saturated but restrained color accents, crisp stylized low-poly angular silhouettes, professional game art atmosphere, top half mostly clear smooth sky, bottom half dark or distant ground/water for wrapping sphere, background not a screenshot. Landscape wide panoramic composition. Theme: Paris at blue hour, distant elegant Parisian rooftops and Eiffel Tower silhouette, golden boulevard lights reflected in a hazy dusk, indigo and warm ivory, no near street.",
+    "job_id": "22d36fc2-3696-42f3-ba55-69799f3fa075",
+    "model": "nano_banana_3"
+  },
+  {
+    "key": "corail",
+    "path": "assets/art19-corail.webp",
+    "type": "2d texture",
+    "prompt": "Original Culture Clash high quality voxel-inspired stylized 3D indie party game environment matte-painted 360 degree equirectangular skybox texture, full spherical panorama projected flat, seamless left and right edges matching in color and horizon (no split or border), plausible horizon exactly at image center, faraway scenery only, no foreground, no gameplay board, no vehicles, no characters, no readable text, no logos, no interface, no close objects; saturated but restrained color accents, crisp stylized low-poly angular silhouettes, professional game art atmosphere, top half mostly clear smooth sky, bottom half dark or distant ground/water for wrapping sphere, background not a screenshot. Landscape wide panoramic composition. Theme: tropical archipelago with distant stylized coral islands, turquoise lagoon, peach-pink sunset clouds, soft bright sky, palms on the far horizon.",
+    "job_id": "9137585e-0d35-423c-a320-d036c5a08ca9",
+    "model": "nano_banana_3"
+  },
+  {
+    "key": "sakura",
+    "path": "assets/art19-sakura.webp",
+    "type": "2d texture",
+    "prompt": "Original Culture Clash high quality voxel-inspired stylized 3D indie party game environment matte-painted 360 degree equirectangular skybox texture, full spherical panorama projected flat, seamless left and right edges matching in color and horizon (no split or border), plausible horizon exactly at image center, faraway scenery only, no foreground, no gameplay board, no vehicles, no characters, no readable text, no logos, no interface, no close objects; saturated but restrained color accents, crisp stylized low-poly angular silhouettes, professional game art atmosphere, top half mostly clear smooth sky, bottom half dark or distant ground/water for wrapping sphere, background not a screenshot. Landscape wide panoramic composition. Theme: Japanese spring mountain valley with distant sakura forest, tiered pagoda roofs and hazy mountain silhouettes, apricot pink sky, clean teal-blue lighting.",
+    "job_id": "545bc8c7-dd17-4b8f-99ec-510aff904ff9",
+    "model": "nano_banana_3"
+  },
+  {
+    "key": "canyon",
+    "path": "assets/art19-canyon.webp",
+    "type": "2d texture",
+    "prompt": "Original Culture Clash high quality voxel-inspired stylized 3D indie party game environment matte-painted 360 degree equirectangular skybox texture, full spherical panorama projected flat, seamless left and right edges matching in color and horizon (no split or border), plausible horizon exactly at image center, faraway scenery only, no foreground, no gameplay board, no vehicles, no characters, no readable text, no logos, no interface, no close objects; saturated but restrained color accents, crisp stylized low-poly angular silhouettes, professional game art atmosphere, top half mostly clear smooth sky, bottom half dark or distant ground/water for wrapping sphere, background not a screenshot. Landscape wide panoramic composition. Theme: wide rugged copper-red desert canyon, layered distant mesas, golden hour warm sky, high sandstone arches far from camera, dramatic soft atmosphere.",
+    "job_id": "e3da2a4b-a592-42e8-afae-7dbe0bae665f",
+    "model": "nano_banana_3"
+  },
+  {
+    "key": "station",
+    "path": "assets/art19-station.webp",
+    "type": "2d texture",
+    "prompt": "Original Culture Clash high quality voxel-inspired stylized 3D indie party game environment matte-painted 360 degree equirectangular skybox texture, full spherical panorama projected flat, seamless left and right edges matching in color and horizon (no split or border), plausible horizon exactly at image center, faraway scenery only, no foreground, no gameplay board, no vehicles, no characters, no readable text, no logos, no interface, no close objects; saturated but restrained color accents, crisp stylized low-poly angular silhouettes, professional game art atmosphere, top half mostly clear smooth sky, bottom half dark or distant ground/water for wrapping sphere, background not a screenshot. Landscape wide panoramic composition. Theme: deep-space futuristic orbital station horizon, distant luminous sapphire ring habitat and tiny satellites, electric cyan and indigo, black cosmic sky.",
+    "job_id": "3aa3bde1-ffe0-4c97-9762-d43f8dd2b772",
+    "model": "nano_banana_3"
+  },
+  {
+    "key": "arena-neon",
+    "path": "assets/art19-arena-neon.webp",
+    "type": "2d texture",
+    "prompt": "Original Culture Clash high quality voxel-inspired stylized 3D indie party game environment matte-painted 360 degree equirectangular skybox texture, full spherical panorama projected flat, seamless left and right edges matching in color and horizon (no split or border), plausible horizon exactly at image center, faraway scenery only, no foreground, no gameplay board, no vehicles, no characters, no readable text, no logos, no interface, no close objects; saturated but restrained color accents, crisp stylized low-poly angular silhouettes, professional game art atmosphere, top half mostly clear smooth sky, bottom half dark or distant ground/water for wrapping sphere, background not a screenshot. Landscape wide panoramic composition. Theme: futuristic cosmic sports arena exterior distant grandstands and laser-lit geometric skyline, cyan violet magenta, night atmosphere, spacious clean sky.",
+    "job_id": "efeada8f-8032-4ce5-b49a-d0a6224d88b1",
+    "model": "nano_banana_3"
+  },
+  {
+    "key": "arena-sport",
+    "path": "assets/art19-arena-sport.webp",
+    "type": "2d texture",
+    "prompt": "Original Culture Clash high quality voxel-inspired stylized 3D indie party game environment matte-painted 360 degree equirectangular skybox texture, full spherical panorama projected flat, seamless left and right edges matching in color and horizon (no split or border), plausible horizon exactly at image center, faraway scenery only, no foreground, no gameplay board, no vehicles, no characters, no readable text, no logos, no interface, no close objects; saturated but restrained color accents, crisp stylized low-poly angular silhouettes, professional game art atmosphere, top half mostly clear smooth sky, bottom half dark or distant ground/water for wrapping sphere, background not a screenshot. Landscape wide panoramic composition. Theme: open-air stylized sports stadium exterior, distant stands and light towers with warm evening sky, emerald blue and amber, no pitch in image.",
+    "job_id": "fbf05643-2448-4eb6-96ef-75c977500bba",
+    "model": "nano_banana_3"
+  },
+  {
+    "key": "arena-festival",
+    "path": "assets/art19-arena-festival.webp",
+    "type": "2d texture",
+    "prompt": "Original Culture Clash high quality voxel-inspired stylized 3D indie party game environment matte-painted 360 degree equirectangular skybox texture, full spherical panorama projected flat, seamless left and right edges matching in color and horizon (no split or border), plausible horizon exactly at image center, faraway scenery only, no foreground, no gameplay board, no vehicles, no characters, no readable text, no logos, no interface, no close objects; saturated but restrained color accents, crisp stylized low-poly angular silhouettes, professional game art atmosphere, top half mostly clear smooth sky, bottom half dark or distant ground/water for wrapping sphere, background not a screenshot. Landscape wide panoramic composition. Theme: festival carnival beyond the arena: distant lanterns, illuminated booths and silhouettes of joyful geometric architecture, dramatic twilight purple and amber, confetti-like stars, no foreground crowd.",
+    "job_id": "dd1ad052-eb06-47b8-a184-6add1d29ab5f",
+    "model": "nano_banana_3"
+  }
+]

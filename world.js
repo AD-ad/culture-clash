@@ -233,6 +233,8 @@ function valley(e, w) {
     return new V.Vector3(x, w===0?3+1.6*Math.sin(.12*x+.04*z)+1.4*Math.cos(.16*z):H(x, z) + 0.94, z);
   });
   vista12(sc,dome,w,diceSeed(151+w),time,sky);
+  skyArt19(e,dome,skyMaps19[w]);
+  const atmos19=sceneryArt19(e,skyMaps19[w],95,14,4);
   const orbit=w===0?orbit13(sc,places,time,R,dome):district14(sc,w,box,diceSeed(407+w),H,distRoute);
   const lx=[-43,23,9,-3][w], lz=[-49,-52,-48,-48][w];
   if(w)skyline12(box,w,lx,lz);
@@ -590,7 +592,7 @@ function valley(e, w) {
         "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-3.1,range11+1.15,vViewPosition.z))*(1.-smoothstep(2.95,4.7,vViewPosition.y))*(1.-smoothstep(2.2,4.2,abs(vViewPosition.x)));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
       );
   };
-  return { places, time, cut, orient, dome, orbit:t=>{moving16(t);orbit?.(t)} };
+  return { places, time, cut, orient, dome, orbit:t=>{moving16(t);orbit?.(t);atmos19(t)} };
 }
 function board3(home = false, rolling = false, throwing = false) {
   let el = $("#map");

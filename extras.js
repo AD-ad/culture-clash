@@ -589,6 +589,7 @@ function arenaScene(el, r, focus, get) {
   }
   const glow16=universe18(sc,g,B);
   const stadium17=stage17(sc,g,team,B,lean);
+  const art19=arenaArt19(e,g);
   const stands=B.mesh(sc, false);
   if(lean){light17(stands,g);stands.material.dispose();stands.material=new V.MeshBasicMaterial({vertexColors:true})}
   cam.position.set(0, 19, 14);
@@ -648,6 +649,7 @@ function arenaScene(el, r, focus, get) {
       cam.position.set(0, 7, 8 - p.prog);
       cam.lookAt(0, 0, -p.prog - 4);
     }
+    art19(time);
   });
 }
 

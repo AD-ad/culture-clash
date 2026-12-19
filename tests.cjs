@@ -219,7 +219,7 @@ for (const id of [9, 21, 30, 39]) {
   p.bestScore = 300;
   step(s, 0, "buy", id);
   step(s, 0, "roll");
-  const expected = id === 9 ? s.d * 5 : 9 + 3 * ((id - 21) / 9);
+  const expected = id === 9 ? s.d * 5 : 12;
   assert.equal(p.pts, expected);
   R.reward(s, 0, "quiz", p, true);
   assert.equal(p.pts, expected + 100);
@@ -244,9 +244,9 @@ for (const id of [9, 21, 30, 39]) {
 }
 console.log("Dé de poche, 3 auras et seuil légendaire vérifiés");
 for (const [k, goal, price] of [
-  [13, 100, 3],
-  [22, 200, 5],
-  [31, 300, 7],
+  [13, 100, 4],
+  [22, 100, 4],
+  [31, 100, 4],
   [5, 300, 10],
 ]) {
   const s = fresh();
@@ -391,9 +391,9 @@ for(let a=0;a<3;a++){
       const win=state==="win", tie=state==="tie";
       const before=p.g;
       R.reward(s,0,"quiz",p,win,tie);
-      const bonus=win?[0,12+a*4,0,0,0,16+a*5,15+a*6,14+a*4,0][n]:(!tie&&!n?10+a*4:0);
+      const bonus=win?[0,18,0,0,0,22,21,18,0][n]:(!tie&&!n?16:0);
       assert.equal(p.pts,900+(win?120:tie?50:0)+bonus);
-      const extra=(win&&n===2?2+a:!win&&!tie&&n===4?1+a:0);
+      const extra=(win&&n===2?3:!win&&!tie&&n===4?2:0);
       const affinity=!win&&!tie&&(n===0||n===4)?1:0;
       assert.equal(p.g-before,(win?3:tie?2:1)+extra+affinity);
     }
@@ -401,7 +401,7 @@ for(let a=0;a<3;a++){
     step(s,0,"buy",k);
     s.phase="brief";s.test="quiz";s.cat=0;
     step(s,0,"ready",null,100);
-    assert.equal(s.until-100,n===3?(23+a*2)*1000:20000);
+    assert.equal(s.until-100,n===3?25000:20000);
   }
   for(const win of [true,false]){
     const {s,p}=forgeGame12();
@@ -410,7 +410,7 @@ for(let a=0;a<3;a++){
     const before=p.g;
     R.reward(s,0,"quiz",p,win);
     assert.equal(p.g-before,win?3:2);
-    assert.equal(p.pts,win?1020+6*a:900);
+    assert.equal(p.pts,win?1021:900);
   }
 }
 for(const [id,pts,g,won] of [[0,32,1,false],[1,112,3,true],[2,122,3,true],[3,122,7,true],[4,130,3,true],[5,190,3,true],[5,30,1,false],[10,0,1,false],[11,-15,1,false],[11,135,3,true],[12,100,7,true],[12,0,2,false]]){
@@ -446,7 +446,7 @@ for(const type of [9,13]){
   step(s,0,"lane",0);
   assert.equal(p.g,before);assert.equal(p.st,3);
 }
-console.log("Forge · 19 recettes, seuils, dépenses, effets, affinités et synergies validés");
+console.log("Forge Éclipse, collections horizontales, dépenses, effets et affinités validés");
 
 {
  const s=R.fresh();R.join(s,{id:5});R.join(s,{id:12});s.turn=0;
@@ -464,3 +464,11 @@ for (const id of [16,19,25,28,34,37]) {
  step(s,0,"lane",0);
  assert.equal(s.phase,"choose");
 }
+
+for(let n=0;n<9;n++){
+ const {s,p}=forgeGame12();
+ const ids=[13+n,22+n,31+n],offers=ids.map(id=>R.offer(s,p,id));
+ for(const o of offers){assert.equal(o.goal,100);assert.equal(o.price,4);assert.equal(o.recipe,null)}
+ assert.equal(R.items[ids[0]][1],R.items[ids[1]][1]);assert.equal(R.items[ids[1]][1],R.items[ids[2]][1]);
+}
+console.log("27 équipements horizontaux vérifiés");

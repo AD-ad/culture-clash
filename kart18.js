@@ -27,6 +27,8 @@ function kart18(e,r,focus,get,lean){
   #include <colorspace_fragment>
   }`
  }));sc.add(dome);
+ skyArt19(e,dome,skyTracks19[k]);
+ const art19=sceneryArt19(e,skyTracks19[k],93,10,3.1);
  const sun=mesh(sc,"sphere",[13,24,16],0xffffff,-52,25,78);
  sun.material=new V.MeshBasicMaterial({color:k===2?0xb07aff:0xfff3bc,fog:false});
  if(k===2){
@@ -165,7 +167,7 @@ function kart18(e,r,focus,get,lean){
    cam.position.set(a[0]-(b[0]-a[0])*2.28,a[1]+4.16+extra*3+p.air*.38,a[2]-(b[2]-a[2])*2.28);
    cam.lookAt(target)
   }
-  dome.position.copy(cam.position)
+  dome.position.copy(cam.position);art19(d.t)
  })
 }
 function fuse18(o){

@@ -1243,7 +1243,7 @@ function home() {
     (localOnly ? "" : btn(soloIcon+"Solo avec bots","intro('solo')")) +
     btn(icon("M2 5h20v13H2z M12 18v4 M8 22h8 M6 11h4 M8 9v4 M15 12h.2 M18 10h.2")+"Même écran","intro('local')") +
     btn(icon("M2 17h20v5H2z M6 17v-3h12v3 M12 14V8 M15 5a3 3 0 11-6 0 3 3 0 016 0 M18 11h3")+"Arcade","arcadeMenu()") +
-    '</div><div class="more15">'+btn("Orbite express","quickOrbit()","express")+btn("Héros 3D","gallery15()","express")+"</div>"+'<small>1 À 6 JOUEURS <i>◆</i> 10 À 40 MIN <i>◆</i> XVIII · GRAND PRIX</small></div></div>' + map + '</section>');
+    '</div><div class="more15">'+btn("Orbite express","quickOrbit()","express")+btn("Héros 3D","gallery15()","express")+"</div>"+'<small>1 À 6 JOUEURS <i>◆</i> 10 À 40 MIN <i>◆</i> XIX · ATELIER</small></div></div>' + map + '</section>');
   island(true);
 }
 const book = [
@@ -1853,7 +1853,7 @@ const score = () =>
     .join("") +
   "</div>";
 function tier114(k) {
-  return k === 5 ? 3 : k >= 40 ? k - 39 : k < 13 ? 0 : bonus11(k) + 1;
+  return k === 5 ? 3 : k >= 40 ? k - 39 : k < 13 ? 0 : 1;
 }
 function sigil114(k) {
   const slot =
@@ -1890,15 +1890,14 @@ window.inspect114 = function(k, pg, filter){
  const p=s.ps[actor(s)], o=offer(s,p,k), craft=offer(s,p,k,true), look=outfit(p.look,k), role=affinity12(k),
    recipe=o.recipe, tier=tier114(k), missing=need12(o), lost=(p.look||[]).find(id=>!look.includes(id));
  const active= k<5&&rank(p.id)!==k?"Réservé · "+classes[k]:o.used?"Déjà utilisée":missing?"Manque "+missing:"Cible sans ressources";
- const setBonus=k>=13&&k<40&&look.some(i=>i!==k&&i>=13&&i<40&&bonus11(i)===bonus11(k));
  const parts=(recipe?.parts||[]).map(id=>btn(
    sigil114(id)+'<span>'+items[id][0]+'<small>'+(craft.missing.includes(id)?"Voir le composant":"✓ Équipé")+'</small></span>',
    "inspect114("+id+","+pg+","+filter+")","ingredient tier"+tier114(id))).join("");
  const passive=attuned12(p,look),dual=craft.allowed&&k===5;
- dlg.innerHTML=`<div class="stack forge tier${tier}"><div class="row">${cap(rare[tier]+" · "+p.g+" or")}${btn("‹ Boutique","return16("+pg+","+filter+")","small")}</div>
- <div class="forgeTop">${sigil114(k)}<div><h2>${items[k][0]}</h2>${styles[k]} · ${o.goal?o.goal+" pts":"Sans seuil"}</div></div>
+ dlg.innerHTML=`<div class="stack forge tier${tier}"><div class="row">${cap((k>=13&&k<40?"Collection":rare[tier])+" · "+p.g+" or")}${btn("‹ Boutique","return16("+pg+","+filter+")","small")}</div>
+ <div class="forgeTop">${sigil114(k)}<div><h2>${items[k][0]}</h2>${artStyle19(k)} · ${o.goal?o.goal+" pts":"Sans seuil"}</div></div>
  <div class="forgeShow"><canvas width="340" height="286"></canvas><div><small>${dual?"Aperçu de la forge":"Ce tour"}</small><b>${items[k][1]}</b>
- ${k>=40?"<p>Cible · "+esc(rival(s,p).n)+"</p>":k>=13?`<p class="${setBonus?"setOn":""}">${setBonus?"✓ Duo actif":"Duo"} · +5 pts si victoire avec deux pièces de cette collection.</p>`:""}</div></div>
+ ${k>=40?"<p>Cible · "+esc(rival(s,p).n)+"</p>":k>=13?"<p>Alternative visuelle · même effet et prix pour ce type de pièce.</p>":""}</div></div>
  ${k>=13&&k<40?`<p class="perk12 ${passive?"setOn":""}">Affinité ${classes[role]} · +1 or par défaite avec une pièce de ta classe équipée. Non cumulable.</p>`:""}
  <small>${lost!=null?"Remplace "+items[lost][0]+" · ":""}Style conservé</small>
  ${recipe&&!o.used?`<div class="recipe12"><small>Forge · Composants consommés</small><div>${parts}</div>
@@ -1976,9 +1975,9 @@ function shop(pg=0,filter=-1){
               ? "Entrave"
               : classes[group(k)] || (k === 5 ? "Éclipse" : "Universel")) +
             " · " +
-            styles[k] +
+            artStyle19(k) +
             " · " +
-            rare[tier114(k)] +
+            (k>=13&&k<40?"Collection":rare[tier114(k)]) +
             "</small><p>" +
             items[k][1] +
             "</p>" +
@@ -3019,6 +3018,7 @@ function engine(el, world) {
   }
   return {
     T,
+    signal:life.signal,
     scene3,
     cam,
     mesh,

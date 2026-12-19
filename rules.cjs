@@ -726,19 +726,18 @@ function bonus11(i) {
   return Math.floor((i - 13) / 9);
 }
 function effect11(i) {
-  let a = bonus11(i),
-    n = (i - 13) % 9;
+  // Three artistic collections, same utility and price per slot.
   return [
-    [10 + a * 4, " pts en cas de défaite"],
-    [12 + 4 * a, " pts si victoire"],
-    [2 + a, " or si victoire"],
-    [3 + 2 * a, " s par quiz. Défi ou duel converti en quiz au choix"],
-    [1 + a, " or en cas de défaite"],
-    [16 + 5 * a, " pts si victoire en série (2 ou plus)"],
-    [15 + 6 * a, " pts si quiz réussi. Défi ou duel converti en quiz au choix"],
-    [14 + 4 * a, " pts de victoire si derrière au score"],
-    [9 + 3 * a, " pts au lancer"],
-  ][n];
+    [16, " pts en cas de défaite"],
+    [18, " pts si victoire"],
+    [3, " or si victoire"],
+    [5, " s par quiz. Défi ou duel converti en quiz au choix"],
+    [2, " or en cas de défaite"],
+    [22, " pts si victoire en série (2 ou plus)"],
+    [21, " pts si quiz réussi. Défi ou duel converti en quiz au choix"],
+    [18, " pts de victoire si derrière au score"],
+    [12, " pts au lancer"],
+  ][(i - 13) % 9];
 }
 for (let i = 13; i < 40; i++) {
   let [q, d] = effect11(i);
@@ -748,7 +747,7 @@ for (let i = 13; i < 40; i++) {
       ["du récif", "du crépuscule", "du soleil"][bonus11(i)],
     "+" + q + d + ".",
   ]);
-  costs.push(3 + 2 * bonus11(i));
+  costs.push(4);
 }
 items.push(
   ["Tribut du corbeau", "Le rival le mieux classé perd 1 or."],
@@ -764,7 +763,7 @@ function unlockAt(s, k) {
   if (k >= 40) return k === 40 ? 100 : 200;
   if (k === 5) return threshold(s);
   if (k < 13) return 0;
-  return [100, 200, 300][bonus11(k)];
+  return 100;
 }
 // Shared by shop and server. Clients only submit the result item's id.
 function affinity12(k) {
@@ -779,7 +778,6 @@ function attuned12(p, look = p.look || []) {
 }
 function recipe12(k) {
   if(k===5) return {parts:[31,39], price:5};
-  if(k>=22 && k<40) return {parts:[k-9], price:2};
   return null;
 }
 function offer(s, p, k, craft = false) {
@@ -1678,9 +1676,7 @@ function botAction(s, now = Date.now()) {
       if (legend && offer(s,p,5,true).allowed) return act("forge",5);
       if (legend && p.g >= costs[5]) return act("buy", 5);
       if(!legend && (p.legend || p.pts+100 < threshold(s))){
-        const upgrade = p.look?.find(id=>id>=13 && id<31 && offer(s,p,id+9,true).allowed);
-        if(upgrade!=null) return act("forge",upgrade+9);
-        if(!attuned12(p) && p.pts>=100 && p.g>=3){
+        if(!attuned12(p) && Math.max(p.pts,p.bestScore||0)>=100 && p.g>=4){
           const slot=[0,3,1,2,8][rank(p.id)];
           return act("buy",13+slot);
         }
@@ -1823,14 +1819,7 @@ function reward(s, now, f, u, win, tie = false) {
     )
       pts += q;
     if ((n === 2 && win) || (n === 4 && !win && !tie)) g += q;
-    if (
-      win &&
-      u.look.some(
-        (a) =>
-          a >= 13 && a !== h && bonus11(a) === bonus11(h) && (a - 13) % 9 !== n,
-      )
-    )
-      pts += 5;
+
   }
   u.bestScore = Math.max(u.bestScore || 0, u.pts, u.pts + pts);
   u.pts += pts;
