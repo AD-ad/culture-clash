@@ -127,6 +127,7 @@ function kart18(e,r,focus,get,lean){
   pilot.userData.tick(0);
   // Carrosserie et pilote sont rigides en course. Une seule soumission par kart.
   if(lean)fuse18(o);
+  atlasIdentify(o,o,j,r,true);
   const marker=new V.Mesh(new V.CircleGeometry(1,14),new V.MeshBasicMaterial({color:shared?color:0x15122b,transparent:true,opacity:shared?.93:.42,depthWrite:false,side:V.DoubleSide}));
   marker.rotation.x=-Pi/2;marker.position.y=.12;marker.scale.set(shared?2.45:1.28,shared?2.45:1.7,1);o.add(marker);
 

@@ -106,7 +106,8 @@ app.stdout.once("data", async () => {
     p = await call("roll", null, p);
     assert(p.s.d >= 1 && p.s.d <= 6);
     if (p.s.phase === "fork") p = await call("lane", 0, p);
-    p = await call("theme", 6, p);
+    await call("theme", [0,1,2].find(i=>!p.s.offered.includes(i)),p,true);
+    p = await call("theme", p.s.offered[0], p);
     p = await call("ready", null, p);
     assert.equal(p.s.phase, "quiz");
     assert(!p.s.pool && !p.s.quiz.right);

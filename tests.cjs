@@ -189,8 +189,8 @@ console.log("104 combinaisons arcade / format simulées");
   let cases = 0;
   for (const [map, w] of R.worlds.entries()) {
     for (const [pos, target] of w.edges) {
-      const c = w.nodes[target].v;
-      if (c > 5 || w.nodes[pos].ways[0] !== target) continue;
+      const type=w.nodes[target].v,c=type>=18?type-12:type;
+      if ((type>=6&&type<18) || w.nodes[pos].ways[0] !== target) continue;
       const s = fresh();
       join(s, { id: 0 });
       join(s, { id: 1 });
@@ -253,7 +253,7 @@ assert.deepEqual(R.outfit([17, 6], 0), [6, 0]);
 assert.deepEqual(R.outfit([0, 6], 17), [6, 17]);
 for (const [map, w] of R.worlds.entries()) {
   const nodes = w.nodes;
-  assert.equal(nodes.filter((n) => n.v >= 12 && n.v !== 16).length, 3);
+  assert.equal(nodes.filter((n) => n.v >= 12 && n.v <18 && n.v !== 16).length, 3);
   for (const [i, j] of w.edges)
     assert(Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y) < 1.9);
   for (const dest of [7, 0]) {
@@ -386,7 +386,7 @@ for(const id of [1,6,7]){
   s.phase="fork";s.left=1;
   step(s,0,"lane",0);
   assert.equal(s.phase,"choose");
-  step(s,0,"theme",0);
+  assert.equal(s.offered.length,2);step(s,0,"theme",s.offered[0]);
   step(s,0,"ready",null,0);
   if(id===6)assert.equal(s.quiz.opts.length,2);
   if(id===7)assert.equal(s.until,28000);

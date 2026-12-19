@@ -2,14 +2,14 @@ const {creditGold19, gems14,lava14,deck, underground, mix, reward, question12 } 
 const {race18,racerLabel18}=require("./race18.cjs");const {init15,simulate15}=require("./mechanics15.cjs");
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b)),
   dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-const timers = [45, 24, 40, 25, 25, culturalDuel.ROUND_MS * culturalDuel.ROUNDS / 1000, 20, 25];
+const timers = [45, 47, 40, 25, 25, culturalDuel.ROUND_MS * culturalDuel.ROUNDS / 1000, 20, 25];
 for(let i=18;i<=25;i++)timers[i]=24;
 timers[16]=timers[17]=24;
 function prepare(s, ids, game, format, now) {
   if ((format === 1 && ids.length !== 2) || (format === 2 && ids.length !== 4))
     throw Error("Effectif incompatible avec le format choisi.");
   if (game === 2 && format === 0) format = ids.length === 2 ? 1 : 4;
-  const category=game>=8 && game<16 ? game-8 : -1;
+  const category=game===26?8:game>=8 && game<16 ? game-8 : -1;
   if(category>=0) game=5;
   s.phase = "lineup";
   s.since = now;
@@ -65,6 +65,7 @@ function open(s, now) {
   });
   return {
     ps,
+    sumo:r.game===1?{round:1,start:0,radius:8,left:14,pauseUntil:0,winner:null}:undefined,
     fx:r.game===0?{waves:[],mines:[]}:r.game>=18?init15(ps,r.game):undefined,
     q,
     keys: ps.map(() => 0),
@@ -111,12 +112,53 @@ function command(s, L, id, x, now) {
     } else p.points = Math.max(0, p.points - 3);
   }
 }
+function sumoReset(L,t){
+ const m=L.sumo;
+ m.round++;m.start=t;m.pauseUntil=0;m.radius=8;m.left=14;m.winner=null;
+ const finalists=L.ps.filter(p=>m.round<3||p.points===1);
+ for(const p of L.ps){
+  const j=finalists.indexOf(p),angle=TA_SUMO*(j/finalists.length+(m.round-1)/6);
+  Object.assign(p,{out:j<0?999:0,x:3*Math.cos(angle),y:3*Math.sin(angle),vx:0,vy:0,inv:0,last:-10});
+ }
+ L.keys.fill(0);
+}
+const TA_SUMO=Math.PI*2;
+function sumoTick(L,t){
+ const m=L.sumo;
+ if(m.pauseUntil){
+  if(t<m.pauseUntil)return false;
+  sumoReset(L,t);
+ }
+ const age=t-m.start;
+ m.left=Math.max(0,14-age);
+ m.radius=Math.max(.35,8-7.65*Math.pow(Math.max(0,(age-1)/13),1.18));
+ return true;
+}
+function sumoResolve(L,t){
+ const m=L.sumo,active=L.ps.filter(p=>!p.out);
+ const distances=active.map(p=>Math.hypot(p.x,p.y));
+ const safe=new Set();
+ active.forEach((p,i)=>{
+  if(distances[i]>m.radius){p.out=999;p.falls=(p.falls||0)+1;p.vx=p.vy=0}
+  else safe.add(p.team);
+ });
+ if(safe.size>1&&m.left>0)return;
+ // Sorties simultanées : le plus proche du centre l'emporte. Égalité exacte départagée par le serveur.
+ const best=Math.min(...distances),closest=active.filter((p,i)=>distances[i]-best<1e-7);
+ const winner=closest[Math.floor(Math.random()*closest.length)];
+ m.winner=winner.id;winner.out=0;
+ for(const p of L.ps)if(p.team===winner.team)p.points++;
+ if(winner.points>=2){L.done18=true;return}
+ m.pauseUntil=t+2;
+}
+
 function simulate(s, L, dt, t) {
   let r = s.round,
     g = r.game,
     b = L.ball,
     P = L.ps,
-    rad = g === 1 ? 8 - t * 0.17 : 8;
+    rad = 8;
+  if(g===1){if(!sumoTick(L,t))return;rad=L.sumo.radius}
   if(!g)return race18(s,L,dt,t);
   if(g>=18)return simulate15(L,s,t,dt);
   if(g===16 && L.wave!==Math.floor(t/3)){
@@ -132,7 +174,7 @@ function simulate(s, L, dt, t) {
       let q =
         g === 2
           ? b
-          : P.filter((m) => m.team !== p.team).sort(
+          : P.filter((m) => m.team !== p.team && !(m.out>t)).sort(
               (a, b) => dist(p, a) - dist(p, b),
             )[0] || b;
       let ex = q.x - p.x, ey = q.y - p.y, action = false;
@@ -241,14 +283,13 @@ function simulate(s, L, dt, t) {
       }
       p.points = Math.max(0, Math.floor(t * 10) + (p.grazes||0)*5 - (p.hits || 0) * 25);
     } else {
-      if (Math.hypot(p.x, p.y) > rad) {
+      if (g!==1 && Math.hypot(p.x, p.y) > rad) {
         p.x = p.y = p.vx = p.vy = 0;
         p.out = t + 1.25;
         p.falls = (p.falls || 0) + 1;
         if (g === 7) p.points = Math.max(0, p.points - 5);
       }
-      if (g === 1)
-        p.points = Math.max(0, Math.floor(t * 10) + (p.grazes||0)*5 - (p.falls || 0) * 40);
+
     }
   }
   if(g===1 || g===7 || g===17) {
@@ -270,6 +311,7 @@ function simulate(s, L, dt, t) {
       q.vx+=impulse*nx;q.vy+=impulse*ny;
     }
   }
+  if(g===1)sumoResolve(L,t);
   if (g === 2) {
     b.x += b.vx * dt;
     b.y += b.vy * dt;
@@ -317,6 +359,7 @@ function frame(s,L,now){
   const ms = Math.min(now, s.round.end) - s.round.start;
   const quizState = g === 5 ? culturalDuel.publicState(L, ms) : null;
   return {
+    sumo:L.sumo?{...L.sumo}:undefined,
     fx:L.fx,
     gems:g===16?(L.gems||gems14(0)):undefined,
     seq: ++L.seq,
@@ -332,13 +375,14 @@ function frame(s,L,now){
 const forSeat = culturalDuel.forSeat;
 function finish(s, L, now) {
   advance(s,L,now);
+  if(L.sumo)s.round.sumoScores=L.ps.map(p=>p.points);
   if(s.round.festival){
     const ranked=L.ps.slice().sort((a,b)=>b.points-a.points);
     s.log=ranked.map(p=>{
       const place=ranked.findIndex(u=>u.points===p.points);
       const pts=[90,55,30][place]||15,gold=[2,1][place]||0;
       const u=s.ps[p.id];u.pts+=pts;const paid=creditGold19(u,gold);u.bestScore=Math.max(u.bestScore||0,u.pts);
-      return (place+1)+". "+u.n+" · "+(s.round.game===0?racerLabel18(p):p.points)+" → +"+pts+" pts · +"+paid+" or";
+      return (place+1)+". "+u.n+" · "+(s.round.game===0?racerLabel18(p):L.sumo?p.points+" / 2 manches":p.points)+" → +"+pts+" pts · +"+paid+" or";
     }).join("\n");
     s.phase="result";s.end+=now-s.pause;s.pause=null;s.since=now;s.v=(s.v||0)+1;return;
   }
@@ -356,7 +400,7 @@ function finish(s, L, now) {
     let str =
       s.round.game === 0
         ? racerLabel18(p)
-        : p.points;
+        : L.sumo?p.points+" / 2 manches":p.points;
     if (s.variant === 2) {
       u.pts = top ? 100 : 0;
     } else {

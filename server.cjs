@@ -183,7 +183,7 @@ function action({ a, x, token: t, code: c, v, compact }) {
       now,
     );
   if (state.phase === "pick" && S.phase !== "pick")
-    state.kind = crypto.randomInt(10)<3 ? 8+crypto.randomInt(8) : crypto.randomInt(8);
+    state.kind = crypto.randomInt(10)<3 ? [8,9,10,11,12,13,14,15,26][crypto.randomInt(9)] : crypto.randomInt(8);
   if (state.phase === "consent")
     live.prepare(state, [state.turn % old, state.r], state.kind, 1, now);
   if (a === "kick") {

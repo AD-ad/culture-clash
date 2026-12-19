@@ -250,7 +250,7 @@ const tileColor = [
   "#c18d20",
   "#c69b24",
   "#80a626",
-  "#984cdb",
+  "#984cdb","#146ac2","#43752e","#7533e8",
 ];
 const symbols = [
   "♫",
@@ -270,7 +270,7 @@ const symbols = [
   "A",
   "♦",
   "⚑",
-  "✧",
+  "✧","⚽","♧","JV",
 ];
 function landscape(
   el,
@@ -1261,7 +1261,7 @@ const book = [
   ],
   [
     "Surveille les cases",
-    "? donne une surprise et un thème au choix. ! retire jusqu’à 3 or ou casse ta série. ◆ te laisse choisir ton thème. Chaque carte a trois cases spéciales avec des repères flottants. Les ponts relient les différentes zones.",
+    "? donne une surprise et deux thèmes au choix. ! retire jusqu’à 3 or ou casse ta série. ◆ propose deux thèmes parmi neuf, dont Jeux vidéo. Chaque carte a trois cases spéciales avec des repères flottants. Les ponts relient les différentes zones.",
     "06 / Événements",
   ],
   [
@@ -2021,7 +2021,7 @@ function render() {
           '<span class="chip">' +
           (j + 1) +
           " · " +
-          (blitz13(s)&&routes[s.map][trace(s.map,p.pos,j+1).at(-1)]<6?"Duel":names[routes[s.map][trace(s.map,p.pos,j+1).at(-1)]]) +
+          (blitz13(s)&&[0,1,2,3,4,5,18,19,20].includes(routes[s.map][trace(s.map,p.pos,j+1).at(-1)])?"Duel":names[routes[s.map][trace(s.map,p.pos,j+1).at(-1)]]) +
           "</span>",
       ).join("") +
       "</div></details><p>" +
@@ -2047,7 +2047,7 @@ function render() {
               " · " +
               title + (!s.map && s.bases?.[worlds[0].nodes.findIndex(n=>n.name===title)]!=null?' ◆ '+esc(s.ps[s.bases[worlds[0].nodes.findIndex(n=>n.name===title)]].n):'') +
               "<h3>" +
-              (blitz13(s)&&routes[s.map][arrive]<6?"Duel":names[routes[s.map][arrive]]) +
+              (blitz13(s)&&(routes[s.map][arrive]<6||routes[s.map][arrive]>=18)?"Duel":names[routes[s.map][arrive]]) +
               "</h3><small>" +
               len +
               " cases jusqu’à " +
@@ -2095,8 +2095,8 @@ function render() {
     }
     if (f === "choose")
       b =
-        '<h2>Ton thème</h2><div class="pair">' +
-        themeList.map((n, j) => act(n, "theme", j, "", !own)).join("") +
+        '<h2>Deux thèmes au choix</h2><p>Les thèmes proposés changent à chaque tirage.</p><div class="pair">' +
+        s.offered.map(j => act(themeList[j], "theme", j, "", !own)).join("") +
         "</div>";
     if (f === "quiz")
       b =
@@ -2378,7 +2378,7 @@ function arcadeMenu() {
   page(
     card(
       cap("Arcade • Défis rapides") +
-        raceMenu18()+"<h2>Festival 3D</h2>" +
+        raceMenu18()+'<h2>Face-à-face</h2><div class="grid15">'+btn("Mix des 9 thèmes","demo14(5)") +btn("Jeux vidéo","demo14(26)")+'</div><h2>Festival 3D</h2>' +
         '<div class="grid15">'+cycle15.filter(Boolean).map(g=>btn(gameList[g],"demo14("+g+")","game15 g"+g)).join("")+'</div><details><summary>Autres défis</summary>' +
         duels
           .map((t, i) => btn(t + " →", "train(" + i + ")"))

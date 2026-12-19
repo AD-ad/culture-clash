@@ -65,7 +65,7 @@ function tile11(w, k) {
       "A",
       "♦",
       "⚑",
-      "✧",
+      "✧","⚽","♧","JV",
     ][k],
     128,
     147,
@@ -788,7 +788,7 @@ function board3(home = false, rolling = false, throwing = false) {
   const pins = [];
   if (!home && !rolling) {
     for (const [i, n] of worlds[w].nodes.entries()) {
-      if (n.v < 12 && i !== 0 && (w || i>6)) continue;
+      if ((n.v < 12 || n.v>=18) && i !== 0 && (w || i>6)) continue;
       const pin = document.createElement("span");
       pin.className = "mapPin";
       pin.textContent =

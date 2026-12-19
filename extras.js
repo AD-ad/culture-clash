@@ -5,7 +5,7 @@ styles.push(
 );
 const liveTips = [
   "3 tours • 45 s max. Z ou ↑ pour accélérer, Q/D ou ←/→ pour tourner, S ou ↓ pour freiner. Sur tactile, touche une direction pour démarrer. Vise les boîtes dorées et les turbos turquoise. Espace ou Objet pour utiliser ton bonus. Freine en tournant pendant 0,45 s puis relâche pour un mini-turbo.",
-  "24 s • ZQSD pour bouger, Espace pour charger. Pousse tes rivaux hors du cercle qui rétrécit. Chaque chute coûte 40 points.",
+  "ZQSD ou flèches pour bouger, Espace pour charger. Sors tes rivaux du cercle avant sa fermeture. Une sortie élimine pour la manche. Deux victoires pour gagner. À 1–1, seuls les gagnants jouent la finale. À la limite des 14 s, le plus proche du centre gagne.",
   "40 s • ZQSD pour courir et pousser le ballon, Espace pour sprinter. Les bleus marquent à droite et les rouges à gauche.",
   "25 s • ZQSD pour esquiver les six orbes rouges. Frôle puis éloigne-toi pour +5 pts. Impact −25 pts. Espace donne 0,21 s de protection. Accélération après 8 s.",
   "25 s • Maintiens Z pour courir. Espace pour sauter au bord jaune. Q et D pour ajuster ta trajectoire. Tu repars du dernier bloc après une chute.",
@@ -13,7 +13,7 @@ const liveTips = [
   "20 s • Clique sur les cibles mobiles. Centre +20, cercle +10, raté −3. Une cible par seconde.",
   "25 s • ZQSD pour te déplacer et Espace pour charger. Touche un rival pendant ta charge pour gagner 10 points. Une chute coûte 5 points.",
 ];
-liveTips.push(...themeList.map(()=>liveTips[5]));
+liveTips.push(...themeList.slice(0,8).map(()=>liveTips[5]));
 function configs(host) {
   function sel(k, title, values) {
     return (
@@ -118,6 +118,7 @@ let localArena14;
 const controls14=["ZQSD + Espace","Flèches + Entrée","IJKL + U","Manette 1","Manette 2","Manette 3"];
 liveTips.push("24 s · Ramasse les cristaux avant les autres. Turquoise +10, doré +25. Nouvelle vague toutes les 3 secondes. ZQSD ou flèches et Espace pour charger.","24 s · Rejoins le disque turquoise. Quand le sol devient rouge, chaque instant dans le disque rapporte des points. Charge avec Espace pour éjecter les autres.");
 liveTips.push(...games15.map(row=>row[1]));
+liveTips.push(liveTips[5]);
 function lineup() {
   let r = s.round;
   const shared=mode==="local", humans=r.ids.filter(i=>!s.ps[i].bot);
@@ -129,7 +130,7 @@ function lineup() {
           (r.format > 1 ? "Moyenne par équipe" : "Individuel"),
       ) +
         "<h2>" +
-        gameList[r.category>=0?8+r.category:r.game] +(worlds18[r.game]?" · "+worlds18[r.game][1]:"")+
+        gameList[r.category===8?26:r.category>=0?8+r.category:r.game] +(worlds18[r.game]?" · "+worlds18[r.game][1]:"")+
         "</h2><p>" +
         (r.game===0?"<b>"+tracks18[r.track||0]+"</b> · "+["Prends les tremplins roses.","Évite les rochers rayés.","Vise les arches d’hypervitesse."][r.track||0]+"<br>":"")+liveTips[r.game]+
         (!r.game?"<br><small>Turbo · Bulle de protection · Onde sur le prochain rival · Mine derrière toi. Après la première arrivée, il reste au maximum 8 s.</small>":"")+
@@ -170,7 +171,7 @@ function realtime() {
     pending13=null, idx = -1;
   page(
     '<div class="realtime stage18-'+g+'"><canvas width="1100" height="660"></canvas><div class="livebar"><b>' +
-      gameList[r.category>=0?8+r.category:g] +
+      gameList[r.category===8?26:r.category>=0?8+r.category:g] +
       '</b><strong id="clock"></strong><span id="results"></span><div id="hint12" style="color:#76ffe0;font-size:14px"></div></div><div id="ready11"></div><div id="buzzer"></div></div>',
   );
   streamLife = ctrl;
@@ -263,7 +264,7 @@ function realtime() {
       obs: data.obs?.map(() => ({})),
       ball: {},
     };
-    smoothed.gems=data.gems;smoothed.fx=data.fx;
+    smoothed.sumo=data.sumo;smoothed.gems=data.gems;smoothed.fx=data.fx;
     smoothed.t = blend(previous.t, data.t);
     function xy(out, a, b) {
       const warp = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 3;
@@ -294,17 +295,23 @@ function realtime() {
       d.ms < 0 ? Math.ceil(-d.ms / 1000) : d.ms < 450 && g!==5 && g!==6 ? "GO" : "";
     $("#clock").textContent =
       Math.max(0, Math.min(left, (r.end - r.start) / 1000)).toFixed(1) + " s";
+    if(d.sumo){
+      const m=d.sumo;
+      $("#clock").textContent="M"+m.round+"/3 · "+m.left.toFixed(1)+" s";
+      if(m.pauseUntil>d.t)$("#ready11").textContent="+"+1+" "+s.ps[m.winner].n;
+      else if(m.round>1&&d.t-m.start<.42)$("#ready11").textContent="GO";
+    }
     const scoreHTML = d.ps
       .map(
         (p, j) =>
           '<span style="color:' +
           (p.id === me ? "#ffde5c" : "#fff") +
           '">' +
-          esc(s.ps[p.id].n) +
+          (p.id===me?"◆ ":"")+esc(s.ps[p.id].n) +
           " " +
           (g === 0
             ? racerLabel18(p)+" "+(powers18[p.power]||"")
-            : p.points) +
+            : g===1?p.points+"/2":p.points) +
           "</span>",
       )
       .join("　");
@@ -315,7 +322,7 @@ function realtime() {
     let player = d.ps[id];
     if (player && g!==5 && g!==6) {
       const remaining = player.last + (g===4?.93:1.16) - d.t;
-      const hint=g===0 ? tracks18[r.track]+" · "+(player.finish?"Arrivée en "+racerLabel18(player):Math.round(player.vel*3.6)+" km/h · "+ (player.air>.35?"ENVOL":player.drift>.42?"RELÂCHE LE FREIN !":player.spin>d.t?"IMPACT":player.boost>d.t?"TURBO":player.shield>d.t?"BULLE":Math.abs(player.side)>4.15?"Hors piste":"Tour "+(1+Math.floor(player.prog/250))+"/3")) :
+      const hint=g===1?(d.sumo?.pauseUntil>d.t?"Manche suivante dans "+Math.ceil(d.sumo.pauseUntil-d.t)+" s":player.out>d.t?(d.sumo?.round===3?"Finale · spectateur":"Éliminé · attends la prochaine manche"):remaining>0?"Charge dans "+remaining.toFixed(1)+" s":"Charge prête · 2 manches gagnantes"):g===0 ? tracks18[r.track]+" · "+(player.finish?"Arrivée en "+racerLabel18(player):Math.round(player.vel*3.6)+" km/h · "+ (player.air>.35?"ENVOL":player.drift>.42?"RELÂCHE LE FREIN !":player.spin>d.t?"IMPACT":player.boost>d.t?"TURBO":player.shield>d.t?"BULLE":Math.abs(player.side)>4.15?"Hors piste":"Tour "+(1+Math.floor(player.prog/250))+"/3")) :
         g===3 ? "Frôlements "+(player.grazes||0)+" · "+(remaining>0?remaining.toFixed(1)+" s":"Esquive prête") : player.out>d.t?"Retour…" :
         remaining>0 ? "Recharge · "+remaining.toFixed(1)+" s" :
         g===4 ? (player.prog%9>5 && player.prog%9<7.2?"SAUTE !":"Saut prêt") :
@@ -418,7 +425,7 @@ function realtime() {
         if(g===17){const v=lava14(d.t);circle(v.x,v.y,v.r,"teal")}
         const focus = d.ps[Math.max(id, 0)];
         if (g === 1 || g === 7)
-          circle(0, 0, g === 1 ? 8 - 0.17 * d.t : 8, "#48396b");
+          circle(0, 0, g === 1 ? d.sumo?.radius??8 : 8, "#48396b");
         else if (g === 4) {
           for (let j = 0; j < 30; j++)
             c.fillRect(-3.5, focus.prog - j * 9 - 3.2, 7, 7.2);
@@ -455,7 +462,9 @@ function realtime() {
           if (v.out > d.t) continue;
           const x = g === 0 || g === 4 ? v.side : v.x,
             y = g === 0 || g === 4 ? 4 + focus.prog - v.prog : v.y;
+          c.globalAlpha=atlasMine(v.id,r)?1:.63;
           circle(x, y, 0.58 + v.air * 0.12, v.team % 2 ? "#ff7575" : "#53baff");
+          c.globalAlpha=1;
           c.textAlign = "center";
           c.font = "bold .7px sans-serif";
           c.fillStyle = v.id === me ? "#ffdd60" : "white";
@@ -521,6 +530,29 @@ function realtime() {
   connect();
 }
 Object.assign(window, { bag, settings, qualityPick });
+function atlasMine(seat,r){
+ return mode==="local"?!s.ps[seat].bot:seat===me;
+}
+function atlasIdentify(root,model,i,r,kart){
+ if(mode!=="local"&&!r.ids.includes(me))return;
+ const mine=atlasMine(r.ids[i],r);
+ if(!mine){
+  const seen=new Set();
+  model.traverse(o=>{
+   if(!o.isMesh)return;
+   for(const mat of [].concat(o.material)){
+    if(seen.has(mat))continue;
+    seen.add(mat);mat.transparent=true;mat.opacity*=.61;mat.depthWrite=false;
+   }
+  });
+  return;
+ }
+ const color=mode==="local"&&r.ids.filter(j=>!s.ps[j].bot).length>1?colors15[i]:0xffdf55;
+ const ring=new V.Mesh(new V.RingGeometry(kart?1.24:.68,kart?1.38:.79,40),new V.MeshBasicMaterial({color,side:V.DoubleSide,transparent:true,opacity:.99,depthWrite:false,depthTest:false}));
+ ring.rotation.x=-Pi/2;ring.position.y=kart?.14:.12;ring.renderOrder=10;root.add(ring);
+ const tip=new V.Mesh(new V.ConeGeometry(.19,.34,4),new V.MeshBasicMaterial({color,depthTest:false,transparent:true}));
+ tip.rotation.z=Pi;tip.position.y=kart?2.99:2.65;tip.renderOrder=11;root.add(tip);
+}
 function arenaScene(el, r, focus, get) {
   let e = (active3D = engine(el, 3)),
     { scene3: sc, cam, mesh, loop } = e,
@@ -553,6 +585,7 @@ function arenaScene(el, r, focus, get) {
      pulse=new V.Mesh(new V.RingGeometry(.8,.87,24),new V.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,side:V.DoubleSide}));
      pulse.rotation.x=-Pi/2;pulse.position.y=.12;pulse.visible=false;obj.add(pulse)
     }
+    atlasIdentify(obj,a,i,r,false);
     return { obj, a,pulse,pts:null,at:-1 };
   });
   let fx14;
@@ -650,7 +683,7 @@ function arenaScene(el, r, focus, get) {
         }
       }
     });
-    if (ring && g === 1) ring.scale.x = ring.scale.z = 1 - (time * 0.17) / 8;
+    if (ring && g === 1) ring.scale.x = ring.scale.z = (d.sumo?.radius??8)/8;
     if (ball) ball.position.set(d.ball.x, 0.46, d.ball.y);
     obs.forEach((a,i)=>{
       a.position.set(d.obs[i].x,.56,d.obs[i].y);

@@ -13,4 +13,4 @@ A.frame(s,l,r.end);A.finish(s,l,r.end);
 assert.equal(s.phase,'result');assert(s.ps.every(p=>Number.isFinite(p.pts)&&p.g>=0&&p.g<=20));
 count++;
 }
-console.log(count,'sessions moteur, 26 entrées du catalogue, 2 et 6 sièges, 3 circuits');
+console.log(count,'sessions moteur, 27 entrées du catalogue, 2 et 6 sièges, 3 circuits');

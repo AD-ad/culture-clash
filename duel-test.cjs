@@ -89,10 +89,10 @@ for(const [n,format] of [[2,1],[4,2],[5,3],[6,0]]) {
 }
 let generated=0;
 for(let repeat=0;repeat<12;repeat++) {
-  for(const g of modern ? [5,8,9,10,11,12,13,14,15] : [5]) {
+  for(const g of modern ? [5,8,9,10,11,12,13,14,15,26] : [5]) {
     const {L}=game(2,1,g);
     assert.deepEqual(new Set(L.q.map(q=>q.type)),new Set(D.TYPES));
-    if(g>=8) assert(L.q.every(q=>q.theme===D.THEMES[g-8]));
+    if(g>=8) assert(L.q.every(q=>q.theme===D.THEMES[g===26?8:g-8]));
     else assert.equal(new Set(L.q.map(q=>q.theme)).size,6);
     L.q.forEach(q=>{assert(q.prompt&&q.right&&q.opts.includes(q.right));assert.equal(new Set(q.opts).size,q.opts.length);});
     generated+=6;

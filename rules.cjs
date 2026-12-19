@@ -217,7 +217,7 @@ Dans le rap, que désigne une punchline ?|Une phrase qui marque les esprits|Une 
   ),
 ];
 const names = [
-  "Rap & hip-hop",
+  "Musique & rap",
   "Cinéma",
   "Arts",
   "Histoire",
@@ -227,14 +227,14 @@ const names = [
   "Duel",
   "Mystère",
   "Malus",
-  "Libre",
+  "Choix",
   "Carrefour",
   "Comète",
   "Lave",
   "Tour Eiffel",
   "Trésor",
   "Balise",
-  "Éclat astral",
+  "Éclat astral", "Sport", "Nature", "Jeux vidéo",
 ];
 const maps = [
   [
@@ -371,6 +371,10 @@ function makeWorld(w) {
     }),
   );
 
+  // Répartir uniquement les cases quiz. Conserver les routes et les cases spéciales.
+  const quizNodes=nodes.filter(n=>n.v<6);
+  const order=[20,1,18,4,0,19,3,5,2];
+  quizNodes.forEach((n,j)=>{n.v=order[(j+3*w+Math.floor(j/9)*3)%9]});
   return { nodes, edges };
 }
 const worlds = maps.map((_, i) => makeWorld(i)),
@@ -471,7 +475,7 @@ const passive = [
 ];
 const items = [
   ["Égide", "+32 pts en cas d’échec."],
-  ["Prisme", "Choisis le thème du quiz. +12 pts si réussi."],
+  ["Prisme", "Choisis entre deux thèmes. +12 pts si réussi."],
   ["Furie", "+22 pts en cas de victoire."],
   ["Trésor", "+1 or et 22 pts si tu réussis."],
   ["Tempo", "+50 % sur le bonus de série."],
@@ -479,8 +483,8 @@ const items = [
     "Éclipse",
     "Unique • +90 pts en cas de victoire, sinon +30. Une seule utilisation.",
   ],
-  ["50/50", "Quiz au choix avec deux réponses."],
-  ["Sablier", "Quiz au choix avec 8 secondes de plus."],
+  ["50/50", "Deux thèmes proposés, deux réponses possibles."],
+  ["Sablier", "Deux thèmes proposés, 8 secondes de plus."],
   ["Paratonnerre", "Bloque les pertes de lave, de malus et de mystère."],
   ["Dé de poche", "Dé de 1 à 3. +5 pts par unité au lancer."],
   ["Assurance", "Une défaite ne casse pas ta série. Une case malus le peut."],
@@ -703,6 +707,7 @@ gameList.push(...themeList.map(name=>"Face-à-face · "+name));
 gameList.push("Ruée prismatique","Marée de lave");
 const {games15,cycle15}=require("./mechanics15.cjs");
 gameList.push(...games15.map(row=>row[0]));
+themeList.push("Jeux vidéo");gameList.push("Face-à-face · Jeux vidéo");
 function gems14(t){
  const wave=Math.floor(t/3);
  return Array.from({length:7},(_,i)=>{
@@ -727,7 +732,7 @@ const gearNames19=[
 function family19(i){return Math.floor((i-13)/9);}
 function effectKind19(i){return ((i-13)%9+[0,3,6][family19(i)])%9;}
 function effect11(i) {
- return [[20," pts en cas de défaite"],[20," pts si victoire"],[1," or si victoire"],[6," s par quiz. Défi ou duel converti en quiz au choix"],[1," or en cas de défaite"],[24," pts si victoire en série (2 ou plus)"],[24," pts si quiz réussi. Défi ou duel converti en quiz au choix"],[25," pts de victoire si derrière au score"],[16," pts au lancer"]][effectKind19(i)];
+ return [[20," pts en cas de défaite"],[20," pts si victoire"],[1," or si victoire"],[6," s par quiz. Défi ou duel converti en quiz à deux thèmes"],[1," or en cas de défaite"],[24," pts si victoire en série (2 ou plus)"],[24," pts si quiz réussi. Défi ou duel converti en quiz à deux thèmes"],[25," pts de victoire si derrière au score"],[16," pts au lancer"]][effectKind19(i)];
 }
 for(let i=13;i<40;i++){
  let [q,d]=effect11(i);
@@ -866,6 +871,34 @@ const facts14=`0|Quel artiste a sorti l’album « % » ?|Feu:Nekfeu;Le Chant de
   }
  }
 }
+deck.push([]);
+collection12(8,"Dans quelle série de jeux croise-t-on % ?","GLaDOS~Portal;Kratos~God of War;Samus Aran~Metroid;Lara Croft~Tomb Raider;Nathan Drake~Uncharted;Aloy~Horizon;Geralt de Riv~The Witcher;Leon S. Kennedy~Resident Evil;Cloud Strife~Final Fantasy;Jinx~League of Legends;Solid Snake~Metal Gear;Kazuya Mishima~Tekken;Isabelle, appelée Marie en français~Animal Crossing;Tails~Sonic;Gordon Freeman~Half-Life;Chun-Li~Street Fighter;Scorpion et Sub-Zero~Mortal Kombat;Ezio Auditore~Assassin’s Creed;Pit~Kid Icarus;Fox McCloud~Star Fox;Pikachu~Pokémon;le Major, alias Master Chief~Halo;Zelda et Link~The Legend of Zelda;Bentley la tortue et Murray~Sly Cooper;Agent 47~Hitman;Dante et Vergil~Devil May Cry;Phoenix Wright~Ace Attorney;Kazuma Kiryu~Yakuza;Sam Fisher~Splinter Cell;Ratchet et son compagnon robot~Ratchet & Clank");
+collection12(8,"Dans quel jeu explore-t-on % ?","la cité sous-marine de Rapture~BioShock;la ville de Night City~Cyberpunk 2077;la province de Bordeciel avec le Dovahkiin~Skyrim;les ruines de Hallownest~Hollow Knight;Kanto avec les starters Bulbizarre, Salamèche et Carapuce~Pokémon Rouge et Bleu;le royaume de Lordran~Dark Souls;le château de Dimitrescu~Resident Evil Village;la ville de Yharnam~Bloodborne;la cité de Dunwall~Dishonored;l’île défendue par Jin Sakai~Ghost of Tsushima;la ville de Revachol~Disco Elysium;l’Entre-terre~Elden Ring;la ville de Los Santos avec Franklin~GTA V;la ville flottante de Columbia~BioShock Infinite;la station Talos I~Prey (2017);la planète 4546B après le crash de l’Aurora~Subnautica;les royaumes de Grèce avec Zagreus~Hades;la ville de Midgar avec Avalanche~Final Fantasy VII;la ville de Saint Denis avec Arthur Morgan~Red Dead Redemption 2;les sept nations de Teyvat~Genshin Impact");
+collection12(8,"Quel studio a développé le jeu original % ?","Stardew Valley~ConcernedApe;The Last of Us~Naughty Dog;Hades~Supergiant Games;Baldur’s Gate 3~Larian Studios;Sekiro~FromSoftware;Half-Life~Valve;Overwatch~Blizzard Entertainment;Rocket League~Psyonix;Valorant~Riot Games;Clair Obscur : Expedition 33~Sandfall Interactive;Hollow Knight~Team Cherry;The Witcher 3~CD Projekt Red;Celeste (version de 2018)~Matt Makes Games;Cuphead~Studio MDHR;Among Us~Innersloth;Dead Cells (sortie de 2018)~Motion Twin;No Man’s Sky~Hello Games;It Takes Two~Hazelight Studios;Control~Remedy Entertainment;Outer Wilds~Mobius Digital;Balatro~LocalThunk;Dofus~Ankama;Vampire Survivors~poncle;Terraria~Re-Logic");
+collection12(8,"Quel jeu correspond à ces indices ? %","des voitures, un ballon et des buts~Rocket League;un vaisseau, des tâches et des imposteurs~Among Us;des cubes, des creepers et le Nether~Minecraft;des haricots et des parcours à élimination~Fall Guys;un bus volant, une tempête et des constructions~Fortnite;deux frères à tête de tasse et le casino du Diable~Cuphead;un ascenseur, un laboratoire et un fusil qui crée deux passages reliés~Portal;un inspecteur des frontières en Arstotzka~Papers, Please;une montagne, Madeline et des fraises~Celeste;un chat errant dans une ville de robots~Stray;des singes qui éclatent des ballons sur un chemin~Bloons TD;des blocs qui tombent et des lignes à compléter~Tetris;des fantômes, des pac-gommes et un labyrinthe~Pac-Man;une brigade de cuisiniers dans des cuisines impossibles~Overcooked;des jokers et des mains de poker contre des blindes~Balatro;un prince qui tente de fuir les Enfers~Hades;un fermier qui hérite de la ferme de son grand-père à Pélican Ville~Stardew Valley;un œuf de dragon et un portail de l’End~Minecraft;un plombier et son chapeau Cappy~Super Mario Odyssey;une île déserte et une dette chez Tom Nook~Animal Crossing : New Horizons;des bonbons à aligner sur mobile~Candy Crush Saga;une boucle de 22 minutes dans un système solaire~Outer Wilds;des vers armés de bazookas qui jouent au tour par tour~Worms;des petits astronautes et des plantes à diriger par la couleur~Pikmin;un chevalier qui manie un aiguillon dans un royaume d’insectes~Hollow Knight;un taxi jaune et des courses chronométrées avec des passagers~Crazy Taxi;une oie qui terrorise un village~Untitled Goose Game");
+collection12(8,"À quoi correspond le terme « % » dans le jeu vidéo ?","speedrun~Terminer un jeu le plus vite possible;respawn~Réapparition après une élimination;hitbox~Zone qui enregistre les impacts;cooldown~Délai avant de réutiliser une capacité;nerf~Réduction de la puissance d’un élément;buff~Renforcement d’un personnage ou d’une compétence;loot~Butin récupérable;friendly fire~Dégâts infligés à ses alliés;cross-play~Partie commune entre plateformes différentes;PNJ~Personnage non joueur;DPS comme mesure~Dégâts par seconde;AFK~Joueur absent de son poste;FOV~Champ de vision;input lag~Délai entre commande et réaction à l’écran;mana~Ressource souvent dépensée pour lancer des sorts;aggro~Attention hostile d’un ennemi;RNG~Génération de nombres aléatoires;QTE~Action demandée dans un bref délai à l’écran;DLC~Contenu téléchargeable;permadeath~Mort définitive");
+collection12(8,"Quelle entreprise a commercialisé la console % ?","Dreamcast~Sega;Saturn~Sega;PlayStation Vita~Sony;GameCube~Nintendo;Xbox 360~Microsoft;Neo Geo AES~SNK;Jaguar~Atari;WonderSwan~Bandai;Game Gear~Sega;Wii U~Nintendo;PSP~Sony;Xbox One~Microsoft;Lynx~Atari;Mega Drive~Sega;Game Boy Advance~Nintendo");
+const musicStartAtlas=deck[0].length;
+collection12(0,"Quelle voix ou quel groupe entend-on sur le tube « % » ?","Toxic~Britney Spears;Like a Prayer~Madonna;Rolling in the Deep~Adele;Umbrella~Rihanna;Bad Romance~Lady Gaga;Blinding Lights~The Weeknd;bad guy~Billie Eilish;As It Was~Harry Styles;Shake It Off~Taylor Swift;Hips Don’t Lie~Shakira;Single Ladies~Beyoncé;Espresso~Sabrina Carpenter;Shape of You~Ed Sheeran;Flowers~Miley Cyrus;Grenade~Bruno Mars;I Will Always Love You dans Bodyguard~Whitney Houston;My Heart Will Go On~Céline Dion;Take on Me~a-ha;Careless Whisper~George Michael;Dancing Queen~ABBA;Girls Just Want to Have Fun~Cyndi Lauper;Rehab~Amy Winehouse;I’m Still Standing~Elton John;Purple Rain~Prince;Thriller~Michael Jackson;I Wanna Dance with Somebody~Whitney Houston;Torn (tube de 1997)~Natalie Imbruglia;Happy (Moi, moche et méchant 2)~Pharrell Williams;Chandelier~Sia;Can’t Get You Out of My Head~Kylie Minogue");
+collection12(0,"À qui doit-on la chanson francophone « % » ?","La Bohème~Charles Aznavour;Ne me quitte pas~Jacques Brel;La Vie en rose~Édith Piaf;La Javanaise~Serge Gainsbourg;Résiste~France Gall;Mistral gagnant~Renaud;Désenchantée~Mylène Farmer;Les Lacs du Connemara~Michel Sardou;Les Démons de minuit~Images;Les Sunlights des tropiques~Gilbert Montagné;Alexandrie Alexandra~Claude François;Le Sud~Nino Ferrer;Foule sentimentale~Alain Souchon;Joe le taxi~Vanessa Paradis;Je te donne (avec Michael Jones)~Jean-Jacques Goldman;L’Aventurier~Indochine;Cendrillon~Téléphone;J’irai où tu iras avec Goldman~Céline Dion;Alors on danse~Stromae;Je veux~Zaz;Dernière danse (tube de 2013)~Indila;La Grenade~Clara Luciani;Le Dernier Jour du disco~Juliette Armanet;Balance ton quoi~Angèle;Djadja~Aya Nakamura;Un homme debout~Claudio Capéo;Le Chemin avec Sita~Kyo;Elle me dit~Mika;Je danse le mia~IAM;Le Chanteur~Daniel Balavoine;Belle-Île-en-Mer, Marie-Galante~Laurent Voulzy;Nuit de folie~Début de soirée;Je l’aime à mourir~Francis Cabrel;J’ai demandé à la lune~Indochine;Chanson sur ma drôle de vie~Véronique Sanson;Ma philosophie~Amel Bent;Moi… Lolita~Alizée;Le vent nous portera~Noir Désir;Jeune et con~Saez;Sur la route (tube de 1994)~Gérald de Palmas");
+collection12(0,"Quel groupe a enregistré « % » ?","Bohemian Rhapsody~Queen;Come Together~The Beatles;Satisfaction (1965)~The Rolling Stones;Wonderwall~Oasis;Smells Like Teen Spirit~Nirvana;Zombie (1994)~The Cranberries;Numb (2003)~Linkin Park;Seven Nation Army~The White Stripes;Highway to Hell~AC/DC;Another Brick in the Wall, Part 2~Pink Floyd;Creep (1992)~Radiohead;Viva la Vida~Coldplay;Hotel California~Eagles;Enter Sandman~Metallica;Dream On~Aerosmith;Take Me Out~Franz Ferdinand;Song 2~Blur;Mr. Brightside~The Killers;Basket Case~Green Day;Livin’ on a Prayer~Bon Jovi;Californication~Red Hot Chili Peppers;Sunday Bloody Sunday~U2;Should I Stay or Should I Go~The Clash;Enjoy the Silence~Depeche Mode;Sweet Child O’ Mine~Guns N’ Roses;Every Breath You Take~The Police;The Final Countdown~Europe;Don’t Stop Me Now~Queen;In the End~Linkin Park;Wind of Change~Scorpions");
+collection12(0,"Quel artiste ou duo électro a signé « % » ?","One More Time~Daft Punk;Wake Me Up~Avicii;Titanium avec Sia~David Guetta;Strobe~deadmau5;Scary Monsters and Nice Sprites~Skrillex;Levels~Avicii;Animals (2013)~Martin Garrix;Midnight City~M83;Genesis sur l’album Cross~Justice;Firestarter~The Prodigy;Windowlicker~Aphex Twin;Insomnia~Faithless;Children~Robert Miles;Sandstorm~Darude;Lean On avec DJ Snake et MØ~Major Lazer;Right Here, Right Now~Fatboy Slim;Around the World sur Homework~Daft Punk;Faded (2015)~Alan Walker;Porcelain~Moby;Music Sounds Better with You~Stardust");
+const varietyAtlas=deck[0].slice(musicStartAtlas);
+
+// Une paire par siège. Une catégorie proposée sort de la pioche jusqu'au prochain cycle.
+function offerThemes(s,seat){
+ const row=(s.pool.offers??={})[seat]??={left:[],last:[]};
+ const offered=[];
+ while(offered.length<2){
+  if(!row.left.length){
+   const avoid=[...row.last,...offered];
+   const shuffled=mix(themeList.map((_,j)=>j));
+   row.left=shuffled.filter(j=>!avoid.includes(j)).concat(shuffled.filter(j=>avoid.includes(j)));
+  }
+  offered.push(row.left.shift());
+ }
+ row.last=offered;return offered.slice();
+}
 const memory14="cc14.prompts";
 try{
  if(typeof localStorage!=="undefined"){
@@ -902,7 +935,7 @@ function openBar(s, now) {
     q = "Quel signe vas-tu jouer ?";
     opts = ["Pierre", "Feuille", "Ciseaux"];
   } else {
-    [q, right, ...opts] = question12(s, deck.flat()).split("|");
+    [q, right, ...opts] = question12(s, deck[rand(deck.length)]).split("|");
     opts = mix([right, ...opts]);
   }
   s.phase = "bar";
@@ -1246,9 +1279,9 @@ function step(s, i, a, x, now = Date.now()) {
     let deep = false;
     if (c === 0) {
       s.rapCount = (s.rapCount || 0) + 1;
-      deep = s.rapCount % 3 === 0;
+      deep = s.rapCount % 6 === 0;
     }
-    let [q, right, ...bad] = question12(s, deep ? underground : deck[c]).split(
+    let [q, right, ...bad] = question12(s, deep ? underground : c===0 && s.rapCount%2===1 ? varietyAtlas : c===0 ? deck[0].slice(0,musicStartAtlas) : deck[c]).split(
       "|",
     );
     let opts = mix([
@@ -1336,7 +1369,7 @@ function step(s, i, a, x, now = Date.now()) {
       p.pts+=extra;
       const pearlGold=s.map===3?creditGold19(p,1):0;
       p.bestScore=Math.max(p.bestScore||0,p.pts);
-      s.event+=name+" · "+(fee?"−"+fee+" or · ":"")+["+2 pas",extra?"+50 pts":"Mise perdue","+20 pts · Thème libre","+"+pearlGold+" or"][s.map]+" • ";
+      s.event+=name+" · "+(fee?"−"+fee+" or · ":"")+["+2 pas",extra?"+50 pts":"Mise perdue","+20 pts · Choix entre deux thèmes","+"+pearlGold+" or"][s.map]+" • ";
     }
     if (s.hexNote) s.event += s.hexNote + " • ";
     if (p.id === 14 && p.g < 4 && Math.floor(s.turn/N)%2===0) {
@@ -1429,7 +1462,7 @@ function step(s, i, a, x, now = Date.now()) {
       let loss = safe || p.id === 0 ? 0 : Math.min(p.g, 4);
       p.g -= loss;
       s.event += loss ? "· −" + loss + " or" : "· aucune perte";
-      c = rand(6);
+      c = [0,1,2,3,4,5,18,19,20][rand(9)];
     }
     if (c === 14) {
       p.pts += 75;
@@ -1461,10 +1494,10 @@ function step(s, i, a, x, now = Date.now()) {
         p.st = 0;
         s.event += "· série brisée";
       }
-      c = rand(6);
+      c = [0,1,2,3,4,5,18,19,20][rand(9)];
     }
-    if(s.journey17===2){c=10;s.event+=" • Pass VIP · thème libre";}
-    if(blitz13(s) && c<6){
+    if(s.journey17===2){c=10;s.event+=" • Pass VIP · deux thèmes";}
+    if(blitz13(s) && (c<6||c>=18)){
       c=7;s.event+=" • Tempête orbitale → Duel ";
     }
     // A quiz-only component must always have a chance to trigger.
@@ -1475,8 +1508,9 @@ function step(s, i, a, x, now = Date.now()) {
       phase("brief");
       return;
     }
-    if (s.item === 1 || s.item === 6 || s.item === 7 || c === 10)
-      phase("choose");
+    if (s.item === 1 || s.item === 6 || s.item === 7 || c === 10) {
+      s.offered=offerThemes(s,t);phase("choose");
+    }
     else if (c === 6) {
       s.task = draw(6, tasks);
       s.test = "task";
@@ -1485,12 +1519,12 @@ function step(s, i, a, x, now = Date.now()) {
       s.seed = rand(1000000);
       s.kind = draw(7, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
       phase("pick");
-    } else quiz(c);
+    } else quiz(c>=18?c-12:c);
     return;
   }
   if (f === "choose") {
-    check(a === "theme" && Number.isInteger(x) && x >= 0 && x < 8);
-    quiz(x);
+    check(a === "theme" && Number.isInteger(x) && s.offered?.includes(x));
+    delete s.offered;quiz(x);
     return;
   }
   if (f === "quiz") {
@@ -1667,7 +1701,7 @@ function botAction(s, now = Date.now()) {
   if (f === "choose")
     return act(
       "theme",
-      p.id === 16 ? 0 : p.id === 17 ? 1 : p.id === 19 ? 3 : rand(6),
+      s.offered[rand(2)],
     );
   if (f === "quiz") {
     let q = s.quiz,
@@ -1785,7 +1819,8 @@ function reward(s, now, f, u, win, tie = false) {
     u.st
   );
 }
-module.exports = {ECONOMY19,creditGold19,gearSlot19,effectKind19,effect11,family19,canSurge17,surge17,festivals17,gems14,lava14,
+module.exports = {
+  offerThemes,ECONOMY19,creditGold19,gearSlot19,effectKind19,effect11,family19,canSurge17,surge17,festivals17,gems14,lava14,
   recipe12, affinity12, attuned12,
   offer,
   outfit,

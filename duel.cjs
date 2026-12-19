@@ -4,9 +4,9 @@
 // Une correction fixe de 2 s suit chaque fenêtre de 6 s.
 const ANSWER_MS = 6000, ROUND_MS = 8000, ROUNDS = 6;
 const TYPES = ["QCM", "Vrai ou faux", "Indices mystère", "Chronologie / ordre", "Intrus", "Associations"];
-const THEMES = ["Rap & hip-hop", "Cinéma", "Arts", "Histoire", "Monde", "Sciences", "Sport", "Nature"];
+const THEMES = ["Musique & rap", "Cinéma", "Arts", "Histoire", "Monde", "Sciences", "Sport", "Nature", "Jeux vidéo"];
 
-// 8 thèmes × 4 formats spécialisés. Chaque ligne : question | juste | distracteurs.
+// 9 thèmes × 4 formats spécialisés. Chaque ligne : question | juste | distracteurs.
 // Les questions QCM et V/F réutilisent la banque historique, dont le rap underground.
 const SPECIAL = [
   [
@@ -91,6 +91,16 @@ const SPECIAL = [
   ]
 ];
 
+SPECIAL.push([
+ ["Deux indices • science orange et bleue, gâteau promis. Quel jeu ?|Portal|Doom|Quake|Halo","Deux indices • avion de combat, tonneau, pilote renard. Quelle saga ?|Star Fox|F-Zero|Metroid|Pikmin","Deux indices • une épée de légende et Hyrule. Quelle saga ?|The Legend of Zelda|Dragon Quest|Fire Emblem|Final Fantasy","Deux indices • Anneaux dorés et hérisson bleu. Quel héros ?|Sonic|Crash|Spyro|Rayman"],
+ ["Quelle console est sortie la première ?|Game Boy|GameCube|Wii|Nintendo DS","Quel jeu est sorti le plus récemment ?|Elden Ring|Bloodborne|Dark Souls|Sekiro","Quel titre est apparu en premier en arcade ?|Pong|Pac-Man|Street Fighter II|Donkey Kong","Quelle console est arrivée la dernière ?|PlayStation 5|Xbox 360|PlayStation 4|Wii U"],
+ ["Trois jeux de tir tactique ou compétitif. Quel intrus se joue avec des voitures ?|Rocket League|Counter-Strike|Valorant|Rainbow Six Siege","Trois évolutions d’Évoli. Quel est l’intrus ?|Rondoudou|Aquali|Voltali|Pyroli","Trois consoles de Sega. Trouve l’intrus.|GameCube|Dreamcast|Saturn|Mega Drive","Trois champions de League of Legends. Trouve l’intrus.|Tracer|Jinx|Teemo|Ahri"],
+ ["Quel duo jeu et personnage est correct ?|God of War — Kratos|Uncharted — Lara Croft|Tomb Raider — Samus|Metroid — Nathan Drake","Quel jeu est associé au bon studio ?|League of Legends — Riot Games|Valorant — Valve|Half-Life — Blizzard|Overwatch — Nintendo","Quelle association jeu et lieu est correcte ?|Cyberpunk 2077 — Night City|BioShock — Los Santos|GTA V — Rapture|Elden Ring — Midgar","Quelle association est exacte ?|Sonic — Tails|Mario — Cortana|Halo — Luigi|Pokémon — Yoshi"]
+]);
+SPECIAL[0][0].push("Deux indices • Poker Face et Bad Romance. Quelle artiste ?|Lady Gaga|Beyoncé|Dua Lipa|Ariana Grande","Deux indices • casques et French Touch. Quel duo a sorti Discovery ?|Daft Punk|Air|Justice|Cassius");
+SPECIAL[0][1].push("Quel tube est sorti le premier ?|Billie Jean|Wonderwall|Bad Romance|Blinding Lights","Quel disque est le plus récent ?|Random Access Memories|Thriller|Nevermind|Abbey Road");
+SPECIAL[0][2].push("Trois membres des Beatles et un intrus. Lequel ?|Mick Jagger|John Lennon|George Harrison|Paul McCartney","Trois groupes britanniques. Quel groupe est américain ?|Nirvana|Oasis|Blur|Radiohead");
+SPECIAL[0][3].push("Quel duo chanson et interprète est correct ?|La Bohème — Charles Aznavour|Résiste — Dalida|Formidable — Brel|La Grenade — Angèle","Quel groupe est associé au bon chanteur ?|Queen — Freddie Mercury|Nirvana — Bono|U2 — Kurt Cobain|Oasis — Sting");
 function build(s, r, {deck, underground, mix, question12}) {
   const types = mix(TYPES.map((_, i) => i));
   const categories = mix(THEMES.map((_, i) => i));
@@ -99,7 +109,7 @@ function build(s, r, {deck, underground, mix, question12}) {
   return types.map((type, i) => {
     const category = r.category >= 0 ? r.category : categories[i];
     let bank = type < 2
-      ? (category === 0 && underground?.length && (type === 1 || r.category === 0)
+      ? (category === 0 && underground?.length && type===1 && r.category===0
           ? underground : deck[category])
       : SPECIAL[category][type - 2];
     // Écarte les options répétées et questions incomplètes de la banque historique.
