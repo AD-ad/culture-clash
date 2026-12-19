@@ -93,10 +93,11 @@ function action({ a, x, token: t, code: c, v, compact }) {
     if (S.phase !== "live" || S.round.start !== x?.start) return { done: true };
     if (Number.isSafeInteger(x.seq) && x.seq > (room.seq[i] || 0)) {
       room.seq[i] = x.seq;
-      live.command(S, room.live, i, x, now);
+      const accepted = live.command(S, room.live, i, x, now);
       room.seen[i] = now;
+      if (S.round.game === 5) return { ok: true, accepted: accepted === true };
     }
-    return { ok: true };
+    return S.round.game === 5 ? { ok: true, accepted: false } : { ok: true };
   }
   // Readiness and ballots can arrive concurrently, but must belong to this phase.
   if (
@@ -142,6 +143,18 @@ function action({ a, x, token: t, code: c, v, compact }) {
   if (S.hold) throw Error("Partie en pause");
   if (a === "score" || a === "vote" || (a === "auto" && i !== 0))
     throw Error("Action interdite.");
+  if(a==="rematch"){
+    if(i!==0||S.phase!=="end") throw Error("Revanche indisponible");
+    const next=fresh();
+    for(const k of ["map","level","variant","game","circuit","format","min"]) next[k]=S[k];
+    for(const p of S.ps){
+      join(next,p);
+      if(p.bot) Object.assign(next.ps.at(-1),{bot:true,l:p.l,rate:p.rate});
+    }
+    next.v=S.v+1;
+    room.state=next;room.live=null;room.batchStart=next.v;
+    return view(room,t);
+  }
   const state = structuredClone(S),
     old = state.ps.length;
   if (
@@ -408,6 +421,6 @@ const server = http.createServer((req, res) => {
 if(require.main!==module)module.exports=server;
 else server.listen(process.env.PORT || 3000, "0.0.0.0", () =>
   console.log(
-    "Culture Clash XVIII • http://localhost:" + (process.env.PORT || 3000),
+    "Culture Clash XIX • http://localhost:" + (process.env.PORT || 3000),
   ),
 );

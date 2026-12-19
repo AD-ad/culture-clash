@@ -186,7 +186,7 @@ function paintHero(el, p, pose) {
       preserveDrawingBuffer: true,
     }));
     let scene = new V.Scene(),
-      camera = new V.OrthographicCamera(-2.15, 2.15, 1.81, -1.81, 0.1, 80);
+      camera = new V.OrthographicCamera(-2.35, 2.35, 2.0, -2.0, 0.1, 80);
     camera.position.set(3, 3.8, 9);
     camera.lookAt(0, 1.43, 0);
     let light = new V.DirectionalLight(0xffeed9, 2.1);

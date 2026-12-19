@@ -1,7 +1,13 @@
 {
- "name":"culture-clash-xviii",
- "version":"18.0.0",
- "private":true,
- "engines":{"node":">=20"},
- "scripts":{"start":"node server.cjs","build":"node build.cjs","test":"node tests.cjs && node network.cjs && node minitest.cjs && node dicetest.cjs && node orbit-test.cjs && node festival-test.cjs && node season-test.cjs && node race-test.cjs"}
+  "name": "culture-clash-xix",
+  "version": "19.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "build": "node build.cjs",
+    "test": "node tests.cjs && node network.cjs && node minitest.cjs && node dicetest.cjs && node orbit-test.cjs && node festival-test.cjs && node season-test.cjs && node race-test.cjs && node economy-test.cjs rules.cjs && node model-test.cjs && node duel-test.cjs && node duel-network.cjs && node duel-ui-test.cjs && node tour-test.cjs && node matrix.cjs && node kart-network.cjs"
+  }
 }

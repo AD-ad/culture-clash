@@ -27,18 +27,20 @@ function kart18(e,r,focus,get,lean){
   #include <colorspace_fragment>
   }`
  }));sc.add(dome);
+ skyArt19(e,dome,skyTracks19[k]);
+ const art19=sceneryArt19(e,skyTracks19[k],93,10,3.1);
  const sun=mesh(sc,"sphere",[13,24,16],0xffffff,-52,25,78);
  sun.material=new V.MeshBasicMaterial({color:k===2?0xb07aff:0xfff3bc,fog:false});
  if(k===2){
   const ring=new V.Mesh(new V.RingGeometry(15,21,48),new V.MeshBasicMaterial({color:0xff9ed5,side:V.DoubleSide,fog:false}));ring.rotation.x=1.35;sun.add(ring)
  }
- const shade=["#3e3959","#754151","#28274a"][k],marks=["#ff355e","#ff842a","#1ab8ff"][k];
+ const shade=["#421f38","#623042","#191036"][k],marks=["#ff355e","#ff842a","#1ab8ff"][k];
  for(let i=0;i<250;i++){
   function band(a,b,col,h=0){B.face(path(i,a,h),path(i,b,h),path(i+1,b,h),path(i+1,a,h),col)}
-  band(-5.4,5.4,i%10<5?shade:["#443e61","#804756","#302c55"][k]);
+  band(-5.4,5.4,i%10<5?shade:["#49233e","#6e3540","#221549"][k]);
   for(const s of [-1,1]){
    const x=s*5.25;
-   band(x-.62,x+.62,i%4<2?marks:"#fff9df",.03);
+   band(x-.62,x+.62,i%4<2?marks:"#ffdc8d",.03);
    band(s*4.44-.06,s*4.44+.06,"#fff5ba",.03);
    const v=s*5.77;
    B.face(path(i,v,-1),path(i+1,v,-1),path(i+1,v,.7),path(i,v,.7),i%4<2?ice:"#231b48");
@@ -71,7 +73,7 @@ function kart18(e,r,focus,get,lean){
   if(i<2)for(let q=-5;q<5;q++)band(q,q+1,(i+q)%2?"#fff":"#121225",.07)
  }
  const road=B.mesh(sc,false);road.material.side=V.DoubleSide;
- const trackBase=batch(),cub=trackBase.cub;
+ raceAtlas(sc,path,k);const trackBase=batch(),cub=trackBase.cub;
  cub(0,-6,0,205,1,205,["#4685ae","#b95a31","#141539"][k]);
  for(let i=0;i<72;i++){
    const a=TA*i/72,x=Math.cos(a)*76,z=Math.sin(a)*76,h=5+R()*28;
@@ -101,7 +103,7 @@ function kart18(e,r,focus,get,lean){
  decorate18(sc,15+k,props);
  const gate=holder(sc);gate.position.set(...path(0));gate.lookAt(...path(1));gate.rotation.x=0;gate.rotation.z=0;
  for(let j of [-1,1])mesh(gate,"box",[.6,6,.6],ice,j*5.5,2.85,0);
- mesh(gate,"box",[11.5,1.6,.64],0x181935,0,5.6,0);const arch=badge11(gate,"CULTURE  ★  GP",0,5.58,-.35,"#fffcc4",6.4);
+ mesh(gate,"box",[11.5,.36,.64],0xffca71,0,5.87,0);const arch=badge11(gate,"✦  ATLAS  ✦",0,5.58,-.35,"#fffcc4",6.4);
  const crates=[];
  for(let i=0;i<5;i++)for(const sx of boxes18(k,i)){
   const p=holder(sc);p.position.set(...path(i*50+12,sx,1.1));
@@ -165,7 +167,7 @@ function kart18(e,r,focus,get,lean){
    cam.position.set(a[0]-(b[0]-a[0])*2.28,a[1]+4.16+extra*3+p.air*.38,a[2]-(b[2]-a[2])*2.28);
    cam.lookAt(target)
   }
-  dome.position.copy(cam.position)
+  dome.position.copy(cam.position);art19(d.t)
  })
 }
 function fuse18(o){

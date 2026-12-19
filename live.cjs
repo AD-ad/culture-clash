@@ -1,8 +1,8 @@
-const { gems14,lava14,deck, underground, mix, reward, question12 } = require("./rules.cjs");
+const {creditGold19, gems14,lava14,deck, underground, mix, reward, question12 } = require("./rules.cjs"), culturalDuel = require("./duel.cjs");
 const {race18,racerLabel18}=require("./race18.cjs");const {init15,simulate15}=require("./mechanics15.cjs");
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b)),
   dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-const timers = [45, 24, 40, 25, 25, 48, 20, 25];
+const timers = [45, 24, 40, 25, 25, culturalDuel.ROUND_MS * culturalDuel.ROUNDS / 1000, 20, 25];
 for(let i=18;i<=25;i++)timers[i]=24;
 timers[16]=timers[17]=24;
 function prepare(s, ids, game, format, now) {
@@ -43,21 +43,7 @@ function open(s, now) {
   if(r.game===0)r.track??=s.circuit||0;
   r.start = now + 3000;
   r.end = r.start + timers[r.game] * 1000;
-  let q = (
-    r.game === 5
-      ? Array.from({length:6}, (_, i) => {
-         const c=r.category<0 ? (r.mixOrder ??= mix(deck.map((_,j)=>j)))[i] : r.category;
-         return question12(s,c===0 && (i===1 || i===4) ? underground : deck[c]);
-       })
-      : []
-  ).map((a,i) => {
-    let [prompt, right, ...bad] = a.split("|");
-    if(i===2 || i===4){
-      const proposal=Math.random()<.5?right:mix(bad)[0];
-      return {prompt:prompt+" → "+proposal, opts:["Vrai","Faux"],right:proposal===right?"Vrai":"Faux"};
-    }
-    return {prompt,opts:mix([...mix(bad).slice(0,i===0?1:3),right]),right};
-  });
+  const q = r.game === 5 ? culturalDuel.build(s, r, {deck, underground, mix, question12}) : [];
   let ps = r.ids.map((i, j) => {
     let a = (j * 6.283) / r.ids.length,
       team = r.teams[j];
@@ -105,13 +91,8 @@ function command(s, L, id, x, now) {
   advance(s,L,now);
   if (Number.isInteger(x.keys)) L.keys[j] = x.keys & 31;
   if (t < 0) return;
-  if(g===5){
-    const i=Math.floor(t/8), q=L.q[i];
-    if(!q||x.index!==i||t%8>=6||p.flag===i||!Number.isInteger(x.answer)||x.answer<0||x.answer>=q.opts.length)return;
-    p.flag=i;
-    L.answers[j][i]=x.answer;
-    if(q.opts[x.answer]===q.right)p.points+=100;
-    return;
+  if (g === 5) {
+    return culturalDuel.submit(L, j, x.index, x.answer, now - s.round.start);
   }
   if (
     g === 6 &&
@@ -188,13 +169,7 @@ function simulate(s, L, dt, t) {
           (g===4 && p.prog%9>5.5 && p.prog%9<7.1 ?16:0);
       }
       if(g!==5 && g!==6 && (t+j*.37)%1.9 < (1-rate)*.46) k=0;
-      if(g===5 && t<48 && p.flag!==Math.floor(t/8) && t%8>3-rate*2 && t%8<6){
-        const i=Math.floor(t/8), q=L.q[i];
-        p.flag=i;
-        const good=q.opts.indexOf(q.right);
-        L.answers[j][i]=Math.random()<rate ? good : (good+1)%q.opts.length;
-        if(L.answers[j][i]===good)p.points+=100;
-      }
+      if (g === 5) culturalDuel.bot(L, j, t, rate);
       if (g === 6 && p.flag !== Math.floor(t) && t % 1 > 0.5) {
         p.flag = Math.floor(t);
         if (Math.random() < rate) p.points += Math.random() < rate ? 20 : 10;
@@ -338,49 +313,32 @@ function advance(s,L,now){
 }
 function frame(s,L,now){
   const t=advance(s,L,now);
-  let i = Math.min(5, Math.floor(t / 8)),
-    q = L.q[i],
-    g = s.round.game;
+  const g = s.round.game;
+  const ms = Math.min(now, s.round.end) - s.round.start;
+  const quizState = g === 5 ? culturalDuel.publicState(L, ms) : null;
   return {
     fx:L.fx,
     gems:g===16?(L.gems||gems14(0)):undefined,
     seq: ++L.seq,
     ms: now - s.round.start,
     t,
-    // Never broadcast inputs or a scoring change during the answer window.
-    ps: g===5 ? L.ps.map(({id,team,points},j)=>({
-      id,team,points:points-(t-i*8<6 && L.answers[j][i]===q.opts.indexOf(q.right)?100:0)
-    })) : L.ps,
+    ps: quizState?.ps ?? L.ps,
     ball: g === 2 ? L.ball : null,
     obs: g === 3 ? Array.from({ length: 6 }, (_, n) => hazard(n, t)) : null,
-    quiz:
-      g === 5
-        ? {
-            i,
-            prompt:now<s.round.start ? "" : q.prompt,
-            opts:now<s.round.start ? [] : q.opts,
-            won:t-i*8>=6,
-            left:Math.max(0,6-(t-i*8)),
-            correct:t-i*8>=6 ? q.opts.indexOf(q.right) : null,
-          }
-        : null,
+    quiz: quizState?.quiz ?? null,
     target: g === 6 ? target(Math.floor(t), t) : null,
   };
 }
-function forSeat(data,L,seat){
-  if(!data.quiz)return data;
-  const j=L.ps.findIndex(p=>p.id===seat);
-  return {...data,quiz:{...data.quiz,mine:L.answers[j]?.[data.quiz.i]??null}};
-}
+const forSeat = culturalDuel.forSeat;
 function finish(s, L, now) {
   advance(s,L,now);
   if(s.round.festival){
     const ranked=L.ps.slice().sort((a,b)=>b.points-a.points);
     s.log=ranked.map(p=>{
       const place=ranked.findIndex(u=>u.points===p.points);
-      const pts=[90,55,30][place]||15,gold=[3,2][place]||1;
-      const u=s.ps[p.id];u.pts+=pts;u.g+=gold;u.bestScore=Math.max(u.bestScore||0,u.pts);
-      return (place+1)+". "+u.n+" · "+(s.round.game===0?racerLabel18(p):p.points)+" → +"+pts+" pts · +"+gold+" or";
+      const pts=[90,55,30][place]||15,gold=[2,1][place]||0;
+      const u=s.ps[p.id];u.pts+=pts;const paid=creditGold19(u,gold);u.bestScore=Math.max(u.bestScore||0,u.pts);
+      return (place+1)+". "+u.n+" · "+(s.round.game===0?racerLabel18(p):p.points)+" → +"+pts+" pts · +"+paid+" or";
     }).join("\n");
     s.phase="result";s.end+=now-s.pause;s.pause=null;s.since=now;s.v=(s.v||0)+1;return;
   }

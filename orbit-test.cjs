@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict'),R=require('./rules.cjs'),A=require('./live.cjs');
 const s=R.fresh();R.join(s,{id:0});R.join(s,{id:1});R.step(s,0,'start',10);
+assert.deepEqual(s.ps.map(p=>p.g),[4,4]);s.ps.forEach(p=>p.g=6); // isolate toll and pilot scenario
 for(const x of [0,7,1.2,'3'])assert.throws(()=>R.step(s,0,'roll',x));
 R.step(s,0,'roll',6);assert.equal(s.d,6);assert.equal(s.phase,'fork');assert.equal(s.ps[0].g,3);
 R.step(s,0,'capture');assert.equal(s.ps[0].g,1);

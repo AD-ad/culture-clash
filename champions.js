@@ -50,33 +50,152 @@ function sculpt16(parts,pal,base=[],lod=false){
  block.setAttribute('position',new V.Float32BufferAttribute(pos,3));block.setAttribute('color',new V.Float32BufferAttribute(rgb,3));block.deleteAttribute('normal');block.setIndex(idx);block.computeVertexNormals();return block
 }
 const moves16=["Rempart","Coup de patte","Équilibre","Éveil des racines","Tour solaire","Gravitation","Enchantement","Bond lunaire","Iaï","Battement d’ailes","Révérence","Scan","Rebond","Pas fantôme","Chasse","Plongeon","Scratch","Pirouette","Solo","Pas de velours"];
+// Atelier XIX: a readable signature silhouette, with distinct palettes and wearable geometry.
+const palettes19=[
+ "214e64 d7b46b 8bd6d1 182e43 254962", "713f36 ffc16e a66f54 42252e 71342d",
+ "487f66 f6dfa0 f2ddaa 2c463d 32695d","315052 b9e67c e7dd9a 254239 647340",
+ "ac4a65 ffd293 f7bba5 623055 8d354d","323b72 8cefff aecaf1 151f45 4859a4",
+ "5d3b88 f6be73 f7afba 302449 512965","42667e b5dfeb e0f4f3 243d5a 695b91",
+ "8b3448 f3a36a f6c090 34213c 522135","b35e2e ffe694 ffdb98 59372d 8a3c30",
+ "1f776e cfea94 ae9f75 163635 2a554d","344579 76e9fb e3d9cd 202b49 364d83",
+ "c15355 f8df8c f9e8ca 673837 748b50","423553 af8ced 94b3dc 201e38 5e4169",
+ "b75c2f f9dfab f7b46d 63392d 993f33","266e88 77e3d1 72b3b0 183c5b 245b78",
+ "a33d82 fce17b 9cc785 50315f 633d6a","6e4a95 a7e8e0 eac7ab 352749 477b8a",
+ "8d6840 ebd5a5 946f58 362b35 51423c","2a304b fe7778 7c7b9f 171829 442a43"
+];
+const signatures19=[
+ // signature: geometry motif, trim pattern; matches character identity rather than class recolors
+ [0,5],[1,1],[2,4],[3,2],[4,3],[5,4],[6,0],[7,2],[8,1],[9,0],
+ [10,4],[11,3],[12,2],[13,5],[14,1],[15,3],[16,5],[17,0],[18,4],[19,2]
+];
 function figure(root,p){
  const obj=holder(root),rig=holder(obj),id=p.id,k=Math.floor(id/4),kit=p.look||[];
- const [main,trim,skin,hair,coat]=bestiary16.palettes[id].split(" ").map(h=>"#"+h);
- const pal=[main,"#23203e","#080f23",trim,"#fffad8","#ffb33a","#76faff","#ee4b7f","#bd8afb",skin,hair,coat];
- const mat=new V.MeshLambertMaterial({vertexColors:true}),joints=[],els=shell15.filter(e=>[2,3,6,7,8,9].includes(e[0])||e[0]===10&&[0,3,4,6,7,8,10,11,17,19].includes(id));
+ const [main,trim,skin,hair,coat]=palettes19[id].split(" ").map(h=>"#"+h);
+ const pal=[main,"#17242e","#0c1421",trim,"#fff3d4","#f2aa43","#79eee4","#ff6f80","#aa96ff",skin,hair,coat,"#1e6269","#503966","#8d421f","#8dece7","#d1b5ff","#ffe4a3"];
+ const mat=new V.MeshLambertMaterial({vertexColors:true}),joints=[],els=shell15.filter(e=>[2,3,6,7,8,9].includes(e[0])||e[0]===10&&[0,3,4,6,7,8,10,11,17,19].includes(id)).map(e=>[...e]);
  const width=[1.11,1.15,1.03,1.03,.96,1,.97,.94,1,.99,.96,1,.88,.94,.98,1.1,1,.96,1,1][id];
  const sc=[.089,.103,.096,.088,.093,.092,.084,.085,.098,.091,.092,.097,.088,.094,.092,.087,.094,.096,.096,.09][id];
  rig.scale.set(sc*width,sc,sc);
- const add=(...v)=>els.push(v);
+ const add=(...v)=>els.push(v), sculpted=[];
+ const sculpt=(...v)=>sculpted.push(v);
+ const [motif,pattern]=signatures19[id];
+ // New belt, contrasting cuffs, studs and character-specific badge/crest. All follow bones.
+ add(0,0,1.3,4.2,8.5,1.35,1.1,1);
+ add(0,0,1.3,5.0,2.1,1.85,.85,3,.785);
+ for(const side of [-1,1]){
+  const arm=side<0?2:3, boot=side<0?8:9;
+  add(arm,0,-1.7,2.2,3.8,1.25,1.1,3);
+  add(boot,0,-1.1,3.6,3.6,.65,.6,3);
+  if(pattern===0){add(0,side*3,5,4.1,3.0,3.1,1,3,side*.4);add(arm,side*.25,-.6,3,2.5,3.1,.7,1);}
+  if(pattern===1){add(arm,side*.6,.5,1.5,4.9,3.6,3.1,0,side*.18);add(arm,side*.7,.5,3.1,3.6,.8,.55,3);}
+  if(pattern===2){sculpt(0,side*4,5.8,1,3.8,6,4.1,3,side*.6,2);}
+  if(pattern===3){add(0,side*3,3.9,4.4,1.1,4.6,.7,3,side*.4);add(arm,0,-1,2.5,2.6,2.4,.8,6);}
+  if(pattern===4){sculpt(arm,side*.7,.9,1,5,4,5,0,0,0);add(arm,side*.7,.9,3.3,2,2,.7,3,.785);}
+  if(pattern===5){add(0,side*4,5.7,3.4,2.8,4,1.8,1,side*.3);add(0,side*4,5.7,4.4,1.6,3.2,.7,3,side*.3);}
+ }
+ // Twenty deliberately distinct crest designs, not levels.
+ const crest=[
+  [[0,12.4,4,5,2,1.5,3,0]], // Atlas crest
+  [[-5,10,5,2,4,2,3,-.6],[5,10,5,2,4,2,3,.6]], // Bastion tusks
+  [[0,12,4,3,3,2,6,.78]], // Koda gem
+  [[-7,10,-1,1.2,6,2,3,.5],[7,10,-1,1.2,6,2,3,-.5]], // Rune bark
+  [[0,13,3,6,2,1.2,3,0],[0,14.4,3,2,2,1.2,3,.78]], // Nova star
+  [[-5,9,5,2.2,2.2,1.2,6,.78],[5,9,5,2.2,2.2,1.2,6,.78]], 
+  [[0,13,1,2.8,5,2,3,.35]],[[0,14,2,5,1.3,2,6,0]],
+  [[0,8,7.8,10,.75,.9,3,0]],[[0,12,1,7,2,4,3,.1]],
+  [[-5,12,0,2,3,2,3,-.2],[5,12,0,2,3,2,3,.2]],
+  [[0,10,6.6,7,1,1,6,0]],[[0,14,1,4,4,4,3,.78]],
+  [[-5,10,3,1,5,2,8,.35],[5,10,3,1,5,2,8,-.35]],
+  [[0,11,6.3,5,1,1,3,0]],[[0,13,-1,2,5,4,6,.32]],
+  [[-4,9,6.7,3,2.5,.9,6,0],[4,9,6.7,3,2.5,.9,3,0]],
+  [[0,12,5,3.6,3.6,1.3,6,.78]],[[0,12,1,9,1.3,2,3,0]],[[0,10,7,2.2,4,.9,7,.78]]
+ ][motif];
+ for(const c of crest)add(1,...c);
  for(const n of kit){
-  const slot=n>=13&&n<40?(n-13)%9:({0:4,1:1,2:6,3:7,4:2,5:8,6:0,7:3,8:5,9:8,10:3,11:2,12:6,40:5,41:0})[n];
-  const col=n>=13&&n<40?[6,8,5][Math.floor((n-13)/9)]:5;
-  if(slot===0)add(1,0,9,6.8,13,1.1,1.1,col);
-  if(slot===1)add(0,0,4,4,7,3.4,1,col);
-  if(slot===2)add(10,0,-6,0,9,6,1.4,7);
-  if(slot===4){add(4,0,-1.7,3.1,6,7,1.3,col);add(4,0,-1.7,4,3.1,3.1,.8,1,.785)}
-  if(slot===6){add(5,1,-1,2.9,.85,10,.85,5);add(5,1,4.2,2.9,2.6,2.6,2.6,col,.785)}
-  for(const s of [-1,1]){
-   if(slot===3)add(s<0?8:9,0,-1.8,3.7,4,1.5,.7,col);
-   if(slot===5)for(let f=0;f<3;f++)add(10,s*(6+f*2),1+f*1.5,-1,2.5,8-f*1.4,1.2,f===1?4:col,-s*.54);
-   if(slot===7)add(1,s*3.6,10.6,5.5,2.4,4,1.5,5,-s*.3);
+  const slot=gearSlot19(n),f=n>=13&&n<40?family19(n):0,base=n>=13&&n<40?12+f:1,col=n>=13&&n<40?15+f:[3,8,7,5,6,5,6,8,6,4,8,7,5][n]??(n===40?8:7);
+  if(n<13||n>=40){
+   // Enamel crest on the upper arm. Its profile and inset distinguish shared slots.
+   const width=2.6+.35*(n%4);
+   add(3,0,1.2,2.7,width,3.8,.85,1,.12);
+   add(3,0,1.6,3.3,width*.64,1.7,.6,col,(n%3)*.39);
+   for(let z=0;z<=n%3;z++)add(3,(z-(n%3)*.5)*.8,.15,3.3,.46,.7,.5,4);
   }
-  if(slot===8)for(let j=0;j<14;j++)add(1,8*Math.cos(j*TA/14),14.7,7*Math.sin(j*TA/14),2,1,2,col);
+  // Three equal-power families have different silhouettes, not a dye swap.
+  const sides=[-1,1];
+  if(slot===0){ // helm
+   if(f===0){sculpt(1,0,7,5.8,15,7,4,base,0,0);add(1,0,7,8,11,2.4,1.0,1);add(1,0,7,8.6,8.6,.7,.6,col);for(const q of sides)add(1,q*7,8,3,2,5,3,col,q*.28);}
+   if(f===1){for(const q of sides){add(1,q*5.6,9,6.4,3.6,6,2.3,base,-q*.4);sculpt(1,q*6,13,2,3,6,2.5,col,-q*.4,2);}add(1,0,6,7.8,10,1.4,1.2,col);}
+   if(f===2){add(1,0,6,7.0,12,5,2.4,base);add(1,0,7.2,8.4,10,1.1,.6,col);for(const q of sides)sculpt(1,q*5,12,2,3.6,7,4,col,-q*.5,2);}
+  }
+  if(slot===1){ // body
+   add(0,0,4.7,5.4,9.3,6.7,2.0,base);
+   for(const q of sides){if(f===0)sculpt(0,q*3.4,5.5,6.6,5.4,3.6,2.5,col,q*.35,0);if(f===1)add(0,q*3.2,5.4,6.7,2.3,6.4,1.2,col,q*.25);if(f===2){add(0,q*3.2,5.5,6.8,4.7,2.6,1.4,col,q*.3);add(0,q*2.7,2.7,6.6,3.7,2.2,1.4,base,q*.3);}}
+   add(0,0,5.8,7.2,2.8,2.8,.85,col,.78);
+  }
+  if(slot===2){ // cape
+   add(10,0,-5,-.4,f===0?10:12,9,1.5,base);
+   for(const q of sides){add(10,q*3.5,-5,-1.2,1.25,9.2,1.0,col);if(f===1)add(10,q*3.6,-10,-.3,3.2,4,1.3,base,q*.3);if(f===2)sculpt(10,q*3.8,-10,-.2,3.0,5,1.3,col,q*.4,2);}
+   add(10,0,-8,-1.4,3,3,.8,col,.78);
+  }
+  if(slot===3)for(const j of [8,9]){ // boots
+   add(j,0,-1.6,3.7,4.9,3.6,2.5,base);
+   add(j,0,-.8,5,3.8,.8,1,col);
+   if(f===0)sculpt(j,0,-.3,-1,4.3,3.7,3.2,col,0,3);
+   if(f===1)for(const q of sides)add(j,q*2.6,-.9,1,1.2,3.1,4,col,q*.2);
+   if(f===2)for(const q of sides)sculpt(j,q*2.5,-.8,-1,2.2,3.5,3,col,0,3);
+  }
+  if(slot===4){ // shield
+   if(f===0){sculpt(4,0,-2.3,4.9,8.8,9.2,2.6,base,0,0);for(const q of sides)add(4,q*2.2,-2.3,6,1,5,1.2,col,q*.35);}
+   if(f===1){add(4,0,-2,4.5,6.5,8,1.7,base,.78);add(4,0,-2,5.6,4.1,4.1,.8,col,.78);}
+   if(f===2){sculpt(4,0,-2,5.1,9.8,9.8,2.5,base,0,0);for(let z=0;z<8;z++)add(4,3.5*Math.cos(z*TA/8),-2+3.5*Math.sin(z*TA/8),6,1.2,2.2,.8,col,z*TA/8);}
+  }
+  if(slot===5)for(const q of sides){ // wings/fins
+   for(let j=0;j<4;j++){const x=q*(6+j*2.1),y=1+j*1.35;
+    if(f===0)sculpt(10,x,y,-2,3.2,8.4-j,1.8,j%2?col:base,-q*.66,2);
+    if(f===1){add(10,x,y,-2,3.2,7.5-j,1.1,base,-q*.9);add(10,x,y+1.5,-2.8,1.1,5.1-j*.5,.9,col,-q*.9);}
+    if(f===2){add(10,x,y,-1.8,2.6,8.5-j,1.9,base,-q*.5);add(10,x,y+1.3,-1,1.0,5.0-j,1,col,-q*.5);}
+   }
+  }
+  if(slot===6){ // carried artifact
+   add(5,1,0,3.1,1.2,13,1.2,base);
+   if(f===0){for(const q of sides)add(5,1+q*2,7,3.2,1.2,5,1,col);add(5,1,8.2,3.2,1.4,6.2,1.1,col);add(5,1,5,3.2,5,1.3,1.2,base);}
+   if(f===1){sculpt(5,1,7,3.2,5,6,5,base,0,3);sculpt(5,1,7,4,3.4,4.2,3.4,col,0,2);add(5,1,10.6,3.2,4,1,3,base);}
+   if(f===2){add(5,1,7,3.2,8,4.4,4.2,base);add(5,1,7,5.6,6.7,2.6,.8,col);for(const q of sides)add(5,1+q*4.3,7,3.2,.9,4.8,4.6,col);}
+  }
+  if(slot===7){ // crown
+   for(let j=0;j<7;j++){const A=TA*j/7;
+    add(1,6.8*Math.cos(A),12.8,5.6*Math.sin(A),2.6,1.25,2.5,base,A);
+    if(f===0)sculpt(1,6.8*Math.cos(A),14.7,5.6*Math.sin(A),2.1,4,2.2,col,Math.sin(A)*.22,2);
+    if(f===1)add(1,6.8*Math.cos(A),14.5,5.6*Math.sin(A),2.1,2.1,2.2,col,.78);
+    if(f===2)sculpt(1,6.8*Math.cos(A),15.1,5.6*Math.sin(A),2.4,5,2.4,col,0,1);
+   }
+  }
+  if(slot===8)for(let j=0;j<12;j++){const A=j*TA/12;
+   if(f===0)add(1,8.7*Math.cos(A),17,8.7*Math.sin(A),3.7,.8,1.4,col,A);
+   if(f===1)sculpt(1,8.5*Math.cos(A),16.7+1.0*Math.sin(A*3),8.5*Math.sin(A),2.1,3.2,2.1,col,.78,2);
+   if(f===2){add(1,8.8*Math.cos(A),16.7,8.8*Math.sin(A),2.4,1.2,2.4,base,.78);sculpt(1,8.8*Math.cos(A),18.1,8.8*Math.sin(A),1.7,3.2,1.7,col,0,2);}
+  }
+  // Signature on the classic utility pieces, distinct even from the collection in the same slot.
+  if(n===0)add(4,0,-2.3,6.6,4.2,4.2,.9,3,.78);
+  if(n===1)sculpt(0,0,6,7.8,3.8,4,2.1,8,0,2);
+  if(n===2)add(5,1,7,4.5,4.3,4.3,1.3,7,.78);
+  if(n===3)add(1,0,15,4,4.5,2.5,2.3,5);
+  if(n===4)add(10,0,-4,-1.7,6,1.2,1.3,6);
+  if(n===5)for(let j=0;j<4;j++)sculpt(1,8*Math.cos(j*TA/4),19,8*Math.sin(j*TA/4),2.4,4,2.4,5,0,2);
+  if(n===6)add(1,0,8,9.3,4.8,1.8,.65,6);
+  if(n===7)for(const j of [8,9])add(j,0,-.8,5.4,2.4,2.4,.8,8,.78);
+  if(n===8)for(const q of sides)add(10,q*7,4,-3,1.1,8,1.1,6,q*.65);
+  if(n===9)add(1,0,19,0,3.4,3.4,3.4,4,.78);
+  if(n===10)for(const j of [8,9])add(j,0,-1.3,5.5,3.8,1.4,.9,8);
+  if(n===11)add(10,0,-5,-2,5.4,3.7,1.1,7,.45);
+  if(n===12)sculpt(5,1,7,5.8,4.1,4.1,2.1,5,0,0);
+  if(n===40)for(const q of sides)sculpt(10,q*9,3,-2,3,7,2,8,q*.6,2);
+  if(n===41)add(1,0,6,9.2,3.1,3.1,1.1,7,.78);
+
  }
  for(let j=0;j<pivots15.length;j++){
   const pivot=holder(j?joints[parents15[j]]:rig,...pivots15[j]);joints.push(pivot);
-  const piece=new V.Mesh(sculpt16(bestiary16.pieces[id].filter(e=>e[0]===j),pal,els.filter(e=>e[0]===j),p.lod17),mat);
+  const piece=new V.Mesh(sculpt16([...bestiary16.pieces[id],...sculpted].filter(e=>e[0]===j),pal,els.filter(e=>e[0]===j),p.lod17),mat);
   piece.castShadow=true;pivot.add(piece);
  }
  const [body,head,la,ra,lf,rf,lt,rt,ls,rs,cape]=joints;
@@ -139,7 +258,7 @@ window.gallery15=function(index=0){
  <div class="vaultHead"><button onclick="home()">← Accueil</button><span>COLLECTION　/　20 HÉROS</span></div>
  <div class="vaultMid"><div class="vaultView"><canvas id="model15"></canvas><div class="swipe15">Glisse pour tourner</div></div>
  <div class="vaultInfo"><small id="type15"></small><h1 id="name15"></h1><p id="skill15"></p>
- <div id="clip15">${["Repos","Course","Signature","Saut","Charge","Choc","Victoire","Défaite"].map((x,i)=>'<button data-clip="'+i+'">'+x+'</button>').join("")}</div></div></div>
+ <button id="artConcept19" class="conceptLink19" type="button">Fiche concept · vues face / dos</button><label class="tryGear19">Essayer un équipement<select id="tryGear19"><option value="-1">Sans équipement</option>${items.map((it,n)=>'<option value="'+n+'">'+it[0]+'</option>').join("")}</select></label><div id="clip15">${["Repos","Course","Signature","Saut","Charge","Choc","Victoire","Défaite"].map((x,i)=>'<button data-clip="'+i+'">'+x+'</button>').join("")}</div></div></div>
  <div id="roster15"><div class="tabs16">${classes.map((c,k)=>'<button data-group="'+k+'">'+c+'</button>').join("")}</div>${heroes.map((name,i)=>'<button style="--d:'+dyes[i]+'" data-char="'+i+'">'+name+'</button>').join("")}</div></section>`);
  const el=$("#model15"),e=active3D=engine(el,0),{cam,scene3:sc,mesh}=e;
  sc.background=new V.Color(0x12152c);sc.fog=null;
@@ -152,7 +271,8 @@ window.gallery15=function(index=0){
  let hero,clip=2,start=0,yaw=-.42,drag;
  function switch15(i){
   if(hero){sc.remove(hero);hero.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}
-  hero=figure(sc,{id:i});start=performance.now();index=i;
+  hero=figure(sc,{id:i,look:+$("#tryGear19").value<0?[]:[+$("#tryGear19").value]});start=performance.now();index=i;
+  $("#artConcept19").onclick=()=>{const key="assets/art19-concept-"+rank(i)+".webp";dlg.innerHTML='<button autofocus>Fermer</button><img style="display:block;max-width:85vw;max-height:75vh" alt="Concept face et dos" src="'+(window.artFiles20?.[key]||key)+'">';dlg.querySelector("button").onclick=()=>dlg.close();dlg.showModal()};
   $("#type15").textContent=String(i+1).padStart(2,"0")+" / "+classes[rank(i)].toUpperCase();
   $("#name15").textContent=heroes[i];$("#skill15").textContent=passive[i];btns[2].textContent=moves16[i];
   $(".vault15").style.setProperty("--accent",dyes[i]);glow.material.color.set(dyes[i]);bg.material.color.set(dyes[i]);
@@ -164,6 +284,7 @@ window.gallery15=function(index=0){
  btns.forEach(b=>b.onclick=()=>{clip=+b.dataset.clip;start=performance.now();btns.forEach(a=>a.classList.toggle("on15",a===b))});
  document.querySelectorAll("[data-char]").forEach(b=>b.onclick=()=>switch15(+b.dataset.char));
  document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>switch15(+b.dataset.group*4));
+ $("#tryGear19").onchange=()=>switch15(index);
  switch15(index);btns[2].click();
  el.onpointerdown=ev=>{drag=ev.clientX;el.setPointerCapture(ev.pointerId)};
  el.onpointermove=ev=>{if(drag!=null){yaw+=(ev.clientX-drag)*.014;drag=ev.clientX}};

@@ -390,7 +390,7 @@ const festivals17=[
  ["Saut orbital","Propulsion",1,"+2 cases après le dé, même aux carrefours."],
  ["Réveil du dragon","Braver le feu",2,"Sur 4, 5 ou 6, gagne 50 pts. Sinon, la mise est perdue."],
  ["Nuit des lumières","Pass VIP",3,"+20 pts et choix du thème à la place de l’épreuve."],
- ["Marée aux perles","Pêche",0,"Dé limité à 3. Gagne 1 or par point du dé."]
+ ["Marée aux perles","Pêche",0,"Dé limité à 3. Gagne 1 or, quel que soit le dé."]
 ];
 function surge17(s){return s.variant===0 && s.ps.length>0 && Math.floor(s.turn/s.ps.length)%2===1}
 function canSurge17(s,p){return surge17(s)&&s.item==null&&p.g>=festivals17[s.map][2]}
@@ -415,7 +415,13 @@ function lanes(s) {
     };
   });
 }
-const costs = [4, 4, 4, 4, 4, 10, 5, 3, 4, 3, 5, 4, 3];
+const ECONOMY19 = Object.freeze({start:4, wallet:20, win:2, tie:1, aidBelow:4, beacon:2, lap:1});
+function creditGold19(p, amount) {
+  const credited = Math.max(0, Math.min(amount, ECONOMY19.wallet - p.g));
+  p.g += credited;
+  return credited;
+}
+const costs = [4, 4, 4, 4, 4, 10, 4, 3, 4, 3, 5, 4, 4];
 const frozen = (s) => s.pause != null;
 const classes = ["Gardien", "Arcaniste", "Duelliste", "Filou", "Virtuose"],
   colors = ["#64dcff", "#b599ff", "#ff836c", "#56ebad", "#ffce5c"];
@@ -445,7 +451,7 @@ const passive = [
   "Ignore les cases malus.",
   "+9 pts par échec.",
   "Garde sa série après un échec sur deux, dès le premier.",
-  "+3 or à chaque balise.",
+  "+1 or à chaque balise.",
   "+6 s sur les quiz.",
   "48 % de chances de retirer une mauvaise réponse.",
   "+12 pts par quiz réussi.",
@@ -454,9 +460,9 @@ const passive = [
   "+8 pts si bonne réponse en moins de 7 s.",
   "+50 pts par défi réussi.",
   "+18 pts en participant à un duel.",
-  "+1 or par victoire à ton tour.",
-  "+3 or sur les cases mystère.",
-  "+1 or au lancer sous 10 or.",
+  "+1 or si victoire à ton tour et bourse sous 6 or.",
+  "+1 or sur une case mystère.",
+  "+1 or un tour sur deux au lancer si tu as moins de 4 or.",
   "+9 pts par victoire en retard au score.",
   "+32 pts en rap.",
   "+26 pts en cinéma et en arts.",
@@ -467,11 +473,11 @@ const items = [
   ["Égide", "+32 pts en cas d’échec."],
   ["Prisme", "Choisis le thème du quiz. +12 pts si réussi."],
   ["Furie", "+22 pts en cas de victoire."],
-  ["Trésor", "+3 or et 22 pts si tu réussis."],
+  ["Trésor", "+1 or et 22 pts si tu réussis."],
   ["Tempo", "+50 % sur le bonus de série."],
   [
     "Éclipse",
-    "Légendaire • +90 pts en cas de victoire, sinon +30. Une seule utilisation.",
+    "Unique • +90 pts en cas de victoire, sinon +30. Une seule utilisation.",
   ],
   ["50/50", "Quiz au choix avec deux réponses."],
   ["Sablier", "Quiz au choix avec 8 secondes de plus."],
@@ -479,7 +485,7 @@ const items = [
   ["Dé de poche", "Dé de 1 à 3. +5 pts par unité au lancer."],
   ["Assurance", "Une défaite ne casse pas ta série. Une case malus le peut."],
   ["Pari", "Victoire +35 pts. Défaite −15 pts, sans passer sous zéro."],
-  ["Bourse", "Récupère 4 or si tu gagnes, 1 sinon."],
+  ["Bourse", "Récupère 2 or si tu gagnes, 1 si tu perds (pas en cas de nul)."],
 ];
 const rand = (n) => Math.floor(Math.random() * n),
   mix = (a) => {
@@ -710,45 +716,23 @@ function lava14(t){
 }
 const difficulty = ["Facile", "Intermédiaire", "Hardcore"];
 const secondsFor = (s) => [26, 20, 12][s.level];
-const rare = ["Commun", "Rare", "Épique", "Légendaire"];
-const slots11 = [
-  "Heaume",
-  "Cuirasse",
-  "Cape",
-  "Bottes",
-  "Bouclier",
-  "Ailes",
-  "Sceptre",
-  "Couronne",
-  "Aura",
+// Same price, no rarity or tier. Collection defines silhouette/material only.
+const slots11 = ["Heaume","Cuirasse","Cape","Bottes","Bouclier","Ailes","Sceptre","Couronne","Aura"];
+const families19=["Écume","Spectre","Solaire"];
+const gearNames19=[
+ "Masque du Léviathan","Plastron de nacre","Manteau des marées","Bottes hydrojet","Écaille abyssale","Nageoires célestes","Trident d’écume","Diadème corallien","Anneau des tempêtes",
+ "Visière du Néant","Harnais astral","Cape du passe-muraille","Semelles fantômes","Égide lunaire","Ailes de chauve-souris","Lanterne d’ombre","Couronne des étoiles","Essaim spectral",
+ "Casque du Phénix","Cuirasse du magma","Étole incandescente","Bottes à turbines","Disque d’hélios","Voiles du soleil","Marteau de forge","Diadème flamboyant","Orbite de braises"
 ];
-function bonus11(i) {
-  return Math.floor((i - 13) / 9);
-}
+function family19(i){return Math.floor((i-13)/9);}
+function effectKind19(i){return ((i-13)%9+[0,3,6][family19(i)])%9;}
 function effect11(i) {
-  let a = bonus11(i),
-    n = (i - 13) % 9;
-  return [
-    [10 + a * 4, " pts en cas de défaite"],
-    [12 + 4 * a, " pts si victoire"],
-    [2 + a, " or si victoire"],
-    [3 + 2 * a, " s par quiz. Défi ou duel converti en quiz au choix"],
-    [1 + a, " or en cas de défaite"],
-    [16 + 5 * a, " pts si victoire en série (2 ou plus)"],
-    [15 + 6 * a, " pts si quiz réussi. Défi ou duel converti en quiz au choix"],
-    [14 + 4 * a, " pts de victoire si derrière au score"],
-    [9 + 3 * a, " pts au lancer"],
-  ][n];
+ return [[20," pts en cas de défaite"],[20," pts si victoire"],[1," or si victoire"],[6," s par quiz. Défi ou duel converti en quiz au choix"],[1," or en cas de défaite"],[24," pts si victoire en série (2 ou plus)"],[24," pts si quiz réussi. Défi ou duel converti en quiz au choix"],[25," pts de victoire si derrière au score"],[16," pts au lancer"]][effectKind19(i)];
 }
-for (let i = 13; i < 40; i++) {
-  let [q, d] = effect11(i);
-  items.push([
-    slots11[(i - 13) % 9] +
-      " " +
-      ["du récif", "du crépuscule", "du soleil"][bonus11(i)],
-    "+" + q + d + ".",
-  ]);
-  costs.push(3 + 2 * bonus11(i));
+for(let i=13;i<40;i++){
+ let [q,d]=effect11(i);
+ items.push([gearNames19[i-13],"+"+q+d+"."]);
+ costs.push(4);
 }
 items.push(
   ["Tribut du corbeau", "Le rival le mieux classé perd 1 or."],
@@ -761,10 +745,7 @@ function rival(s, p) {
     .sort((a, b) => b.pts - a.pts || b.g - a.g)[0];
 }
 function unlockAt(s, k) {
-  if (k >= 40) return k === 40 ? 100 : 200;
-  if (k === 5) return threshold(s);
-  if (k < 13) return 0;
-  return [100, 200, 300][bonus11(k)];
+  return 0; // catalogue accessible dès le départ, validation économique uniquement
 }
 // Shared by shop and server. Clients only submit the result item's id.
 function affinity12(k) {
@@ -774,14 +755,8 @@ function affinity12(k) {
   if (k < 13) return 5;
   return [0,2,3,1,0,4,1,3,4][(k-13)%9];
 }
-function attuned12(p, look = p.look || []) {
-  return look.some(k => k>=13 && k<40 && affinity12(k)===rank(p.id));
-}
-function recipe12(k) {
-  if(k===5) return {parts:[31,39], price:5};
-  if(k>=22 && k<40) return {parts:[k-9], price:2};
-  return null;
-}
+function attuned12(){return false;}
+function recipe12(k) { return null; } // legacy protocol: forge is rejected
 function offer(s, p, k, craft = false) {
   const goal = unlockAt(s, k),
     recipe = recipe12(k),
@@ -810,15 +785,10 @@ function offer(s, p, k, craft = false) {
   };
 }
 // A collection piece and a standard accessory may occupy the same slot.
-function outfit(look = [], k) {
-  const slot = (x) =>
-    x >= 40
-      ? -40
-      : x >= 13
-        ? (x - 13) % 9
-        : [4, -1, 6, 7, -4, -5, -6, -7, 5, -9, 3, 2, -12][x];
-  return [...look.filter((x) => slot(x) !== slot(k)), k];
+function gearSlot19(k){
+ return k>=13&&k<40?(k-13)%9:([4,1,6,7,2,8,0,3,5,8,3,2,6][k]??(k===40?5:0));
 }
+function outfit(look=[],k){return [...look.filter(x=>gearSlot19(x)!==gearSlot19(k)),k];}
 const partyTasks = [
   "Fais deviner un morceau en le fredonnant.",
   "Imite un autre joueur pendant dix secondes, avec son accord.",
@@ -975,7 +945,7 @@ function settleBar(s, now) {
       (b === 2 && !win && !tie ? 10 : b === 3 && win ? 12 : b === 4 ? 4 : 0);
     let gold = b === 1 && win ? 2 : b === 4 ? 1 : 0;
     p.pts += pts;
-    p.g += gold;
+    gold = creditGold19(p, gold);
     p.drops += (win ? 2 : 1) + (win && b === 5 ? 3 : 0) - barItems[b][1];
     return { pts, gold, win, tie };
   });
@@ -1015,7 +985,7 @@ function join(s, x) {
       .slice(0, 14) || heroes[x.id];
   if (s.ps.some((a) => a.n.toLowerCase() === n.toLowerCase()))
     throw Error("Pseudo déjà pris.");
-  s.ps.push({ id: x.id, n, pts: 0, g: 6, pos: 0, st: 0, fail: 0 });
+  s.ps.push({ id: x.id, n, pts: 0, g: ECONOMY19.start, pos: 0, st: 0, fail: 0 });
 }
 const zinc = [
   ["Dédicace", 0, "Distribue 1 gorgée virtuelle au rival de ton choix."],
@@ -1303,7 +1273,7 @@ function step(s, i, a, x, now = Date.now()) {
     s.until =
       now +
       secondsFor(s) * 1000 +
-      (s.item >= 13 && (s.item - 13) % 9 === 3
+      (s.item >= 13 && effectKind19(s.item) === 3
         ? effect11(s.item)[0] * 1000
         : 0) +
       (p.id === 4 ? 6000 : 0) +
@@ -1364,19 +1334,19 @@ function step(s, i, a, x, now = Date.now()) {
       s.journey17=s.map;
       const extra=s.map===1&&s.d>=4?50:s.map===2?20:0;
       p.pts+=extra;
-      if(s.map===3)p.g+=s.d;
+      const pearlGold=s.map===3?creditGold19(p,1):0;
       p.bestScore=Math.max(p.bestScore||0,p.pts);
-      s.event+=name+" · "+(fee?"−"+fee+" or · ":"")+["+2 pas",extra?"+50 pts":"Mise perdue","+20 pts · Thème libre","+"+s.d+" or"][s.map]+" • ";
+      s.event+=name+" · "+(fee?"−"+fee+" or · ":"")+["+2 pas",extra?"+50 pts":"Mise perdue","+20 pts · Thème libre","+"+pearlGold+" or"][s.map]+" • ";
     }
     if (s.hexNote) s.event += s.hexNote + " • ";
-    if (p.id === 14 && p.g<10) {
-      p.g++;
+    if (p.id === 14 && p.g < 4 && Math.floor(s.turn/N)%2===0) {
+      creditGold19(p,1);
       s.event += "Kits +1 or • ";
     }
     const bonus =
       s.item === 9
         ? s.d * 5
-        : s.item >= 13 && (s.item - 13) % 9 === 8
+        : s.item >= 13 && effectKind19(s.item) === 8
           ? effect11(s.item)[0]
           : 0;
     if (bonus) {
@@ -1409,16 +1379,15 @@ function step(s, i, a, x, now = Date.now()) {
     s.path = trace(s.map, p.pos, n, dir);
     p.pos = s.path.at(-1);
     if (s.path.includes(7)) {
-      const gold = p.id === 3 ? 6 : 3;
-      p.g += gold;
+      const gold = creditGold19(p, ECONOMY19.beacon + (p.id === 3 ? 1 : 0));
       s.event += "Balise +" + gold + " or • ";
     }
     if (s.path.includes(0)) {
       p.laps = (p.laps || 0) + 1;
       p.pts += 45;
-      p.g += 2;
+      const lapGold=creditGold19(p,ECONOMY19.lap);
       p.bestScore = Math.max(p.bestScore || 0, p.pts);
-      s.event += "Tour " + p.laps + " bouclé · +45 pts et +2 or • ";
+      s.event += "Tour " + p.laps + " bouclé · +45 pts et +" + lapGold + " or • ";
     }
     if (s.variant === 4)
       for (const v of s.path)
@@ -1432,8 +1401,8 @@ function step(s, i, a, x, now = Date.now()) {
     if (routes[s.map][p.pos] === 11) {
       const owner=s.bases?.[p.pos];
       if(s.map===0 && owner!=null && owner!==i){
-        const tax=Math.min(p.g,2);
-        p.g-=tax;ps[owner].g+=tax;s.event+="Péage "+tax+" or → "+ps[owner].n+" • ";
+        const tax=creditGold19(ps[owner],Math.min(p.g,2));
+        p.g-=tax;s.event+="Péage "+tax+" or → "+ps[owner].n+" • ";
       }
       s.left = Math.max(1, n - s.path.length);
       s.event += worlds[s.map].nodes[p.pos].name;
@@ -1449,13 +1418,11 @@ function step(s, i, a, x, now = Date.now()) {
     if (c === 16) c = 10;
     if (c === 17) {
       p.pts += 30;
-      p.g++;
-      s.event += "· +30 pts et +1 or";
+      s.event += "· +30 pts et +" + creditGold19(p,1) + " or";
       c = 10;
     }
     if (c === 12) {
-      p.g += 2;
-      s.event += "· +2 or";
+      s.event += "· +" + creditGold19(p,1) + " or";
       c = 10;
     }
     if (c === 13) {
@@ -1466,22 +1433,22 @@ function step(s, i, a, x, now = Date.now()) {
     }
     if (c === 14) {
       p.pts += 75;
-      p.g += 3;
-      s.event += "· +75 pts et +3 or";
+      s.event += "· +75 pts et +" + creditGold19(p,2) + " or";
       c = 10;
     }
     if (c === 15) {
-      let gold = 1 + rand(3);
+      let gold = creditGold19(p,1 + rand(2));
       p.pts += 25;
-      p.g += gold;
       s.event += "· +25 pts et +" + gold + " or";
       c = 10;
     }
     if (c === 8) {
       let m = rand(4);
       if (safe && m === 2) m = 3;
-      s.event += ["· +3 or", "· +50 pts", "· −2 or", "· +1 or et +25 pts"][m];
-      p.g = Math.max(0, p.g + [3, 0, -2, 1][m]) + (p.id === 13 ? 3 : 0);
+      const oldGold=p.g, delta=[1,0,-2,1][m];
+      if(delta<0)p.g=Math.max(0,p.g+delta);else creditGold19(p,delta);
+      if(p.id===13)creditGold19(p,1);
+      s.event += "· Mystère " + (p.g-oldGold>=0?"+":"")+(p.g-oldGold)+" or";
       p.pts += [0, 50, 0, 25][m] + (p.id === 7 ? 32 : 0);
       c = 10;
     }
@@ -1501,7 +1468,7 @@ function step(s, i, a, x, now = Date.now()) {
       c=7;s.event+=" • Tempête orbitale → Duel ";
     }
     // A quiz-only component must always have a chance to trigger.
-    if ((c===6||c===7) && s.item>=13 && s.item<40 && [3,6].includes((s.item-13)%9)) c=10;
+    if ((c===6||c===7) && s.item>=13 && s.item<40 && [3,6].includes(effectKind19(s.item))) c=10;
     if (s.variant === 4 && c === 6 && !p.bot && ![1, 6, 7].includes(s.item)) {
       s.task = draw(93, partyTasks);
       s.test = "task";
@@ -1672,35 +1639,16 @@ function botAction(s, now = Date.now()) {
       return act("zinc", { k: opts[rand(opts.length)], j });
     }
     if(canSurge17(s,p)&&(s.map===3?p.g<5:rand(3)!==0))return act("roll","surge17");
-    let k = rank(p.id),
-      legend = !offer(s, p, 5).points && !p.legend;
-    if (s.item == null) {
-      if (legend && offer(s,p,5,true).allowed) return act("forge",5);
-      if (legend && p.g >= costs[5]) return act("buy", 5);
-      if(!legend && (p.legend || p.pts+100 < threshold(s))){
-        const upgrade = p.look?.find(id=>id>=13 && id<31 && offer(s,p,id+9,true).allowed);
-        if(upgrade!=null) return act("forge",upgrade+9);
-        if(!attuned12(p) && p.pts>=100 && p.g>=3){
-          const slot=[0,3,1,2,8][rank(p.id)];
-          return act("buy",13+slot);
+    if(s.item==null){
+      if(!p.legend && offer(s,p,5).allowed) return act("buy",5);
+      const saving=!p.legend&&p.g>=8;
+      if(p.g>=3&&(!saving||rand(3)===0)&&rand(4)!==0){
+        const role=rank(p.id), options=[role,...Array.from({length:27},(_,j)=>j+13),6,7,8,9,10,11,12].filter(k=>offer(s,p,k).allowed);
+        const fresh=options.filter(k=>!(p.look||[]).includes(k));
+        if(options.length){
+          const pool=fresh.length?fresh:options;
+          return act("buy",rand(3)===0&&options.includes(role)?role:pool[rand(pool.length)]);
         }
-      }
-      if (
-        !legend &&
-        (p.legend ||
-          p.pts + 160 < threshold(s) ||
-          p.g >= costs[5] + costs[k]) &&
-        p.g >= 4
-      ) {
-        if (
-          (k === 0 && p.rate < 74) ||
-          k === 1 ||
-          k === 2 ||
-          (k === 4 && p.st >= 2) ||
-          k === 3
-        )
-          return act("buy", k);
-        if (p.g >= 7 && rand(2)) return act("buy", 6);
       }
     }
     return act("roll");
@@ -1761,17 +1709,15 @@ function reward(s, now, f, u, win, tie = false) {
   let b = u.id,
     h = u === p ? s.item : null,
     pts = win ? 100 : tie ? 50 : 0,
-    g = win ? 3 : tie ? 2 : 1;
+    g = win ? ECONOMY19.win : tie ? ECONOMY19.tie : (u.g < ECONOMY19.aidBelow ? 1 : 0);
   // Off-turn challenges should not let the same player farm a full turn.
   if(f==="duel" && u!==p){
     const net=(win?50:tie?25:0)+(b===11?18:0)+(b===8&&win?36:0);
     u.pts+=net;
     u.bestScore=Math.max(u.bestScore||0,u.pts);
-    if(win)u.g++;
-    return u.n+" · riposte +"+net+" pts · +"+(win?1:0)+" or · série inchangée";
+    const paid=creditGold19(u,win?1:0);
+    return u.n+" · riposte +"+net+" pts · +"+paid+" or · série inchangée";
   }
-  const affinity = !win && !tie && attuned12(u);
-  if (affinity) g++;
   if (win) {
     u.st++;
     pts += Math.min(60, (u.st - 1) * 20) * (h === 4 ? 1.5 : 1);
@@ -1780,7 +1726,7 @@ function reward(s, now, f, u, win, tie = false) {
     if (b === 8 && f === "duel") pts += 36;
     if (b === 9 && f === "quiz" && now - s.since < 7000) pts += 8;
     if (b === 10 && f === "task") pts += 50;
-    if (b === 12) g += 1;
+    if (b === 12 && u===p && u.g<6) g += 1;
     if (b === 15 && s.behind?.includes(ps.indexOf(u))) pts += 9;
     if (
       f === "quiz" &&
@@ -1792,7 +1738,7 @@ function reward(s, now, f, u, win, tie = false) {
     if (b === 18 && u.st >= 2) pts += 14;
     if (h === 2) pts += 22;
     if (h === 3) {
-      g += 3;
+      g += 1;
       pts += 22;
     }
   } else if (!tie) {
@@ -1802,11 +1748,11 @@ function reward(s, now, f, u, win, tie = false) {
     if (h === 0) pts += 32;
   }
   if (h === 11) pts += win ? 35 : tie ? 0 : -Math.min(15, u.pts);
-  if (h === 12) g += win ? 4 : 1;
+  if (h === 12) g += win ? 2 : tie ? 0 : 1;
   if (h === 5) pts += win ? 90 : 30;
   if (b === 11 && f === "duel") pts += 18;
   if (h >= 13 && h < 40) {
-    let n = (h - 13) % 9,
+    let n = effectKind19(h),
       q = effect11(h)[0];
     if (
       [
@@ -1823,18 +1769,11 @@ function reward(s, now, f, u, win, tie = false) {
     )
       pts += q;
     if ((n === 2 && win) || (n === 4 && !win && !tie)) g += q;
-    if (
-      win &&
-      u.look.some(
-        (a) =>
-          a >= 13 && a !== h && bonus11(a) === bonus11(h) && (a - 13) % 9 !== n,
-      )
-    )
-      pts += 5;
+
   }
   u.bestScore = Math.max(u.bestScore || 0, u.pts, u.pts + pts);
   u.pts += pts;
-  u.g += g;
+  g = creditGold19(u, g);
   return (
     u.n +
     (h != null ? " · " + items[h][0] : "") +
@@ -1842,11 +1781,11 @@ function reward(s, now, f, u, win, tie = false) {
     pts +
     " pts · +" +
     g +
-    (affinity ? " or (dont 1 d’affinité) · série " : " or · série ") +
+    " or · série " +
     u.st
   );
 }
-module.exports = {canSurge17,surge17,festivals17,gems14,lava14,
+module.exports = {ECONOMY19,creditGold19,gearSlot19,effectKind19,effect11,family19,canSurge17,surge17,festivals17,gems14,lava14,
   recipe12, affinity12, attuned12,
   offer,
   outfit,

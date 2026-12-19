@@ -36,14 +36,16 @@ function tile11(w, k) {
   let a = document.createElement("canvas");
   a.width = a.height = 256;
   let c = a.getContext("2d");
-  c.fillStyle = tileColor[k];
+  c.fillStyle=inks[w][2];
   c.fillRect(0, 0, 256, 256);
-  c.strokeStyle = "#ffffff74";
-  c.lineWidth = 8;
-  c.strokeRect(10, 10, 236, 236);
+  c.fillStyle=k===10?inks[w][3]:tileColor[k];
+  c.beginPath();c.arc(128,128,108,0,TA);c.fill();
+  c.strokeStyle=inks[w][5];
+  c.lineWidth = 4;
+  c.beginPath();c.arc(128,128,117,0,Math.PI*2);c.stroke();
   c.textAlign = "center";
   c.fillStyle = "white";
-  c.font = "bold 119px Arial";
+  c.font = "bold 105px Arial";
   c.fillText(
     [
       "♫",
@@ -69,7 +71,7 @@ function tile11(w, k) {
     147,
   );
   c.font = "900 31px Arial";
-  c.fillText(names[k].toUpperCase(), 128, 214, 208);
+  c.fillText((k===10?"DÉPART":names[k]).toUpperCase(), 128, 196, 132);
   let map = new V.CanvasTexture(a);
   map.colorSpace = V.SRGBColorSpace;
   map.anisotropy = 4;
@@ -141,7 +143,7 @@ function landmark113(sc, k, base) {
   const label = badge11(
     sc,
     names[k] +
-      [" +2 or", " −4 or max", " +75 pts", " +25 pts", "", " +30 pts"][w],
+      [" +1 or", " −4 or max", " +75 pts", " +25 pts", "", " +30 pts"][w],
     base.x,
     base.y + 6.6,
     base.z,
@@ -233,6 +235,8 @@ function valley(e, w) {
     return new V.Vector3(x, w===0?3+1.6*Math.sin(.12*x+.04*z)+1.4*Math.cos(.16*z):H(x, z) + 0.94, z);
   });
   vista12(sc,dome,w,diceSeed(151+w),time,sky);
+  skyArt19(e,dome,skyMaps19[w]);
+  const atmos19=sceneryArt19(e,skyMaps19[w],95,14,4);
   const orbit=w===0?orbit13(sc,places,time,R,dome):district14(sc,w,box,diceSeed(407+w),H,distRoute);
   const lx=[-43,23,9,-3][w], lz=[-49,-52,-48,-48][w];
   if(w)skyline12(box,w,lx,lz);
@@ -590,13 +594,13 @@ function valley(e, w) {
         "#include <clipping_planes_fragment>\nif(range11>0.){float mask=(1.-smoothstep(range11-3.1,range11+1.15,vViewPosition.z))*(1.-smoothstep(2.95,4.7,vViewPosition.y))*(1.-smoothstep(2.2,4.2,abs(vViewPosition.x)));float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(mask>grain) discard;}",
       );
   };
-  return { places, time, cut, orient, dome, orbit:t=>{moving16(t);orbit?.(t)} };
+  return { places, time, cut, orient, dome, orbit:t=>{moving16(t);orbit?.(t);atmos19(t)} };
 }
 function board3(home = false, rolling = false, throwing = false) {
   let el = $("#map");
   if (!V || !el) return false;
   let e,
-    w = home ? 0 : s.map;
+    w = home ? world20 : s.map;
   try {
     e = engine(el, w);
   } catch {
@@ -604,8 +608,8 @@ function board3(home = false, rolling = false, throwing = false) {
   }
   active3D = e;
   let { scene3: sc, cam, on, loop } = e,
-    { places, time, cut, orient, dome, orbit } = valley(e, w),
-    ps = home ? [{ pos: 0, id: 0, n: "Atlas", look: [8] }] : s.ps,
+    { places, time, cut, orient, dome, orbit } = theatre(e,w,home),
+    ps = home ? [{ pos: 0, id: [0,5,11,16][w], n: "Atlas", look: [[8],[24],[17],[36]][w] }] : s.ps,
     j = home ? 0 : s.turn % ps.length,
     p = ps[j],
     pos = rolling ? s.origin : p.pos;
@@ -613,7 +617,7 @@ function board3(home = false, rolling = false, throwing = false) {
     let q = places[worlds[w].nodes[i].ways[0]].clone().sub(places[i]);
     return Math.atan2(q.x, q.z);
   };
-  const skyShow17=spectacle17(sc,w,places[w===2?0:pos],rot(w===2?0:pos),!home&&surge17(s));
+  const skyShow17=()=>{};
   let team = ps.map((u, i) => {
     let f = figure(sc, u);
     f.position.copy(places[i === j ? pos : u.pos]);
@@ -776,7 +780,7 @@ function board3(home = false, rolling = false, throwing = false) {
       };
     }
   }
-  const landmarks = worlds[w].nodes.flatMap((node, i) =>
+  const landmarks = home?[]:worlds[w].nodes.flatMap((node, i) =>
     (node.v >= 12 && node.v <= 15) || node.v === 17
       ? [landmark113(sc, node.v, places[i])]
       : [],
@@ -788,7 +792,7 @@ function board3(home = false, rolling = false, throwing = false) {
       const pin = document.createElement("span");
       pin.className = "mapPin";
       pin.textContent =
-        !w&&i>0&&i<7?n.name+(s.bases?.[i]!=null?" · "+ps[s.bases[i]].n:""):i === 0 ? "Départ +45 pts · +2 or" : i === 7 ? "Balise" : names[n.v];
+        !w&&i>0&&i<7?n.name+(s.bases?.[i]!=null?" · "+ps[s.bases[i]].n:""):i === 0 ? "Départ +45 pts · +1 or" : i === 7 ? "Balise" : names[n.v];
       el.parentElement.append(pin);
       pins.push({ pin, point: places[i], v: new V.Vector3() });
     }
@@ -799,7 +803,7 @@ function board3(home = false, rolling = false, throwing = false) {
       const v = places[i];
       badge11(
         sc,
-        i ? "Balise · +3 or" : "Tour · +45 pts · +2 or",
+        i ? "Balise · +2 or" : "Tour · +45 pts · +1 or",
         v.x,
         v.y + 5,
         v.z,
@@ -855,7 +859,7 @@ function board3(home = false, rolling = false, throwing = false) {
       icon.rotateZ(0.18 * Math.sin(t * 5));
     }
     for (const mark of landmarks) mark(t, wide, throwing && t < 2.35);
-    orbit?.(noMotion?0:t);orient(yaw);
+    orbit?.(noMotion?0:t);orient(yaw,wide,radius);
     dome.position.copy(cam.position);
     time.value = now * .001;
     if (toss) {
@@ -896,15 +900,15 @@ function board3(home = false, rolling = false, throwing = false) {
     if(!home&&!rolling&&!fork)f.rotation.y=rot(pos)+Pi-.22;
     team.forEach((m, i) => m.userData.tick(t, rolling && i === j ? 1 : 0,(home||(!rolling&&s.item==null&&i===j&&!fork))&&t%11<2.4?"wave":!home&&!rolling&&s.item!=null&&i===j&&t<1.6?"use":undefined));
     if (home) {
-      yaw = rot(0) + Pi + 0.4 + (noMotion?0:.19 * Math.sin(t * 0.25));
-      pitch = 0.24;
-      radius = cam.aspect<.94 ? 8.6:6.45;
-      f.rotation.y = rot(0) + 0.1;
+      yaw = rot(0) + 0.08 + (noMotion?0:.19 * Math.sin(t * 0.25));
+      pitch = 0.17;
+      radius = cam.aspect<.94 ? 9.7:8.25;
+      f.rotation.y = rot(0) + Pi - .26;
       const offset=cam.aspect<.94?0:radius*Math.tan(cam.fov*Pi/360)*cam.aspect*.4;
       pan.set(offset*Math.cos(yaw),cam.aspect<.94?-.52:0,-offset*Math.sin(yaw));
       gem.position.copy(f.position);
-      gem.position.x+=1.55*Math.cos(yaw);
-      gem.position.z-=1.55*Math.sin(yaw);
+      gem.position.x+=(cam.aspect<.94?1.19:1.45)*Math.cos(yaw);
+      gem.position.z-=(cam.aspect<.94?1.19:1.45)*Math.sin(yaw);
       gem.position.y+=2.52+(noMotion?0:.16*Math.sin(t*1.58));
       gem.rotation.set(.54,noMotion?.4:t*.54,.24);
     }
@@ -913,7 +917,7 @@ function board3(home = false, rolling = false, throwing = false) {
     if(wide&&surveyAspect!==cam.aspect){
       surveyAspect=cam.aspect;radius=Math.max(100,Math.min(335,121/cam.aspect));
     }
-    if(!w)sc.fog.density=wide?.0015:.007;
+    cam.far=Math.max(240,radius+140);cam.updateProjectionMatrix();
     let target = wide ? new V.Vector3() : f.position.clone();
     target.add(pan);
     target.x = Math.max(-65, Math.min(65, target.x));

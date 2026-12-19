@@ -1494,7 +1494,7 @@ body .rollview #map {
   }
 }
 /* Édition XII */
-.logo:after{content:" XVIII";font-size:.65em}
+.logo:after{content:" XIX";font-size:.65em}
 :is(button,input,summary):focus-visible{outline:3px solid #70ffe5;outline-offset:3px}
 button:active:enabled,button.primary:active:enabled{transform:translateY(4px);box-shadow:none}
 button{transition:transform .17s cubic-bezier(.27,1.5,.4,1),box-shadow .16s,border-color .17s}
@@ -1688,3 +1688,118 @@ body .split:has(.stage)>.card:has(.picks16){width:min(310px,42vw);gap:6px}
 @media(max-width:760px),(max-height:510px){.cup18 strong{font-size:21px}.cup18 button{font-size:12px}.cup18 svg{height:44px}.race18 .livebar{font-size:11px;padding:7px 10px}.race18 .livebar b{font-size:16px}.race18 .livebar strong{margin:0 6px}.race18 #hint12{font-size:11px!important}#mini18{width:82px}#place18,#power18{font-size:16px;padding:4px 8px}#power18{font-size:12px}#panel18{top:54px}}
 .realtime.stage18-5{background:radial-gradient(ellipse at top,#8146c6,transparent 65%),repeating-linear-gradient(45deg,#151b40 0 15px,#111634 15px 32px)}
 .realtime.stage18-6{background:radial-gradient(circle,#285975,transparent 74%),repeating-radial-gradient(circle,#0c1421 0 39px,#248297 39px 40px)}
+
+/* Workshop — equal power families, color only identifies aesthetics */
+.gear19 .quick16{display:flex;flex-wrap:wrap;gap:7px}.gear19 .quick16 button{flex:1 0 auto}
+.gear19 .find16{display:block}.gear19 .find16 input{width:100%}
+.gear19 .wares .gearCard19{border:1px solid #53677d;background:linear-gradient(145deg,#172e3b,#101720);color:#e1f4ff;text-align:left}
+.gear19 .wares .gearCard19.family0{border-color:#45c2b9;color:#9cf4e8}
+.gear19 .wares .gearCard19.family1{border-color:#9889e1;color:#d4beff;background:linear-gradient(145deg,#2c2240,#151522)}
+.gear19 .wares .gearCard19.family2{border-color:#e3a34f;color:#ffd9a1;background:linear-gradient(145deg,#39291e,#191715)}
+.gear19 .wares .gearCard19 strong,.gear19 .wares .gearCard19 small,.gear19 .wares .gearCard19 p{display:block}
+.gear19 .wares .gearCard19 p{color:#e0e5f1}
+.gear19 .wares .gearCard19.locked{opacity:.64}.gear19 .wares .gearCard19[hidden]{display:none}
+.gear19 .forgeShow canvas{max-width:100%;height:auto}.gear19 .forgeTop h2{line-height:1.04}
+
+/* Duel culturel : même interface PC/tactile, sans choix adverses visibles. */
+#buzzer .duelHead {display:flex;align-items:center;justify-content:space-between;gap:12px;color:#ffdc58}
+#buzzer .card {display:grid;gap:12px;padding:clamp(14px,3vw,30px);max-height:76dvh;overflow:auto;touch-action:pan-y}
+#buzzer h3 {margin:0;font:clamp(20px,3.8vw,32px)/1.14 H;text-transform:none;overflow-wrap:anywhere}
+#buzzer progress {width:100%;height:10px;accent-color:#54e4cb}
+#buzzer .pair button {display:flex;align-items:center;gap:9px;text-align:left;overflow-wrap:anywhere;min-width:0;min-height:44px}
+#buzzer button small {flex:none;color:inherit;border:1px solid currentColor;padding:3px 6px;border-radius:6px;opacity:.72}
+#buzzer button.duelMarked:disabled {background:#ffde5c;color:#17233d;opacity:1}
+#buzzer button.duelWrong:disabled {background:#822f54;color:white;opacity:1}
+#duelStatus {font-weight:bold;text-align:center;color:#fff4bf;min-height:1.3em;font-size:clamp(13px,2vw,16px)}
+@media(max-width:600px){
+  #buzzer .pair button{font-size:15px;padding:9px;min-height:46px}
+  #buzzer .card{gap:7px;max-height:75dvh}
+  #buzzer h3{font-size:20px}
+  #buzzer .duelHead{gap:5px;font-size:12px}
+}
+
+.realtime:has(#buzzer .card) {touch-action:pan-y}
+/* V19: optional orthographic reference, not a render of the game mesh. */
+.vault15 .conceptLink19{font-size:clamp(11px,1vw,15px);padding:8px 12px;width:auto;margin-bottom:8px;color:#dce1ff}
+
+.vault15 .tryGear19{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#cad3ff;margin:8px 0}.vault15 .tryGear19 select{width:100%;background:#202644;color:white;min-height:36px;border:1px solid #3b4161;border-radius:8px;padding:7px;box-sizing:border-box;font:inherit}
+
+/* Art previews: legible labels over environment imagery. */
+.cup18 button:nth-child(1){background:linear-gradient(0deg,#17132ce8,#17132c30),url("assets/art19-sakura.webp") center/cover}
+.cup18 button:nth-child(2){background:linear-gradient(0deg,#17132ce8,#17132c30),url("assets/art19-canyon.webp") center/cover}
+.cup18 button:nth-child(3){background:linear-gradient(0deg,#17132ce8,#17132c30),url("assets/art19-station.webp") center/cover}
+.grid15 .game15{background:linear-gradient(90deg,#121a39e8,#121a39a0),url("assets/art19-arena-neon.webp") center/cover}
+.grid15 .game15:is(.g1,.g2,.g7){background:linear-gradient(90deg,#121a39e8,#121a39a0),url("assets/art19-arena-sport.webp") center/cover}
+.grid15 .game15:nth-child(n+9){background:linear-gradient(90deg,#121a39e8,#121a39a0),url("assets/art19-arena-festival.webp") center/cover}
+/* Grand Prix */
+.world20{position:absolute;right:4vw;bottom:5vh;display:flex;gap:8px;z-index:5}
+.world20 button{background:linear-gradient(transparent,#070b21ed),var(--image) center/cover;border:2px solid #ffffff3d;border-radius:12px;width:11vw;max-width:175px;height:clamp(74px,12vh,130px);padding:8px;display:flex;align-items:end;justify-content:center;color:white;font:18px H;text-shadow:0 2px 6px black;transition:transform .18s}
+.world20 button[aria-pressed=true]{border-color:#ffe050;color:#ffe050;transform:translateY(-7px)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #71fff0!important;outline-offset:3px}
+#cupGo20{width:100%;margin-bottom:6px;background:#ffdc46;color:#141631}
+.cup20{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:linear-gradient(115deg,#090f28e0,#0e102452),var(--scene) center/cover;z-index:22;padding:20px}
+.cup20 article{width:min(650px,95vw);background:#101833ed;border:1px solid #ffffff33;padding:clamp(16px,4vw,48px);border-radius:24px;color:white;box-shadow:0 25px 90px #07062090}
+.cup20 h1{font:italic clamp(34px,5vw,68px)/1 H;margin:16px 0;color:#ffda46}
+.cup20 table{width:100%;border-collapse:collapse;text-align:right;font-size:clamp(14px,2vw,22px)}
+.cup20 th,.cup20 td{padding:10px 4px;border-bottom:1px solid #ffffff23;text-align:right}
+.cup20 th:first-child,.cup20 td:first-child{text-align:left}
+.cup20 th,.cup20 small{font:14px B;letter-spacing:.06em;color:#adc2ef}
+.mine20{color:#69ffe2}.cup20 button{width:100%;margin-top:10px}
+@media(max-aspect-ratio:1/1){.world20{left:4vw;right:4vw;top:40%;bottom:auto;gap:4px}.world20 button{width:25%;height:55px;font:12px B;padding:3px}.launch>div{pointer-events:none}.launch .actions{pointer-events:auto}.world20 button[aria-pressed=true]{transform:none}}
+@media(max-height:650px) and (max-aspect-ratio:1/1){.world20{display:none}}
+@media(max-aspect-ratio:1/1) and (min-height:651px){
+.launch .actions{position:relative}
+.launch .world20{inset:auto 0 calc(100% + 10px);width:100%;pointer-events:auto}
+.launch .world20 button{height:clamp(38px,6dvh,54px);font-size:clamp(10px,2.7vw,13px)}
+}
+
+/* Atlas • affiche gravée */
+:root{--a:#ffbf69;--gold:#ffcf80;--inkAtlas:#161025}
+body{background:#140f22;color:#fff4db}
+.launch:after{background:linear-gradient(90deg,#100b21 0%,#171128eb 29%,transparent 65%),linear-gradient(0deg,#100a22c9,transparent 30%)}
+.launch>div{width:min(37vw,58dvh,475px);gap:3.6dvh}
+.brand h1{transform:none;filter:none;width:87%;margin:1.75dvh auto;left:auto;line-height:0;font-size:0}
+.brand h1 svg{display:block;width:100%;filter:drop-shadow(0 3px #371735)}
+.brand .edition,.brand .act{font:12px B;letter-spacing:.23em;color:#ffdd98;text-transform:uppercase}
+.brand .act{letter-spacing:.12em;color:#fff0cd;font-size:13px}
+.launch .actions{gap:9px}
+.launch button,.launch .actions button,.launch input,.world20 button,body button,body select,body input{border-radius:4px;box-shadow:none}
+.launch .actions button,.launch .actions input,body .card,body dialog,body .stack.forge,body .cup18,body .vault15,.launch .actions .express{background:#1b1529f5;border:1px solid #d5aa6e70;color:#fceacc}
+body .card,body dialog,body .cup18{border-radius:8px;box-shadow:0 12px 52px #0e071b52}
+.launch .actions svg,.launch .quick svg{color:#f4c078}
+.launch .actions button.primary,body button.primary{font:normal 22px H;letter-spacing:.055em;background:linear-gradient(105deg,#ffdc93,#ffab5d);color:#28132b;border:1px solid #ffdc93;outline:1px solid #772f3866;outline-offset:-5px}
+.launch .actions button.primary svg{color:#28132b}
+.launch .actions button:hover,.launch .actions button:focus-visible{border-color:#ffcc80;background:#482843;color:white}
+.launch .actions small{color:#d8b696;letter-spacing:.13em}
+.world20{gap:0;align-items:end;right:4vw;bottom:5vh}
+.launch .world20 button{background:#181127ea;color:#f7dca8;border-radius:0;border:1px solid #ecb36068;border-bottom:3px solid transparent;height:64px;font:15px B;text-transform:uppercase;letter-spacing:.05em;flex-direction:column;align-items:center;justify-content:center;gap:6px;transform:none;text-shadow:none}
+.launch .world20 button:before{content:'✦';color:#dfb273;font:16px Georgia}
+.launch .world20 button:nth-child(2):before{content:'☀'}
+.launch .world20 button:nth-child(3):before{content:'♜'}
+.launch .world20 button:nth-child(4):before{content:'❀'}
+.launch .world20 button[aria-pressed=true]{border-bottom-color:var(--accentAct);color:#fff7ce;background:#392440}
+.launch .world20 button[aria-pressed=true]:before{color:var(--accentAct)}
+.launch .world20 button:hover{background:#48334a}
+@media(max-aspect-ratio:1/1){
+.launch>div{width:min(100%,480px);padding-top:6dvh}
+.launch:after{background:linear-gradient(#110b26dd,transparent 35%,transparent 53%,#140d22e8 82%)}
+.brand h1{width:min(62vw,31dvh);margin:1dvh auto}
+.brand .edition{font-size:9px}.brand .act{font-size:10px}
+.launch .actions .world20 button{font:10px B;gap:1px;letter-spacing:0;padding:2px;height:42px}
+.launch .actions{gap:6px}
+.launch .actions button.primary{font-size:19px}
+.launch .actions small{font-size:9px;letter-spacing:.05em}
+}
+@media(max-height:600px){.brand .edition,.launch .actions small{display:none}.brand h1{width:min(29vw,38dvh)}.launch .actions{gap:4px}.launch>div{gap:8px}}
+@media(min-aspect-ratio:1/1){.launch .world20 button{white-space:nowrap;letter-spacing:0;font-size:clamp(10px,1.14vw,15px);padding:5px}}
+body:has(.split .stage) :is(.stat,.split>.card,.stage>.row,.stage>.note,.odds,.bar .small),body .scores .stat,body dialog[open],body .vault15,.realtime #panel18>*,body header details>summary{background:#181327f5!important;border:1px solid #d6aa695c;color:#fff0d4;border-radius:5px;box-shadow:none}
+body:has(.split .stage) .scores .stat.current{background:#42203af7!important;border:1px solid #ffcc78;border-top:4px solid #ffcc78}
+body:has(.split .stage) .split>.card{border-top:3px double #ffc778}
+body:has(.split .stage) .split>.card h2,body .vault15 h1{font-style:normal;letter-spacing:.07em;color:#ffdea4}
+body:has(.split .stage) .split button:not(.primary,.all16,.pick16),body .vault15 button,body .arcade button{background:#302039;border-color:#ffc57859;color:#ffe9ca}
+body:has(.split .stage) .split .all16{background:#ffd082;color:#28122d}
+body .picks16 .pick16{background:#261b32;border-color:#d6aa695c;color:#ffebcb;border-radius:3px}
+body .picks16 .pick16 small{color:#ebcfae}
+body .realtime .pads button,body .realtime .pad button{color:#ffe8b1;background:#1a1025ba;border:1px solid #eabb73}
+body .vault15 button.on15,body .vault15 button:hover,body:has(.split .stage) .split button:hover:not(:disabled){background:#ffc876;color:#281428}
+body .world20 button:focus-visible{outline:2px solid #ffeeaf;outline-offset:1px}

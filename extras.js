@@ -9,7 +9,7 @@ const liveTips = [
   "40 s • ZQSD pour courir et pousser le ballon, Espace pour sprinter. Les bleus marquent à droite et les rouges à gauche.",
   "25 s • ZQSD pour esquiver les six orbes rouges. Frôle puis éloigne-toi pour +5 pts. Impact −25 pts. Espace donne 0,21 s de protection. Accélération après 8 s.",
   "25 s • Maintiens Z pour courir. Espace pour sauter au bord jaune. Q et D pour ajuster ta trajectoire. Tu repars du dernier bloc après une chute.",
-  "6 questions · Chacun a 6 secondes et un essai privé. Toute bonne réponse vaut 100 points. La solution apparaît ensuite pendant 2 secondes.",
+  "6 manches • 6 s pour répondre + 2 s de correction. Chacun a un essai privé. Bonne réponse : 100 points + 30/20/10 selon la rapidité. Six formats : QCM, vrai/faux, indices, ordre, intrus et associations.",
   "20 s • Clique sur les cibles mobiles. Centre +20, cercle +10, raté −3. Une cible par seconde.",
   "25 s • ZQSD pour te déplacer et Espace pour charger. Touche un rival pendant ta charge pour gagner 10 points. Une chute coûte 5 points.",
 ];
@@ -109,8 +109,8 @@ function bag(j) {
   dlg.innerHTML=`<div class="stack bag12"><div class="row">${cap(esc(p.n)+" · "+classes[rank(p.id)])}${btn("Fermer","closeBox()","small")}</div>
     <div class="forgeShow"><canvas width="340" height="286"></canvas>
     <div><h2>Inventaire</h2><b>${p.g} or · ${p.pts} pts</b><p>${passive[p.id]}</p></div></div>
-    <div class="perk12 ${attuned12(p)?"setOn":""}">${attuned12(p)?"✓ Affinité active":"Affinité inactive"} · +1 or par défaite avec au moins une pièce de collection de ta classe.</div>
-    <div class="bagGrid">${look.slice().reverse().map(k=>`<div class="tier${tier114(k)}">${sigil114(k)}<div><b>${items[k][0]}</b><small>${active===k?"Actif ce tour":"Apparence"} · ${styles[k]}</small>${active===k?items[k][1]:""}${k>=13&&k<31?"<small>Forge → "+items[k+9][0]+" · 2 or</small>":""}</div></div>`).join("")||"Aucun accessoire équipé."}</div></div>`;
+    <p>Les pièces restent visibles. Le bonus acheté agit sur le tour courant.</p>
+    <div class="bagGrid">${look.slice().reverse().map(k=>`<div class="tier${tier114(k)}">${sigil114(k)}<div><b>${items[k][0]}</b><small>${active===k?"Actif ce tour":"Apparence"} · ${gearStyle19(k)}</small>${active===k?items[k][1]:""}</div></div>`).join("")||"Aucun accessoire équipé."}</div></div>`;
   paintHero(dlg.querySelector("canvas"), p);
   dlg.showModal();
 }
@@ -186,6 +186,10 @@ function realtime() {
     )
       return;
     api("input", { ...obj, keys, start: r.start, seq: ++seq }).catch(() => {});
+  }
+  async function submitCultural(answer, index) {
+    if (local) return { accepted: arena14.command(s, localArena14, me, {answer, index}, Date.now()) === true };
+    return api("input", { answer, index, start: r.start, seq: ++seq });
   }
   const codes = {
     z: 1,
@@ -319,38 +323,51 @@ function realtime() {
       $("#hint12").textContent=g>=18?hint15(g,d,id):(g===16?"Nouvelle vague dans "+(3-d.t%3).toFixed(1)+" s · ":g===17?(lava14(d.t).hot?"MARQUE !":"Zone dans "+(2.2-d.t%3).toFixed(1)+" s")+" · ":"")+hint;
     }
     if (d.ms < 0) return;
-    if(g===5) {
-      const q=d.quiz, reveal=q.correct!==null;
-      if(idx!==q.i) {
-        idx=q.i;
-        pending13=null;
-        $("#buzzer").innerHTML=card(
-          '<div class="top13">'+cap((q.opts[0]==="Vrai"?"Vrai ou faux":q.opts.length===2?"Pile ou face":"Choix multiple")+" · "+(idx+1)+" / 6")+'<b id="remain13"></b></div>'+
-          '<progress id="quizTime" max="6"></progress><h3>'+esc(q.prompt)+'</h3><div class="pair">'+
-          q.opts.map((v,i)=>'<button><small>'+String.fromCharCode(65+i)+'</small>'+esc(v)+'</button>').join("")+
-          '</div><div role="status" id="status13"></div>');
-        $("#buzzer").querySelectorAll("button").forEach((el,k)=>el.onclick=()=>{
-          if(id<0||pending13!==null||data.quiz.correct!==null||data.quiz.mine!==null||idx!==q.i)return;
-          pending13=k;
-          el.classList.add("marked13");
-          $("#status13").textContent="Envoi…";
-          api("input",{answer:k,index:idx,start:r.start,seq:++seq}).catch(()=>{
-            if(!signal.aborted&&idx===q.i)pending13=null;
-          });
+    if (g === 5 && d.quiz) {
+      const q = d.quiz, revealed = q.correct !== null;
+      if (idx !== q.i || !$("#duelTime")) {
+        idx = q.i;
+        pending13 = null;
+        $("#buzzer").innerHTML = card(
+          '<div class="duelHead">' + cap(esc(q.type) + " · " + esc(q.theme) + " · " + (idx + 1) + " / 6") +
+          '<b id="duelRemain"></b></div><progress id="duelTime" max="' + q.duration + '" aria-label="Temps restant"></progress>' +
+          '<h3>' + esc(q.prompt) + '</h3><div class="pair">' +
+          q.opts.map((v, i) => '<button><small>' + String.fromCharCode(65 + i) + '</small>' + esc(v) + '</button>').join("") +
+          '</div><div role="status" id="duelStatus" aria-live="polite"></div>'
+        );
+        $("#buzzer").querySelectorAll("button").forEach((el, k) => el.onclick = async () => {
+          if (id < 0 || signal.aborted || pending13 !== null || !data?.quiz ||
+              data.quiz.correct !== null || data.quiz.mine !== null || data.quiz.i !== q.i ||
+              data.quiz.left <= 0) return;
+          pending13 = k;
+          $("#buzzer").querySelectorAll("button").forEach(b => b.disabled = true);
+          el.classList.add("duelMarked");
+          $("#duelStatus").textContent = "Envoi de ton choix…";
+          try {
+            const result = await submitCultural(k, q.i);
+            if (!signal.aborted && idx === q.i && !result.accepted && data.quiz.mine === null) pending13 = null;
+          } catch {
+            if (!signal.aborted && idx === q.i && data.quiz.mine === null) pending13 = null;
+          }
         });
       }
-      const marked=q.mine??pending13;
-      $("#quizTime").value=q.left;
-      $("#remain13").textContent=reveal?"Correction":Math.ceil(q.left)+" s";
-      $("#buzzer").querySelectorAll("button").forEach((el,k)=>{
-        el.disabled=id<0||reveal||marked!==null;
-        el.classList.toggle("marked13",marked===k&&!reveal);
-        el.classList.toggle("wrong13",reveal&&q.mine===k&&k!==q.correct);
-        el.classList.toggle("solution",reveal&&k===q.correct);
+      const marked = q.mine ?? pending13;
+      $("#duelTime").value = q.left;
+      $("#duelRemain").textContent = revealed ? "Correction" : Math.ceil(q.left) + " s";
+      $("#buzzer").querySelectorAll("button").forEach((el, k) => {
+        el.disabled = id < 0 || revealed || marked !== null;
+        el.classList.toggle("duelMarked", marked === k && !revealed);
+        el.classList.toggle("duelWrong", revealed && q.mine === k && k !== q.correct);
+        el.classList.toggle("solution", revealed && k === q.correct);
       });
-      const msg=reveal ? ((id<0?"Solution":q.mine===null?"Temps écoulé":q.mine===q.correct?"✓ Bien joué · +100 pts":"Raté")+" · "+q.opts[q.correct]) :
-        id<0?"Spectateur · réponses privées":q.mine!==null?"✓ Réponse enregistrée · choix privé":pending13!==null?"Envoi…":"À toi de jouer · chacun a un essai";
-      if($("#status13").textContent!==msg)$("#status13").textContent=msg;
+      const msg = revealed
+        ? (id < 0 ? "Solution" : q.mine === null ? "Temps écoulé · 0 pt" :
+            q.mine === q.correct ? "✓ +" + q.earned + " pts (100 + " + q.bonus + " rapidité)" : "Raté · 0 pt") +
+            " · " + q.solution
+        : id < 0 ? "Spectateur · réponses privées" :
+          q.mine !== null ? "✓ Réponse enregistrée · correction après le chrono" :
+          pending13 !== null ? "Envoi de ton choix…" : "Un seul essai · +30 / +20 / +10 de rapidité";
+      if ($("#duelStatus").textContent !== msg) $("#duelStatus").textContent = msg;
     }
     if (g === 6) {
       if(player?.flag===Math.floor(d.t)){ctx.clearRect(0,0,1100,660);return;}
@@ -457,10 +474,10 @@ function realtime() {
         const pad=pads[j-3],x=pad?.axes[0]||0,y=pad?.axes[1]||0;
         masks[j]=(x>.25?8:x<-.25?2:0)|(y>.25?4:y<-.25?1:0)|(pad?.buttons[0]?.pressed?16:0);
       }
-      hum.forEach((seat,j)=>L.keys[r.ids.indexOf(seat)]=masks[j]);
+      hum.forEach((seat,j)=>L.keys[r.ids.indexOf(seat)]=masks[j]|(j<3&&hum.length<=3&&!document.hidden&&g!==5&&g!==6?padMask20(pads[j],g===0):0));
       const now=Date.now();
-      if(now>=r.end||L.done18){arena14.finish(s,L,now);localArena14=null;render();return}
-      const d=arena14.frame(s,L,now);
+      if(now>=r.end||L.done18){arena14.finish(s,L,now);localArena14=null;if(tour20&&r.demo&&g===0)podium20(L);else render();return}
+      const d=arena14.forSeat(arena14.frame(s,L,now),L,me);
       update({...d,ps:d.ps.map(p=>({...p}))});
     },33);
     return;
@@ -589,6 +606,7 @@ function arenaScene(el, r, focus, get) {
   }
   const glow16=universe18(sc,g,B);
   const stadium17=stage17(sc,g,team,B,lean);
+  const art19=arenaArt19(e,g),clockAtlas=atlasStage(sc,g);
   const stands=B.mesh(sc, false);
   if(lean){light17(stands,g);stands.material.dispose();stands.material=new V.MeshBasicMaterial({vertexColors:true})}
   cam.position.set(0, 19, 14);
@@ -648,6 +666,7 @@ function arenaScene(el, r, focus, get) {
       cam.position.set(0, 7, 8 - p.prog);
       cam.lookAt(0, 0, -p.prog - 4);
     }
+    art19(time);clockAtlas(time);
   });
 }
 

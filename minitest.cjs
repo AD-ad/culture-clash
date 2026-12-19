@@ -66,8 +66,8 @@ for (const game of [1,7]) {
   const answer=L.q[0].opts.indexOf(L.q[0].right);
   command({answer,index:0},120);
   command({answer,index:0},130,1);
-  assert.equal(p.points,100);
-  assert.equal(q.points,100);
+  assert.equal(p.points,130);
+  assert.equal(q.points,130);
   assert.equal(frame(200).quiz.correct,null);
   assert.equal(frame(6000).quiz.correct,answer);
 }
@@ -100,7 +100,7 @@ for(let game=8;game<16;game++){
   assert.equal(A.forSeat(publicFrame,L,0).quiz.mine,b);
   assert.equal(A.forSeat(publicFrame,L,1).quiz.mine,a);
   assert.equal(A.forSeat(publicFrame,L,2).quiz.mine,null);
-  assert.equal(p.points,0);assert.equal(q.points,100);
+  assert.equal(p.points,0);assert.equal(q.points,130);
   assert.equal(frame(6001).quiz.correct,a);
   command({answer:a,index:0},8010);
   assert.equal(frame(8020).quiz.i,1);
