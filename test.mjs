@@ -111,6 +111,11 @@ for(let size=3;size<=12;size++){
 }
 
 import {mix} from './mix.mjs'
+function completeRound(players,t=Date.now()){
+ const {result,rev}=mix({...players[0],op:'state'},t)
+ for(const i of result.pending)mix({...players[i],op:'give',rev,value:-1},t)
+ return mix({...players[0],op:'next',rev},t)
+}
 for(let size=3;size<=12;size++){
  let time=100000
  const a=[mix({drink:'alcool',op:'create',name:'A'},time)]
@@ -140,7 +145,7 @@ for(let size=3;size<=12;size++){
    if(['clock','memory'].includes(c.kind))assert.deepEqual(z.result.winners,[0])
    if(z.result.dare){assert(!dareSet.has(z.result.dare));dareSet.add(z.result.dare)}
    assert.throws(()=>act(1,'next'))
-   act(0,'next')
+   completeRound(a,time)
   }
   assert.equal(seen.size,{mix:10,friends:6,arcade:6}[style])
   act(0,'reset')
@@ -191,7 +196,7 @@ for(let trial=0;trial<12;trial++){
    }
    assert.equal(s(0).phase,'result')
    const before=s(0).people.map(x=>x.score)
-   const z=fire(0,'next')
+   const z=completeRound(p)
    if(z.phase==='end')z.people.forEach((v,i)=>assert.equal(v.score,before[i]+2))
   }
   assert.equal(s(0).teams.length,2);assert.equal(events,3);assert(signalled)
@@ -228,7 +233,7 @@ for(const mins of [5,10,15,20,30,45,60]){
   if(s.card.kind==='duel')assert.equal(s.card.lines.length,2)
   t+=1000
   assert.equal(act('answer',-1).phase,'result')
-  act('next')
+  completeRound([a],t)
  }
  if(mins===5)act('answer',-1)
  t=end-1
@@ -251,7 +256,7 @@ for(const mins of [5,10,15,20,30,45,60]){
  while(end-t>20000){
   t+=20000
   const s=view(a)
-  if(s.phase==='result')mix({...a,op:'next',rev:s.rev},t)
+  if(s.phase==='result')completeRound([a,b,c],t)
  }
  t=end
  for(const x of [a,b,c])assert.equal(view(x).phase,'end')
@@ -277,10 +282,18 @@ for(const [,q,a,b] of fr.flat()){
   stakes.add(c.stake)
   if(c.topic.startsWith('Rap FR')||fr.flat().some(x=>x[1]===c.q))local++
   for(let i=0;i<4;i++)fire(i,'answer',i%c.opts.length)
-  const {amount,give,targetId}=state(0).result
+  const {amount,pending,winners}=state(0).result
   assert.equal(amount,c.stake)
-  assert.notEqual(give,targetId)
-  fire(0,'next')
+  assert.deepEqual(pending,winners)
+  assert.equal(state(0).result.gifts.length,0)
+  assert.throws(()=>fire(0,'next'))
+  for(const i of pending){
+   assert.throws(()=>fire(i,'give',i))
+   fire(i,'give',(i+1)%4)
+   assert.throws(()=>fire(i,'give',(i+1)%4))
+  }
+  assert.equal(state(0).result.gifts.length,winners.length)
+  completeRound(a)
  }
  assert.equal(local,6)
  assert.equal(stakes.size,3)
@@ -300,7 +313,7 @@ for(const [,q,a,b] of fr.flat()){
   const c=state(0).card
   for(let i=0;i<4;i++)if(!c.pair?.includes(i))fire(i,'answer',c.kind==='deal'?Number(i>0):c.kind==='vote'?(i+1)%4:0)
   if(c.kind==='deal')assert.deepEqual(state(0).result.winners,c.rule==='minority'?[0]:[1,2,3])
-  fire(0,'next')
+  completeRound(a)
  }
 }
 console.log('230 cartes, 6 sur 8 en Pop, votes et transferts du podium vérifiés.')
@@ -338,7 +351,7 @@ for(const [q,...choices] of [...classic,...underground])assert.equal(new Set(cho
    assert.throws(()=>fire(0,'answer',4))
    for(let i=0;i<4;i++)fire(i,'answer',i)
    assert.equal(s(1).result.winners.length,1)
-   fire(0,'next')
+   completeRound(a)
   }
   assert.equal(count,3)
   for(const g of s(0).teams)assert.equal(g.score,g.members.reduce((v,i)=>v+s(i).people[i].score,0))
@@ -360,7 +373,7 @@ for(const [q,...choices] of [...classic,...underground])assert.equal(new Set(cho
    assert.equal(s(2).peek,null)
    assert.throws(()=>fire(0,'peek',2))
   }
-  fire(0,'next')
+  completeRound(a)
  }
  assert(checked)
 }
@@ -392,7 +405,7 @@ for(const [q,...rest] of additions.flat()){
      const resp=fire('answer',3)
      assert(c.opts.includes(resp.result.title))
     }else fire('answer',-1)
-    p=fire('next')
+    p=completeRound([a])
    }
    assert.equal(count,style==='mix'?1:10)
    fire('reset')
@@ -401,3 +414,28 @@ for(const [q,...rest] of additions.flat()){
  assert.equal(unique.size,110)
 }
 console.log('Mix et Rap FR en alternance : 110 cartes différentes pour une table.')
+
+{
+ let t=Date.now()
+ const seats=[mix({op:'create',name:'A',drink:'soft',edition:'31'},t)]
+ for(let i=1;i<4;i++)seats.push(mix({op:'join',code:seats[0].code,name:'P'+i,drink:'soft'},t))
+ const state=i=>mix({...seats[i],op:'state'},t)
+ const act=(i,op,value)=>mix({...seats[i],op,value,rev:state(i).rev},t)
+ assert.equal(act(0,'start').total,10)
+ for(let i=0;i<4;i++)act(i,'answer',0)
+ assert.equal(state(1).result.pending.length,4)
+ assert.throws(()=>act(1,'give',1))
+ act(1,'give',2)
+ assert.throws(()=>act(1,'give',2))
+ act(2,'give',-1)
+ assert.throws(()=>act(0,'next'))
+ act(0,'leave')
+ assert(state(1).host)
+ assert.deepEqual(state(1).result.pending,[3])
+ t+=20001
+ assert.equal(state(1).result.pending.length,0)
+ assert.equal(state(1).result.gifts.length,1)
+ assert.equal(act(1,'next').phase,'play')
+ t+=20001
+ assert(state(2).host)
+}

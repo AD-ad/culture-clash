@@ -45,7 +45,9 @@ Dans le salon, l’hôte choisit le nombre de manches classique ou 5, 10, 15, 20
 ## Cartes francophones et podium
 france.mjs contient 80 cartes cinéma et séries et 150 cartes musique. Dans chaque série de 8 quiz Pop, 6 sont tirés de ces paquets et 2 du catalogue américain. Les tirages restent en mémoire sur la même table. Les cartes ont des formats récurrents. Une vérification éditoriale des faits reste nécessaire avant diffusion commerciale.
 
-Les gorgées virtuelles sont des jetons. Quand la manche désigne une cible, elle reçoit la mise (1 à 3). La table donne pour les Dossiers, ou si aucun gagnant distinct ne peut donner. Les autres manches tirent le donneur parmi les gagnants. Les totaux ne comptent aucune consommation. À la fin, les rangs 1 à 3 gagnent respectivement 3, 2 et 1 jetons à attribuer en une fois ou à garder. Les égalités partagent le même rang. Garder son bonus augmente uniquement les jetons reçus. Le podium se trie par points, jetons donnés et jetons reçus.
+Les gagnants choisissent chacun un autre joueur ou passent. La mise de 1 à 3 gorgées virtuelles part en une fois. Au bout de 20 secondes les choix en attente expirent. Les Dossiers et les aveux sont sans mise. Au podium, les trois premiers rangs gagnent 3, 2 et 1 jetons à attribuer ou garder. Aucun score ne dépend de la consommation.
+
+L’édition Réveillon démarre par défaut avec 10 manches et 80 cartes thématiques. Mix et Rap FR restent disponibles.
 
 ## Rap FR et jeu en équipe
 Rap FR tire 7 cartes expert et 3 underground par bloc de 10, dans un ordre aléatoire. Quatre réponses, un seul bon choix. Les paquets de 700 et 300 questions ne sont remélangés qu’une fois épuisés à la même table. Les emplacements de rap des cartes francophones utilisent aussi ce tirage. Références de vérification partielle :

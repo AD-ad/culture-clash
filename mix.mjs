@@ -1,3 +1,4 @@
+import * as eve from './fete.mjs'
 import {underground,classic,missions,context} from './rap.mjs'
 import {fr,rapSlots} from './france.mjs'
 import {pop,secrets} from './apero.mjs'
@@ -184,6 +185,11 @@ function question(r,kind,c){
  r.reason=reason;r.correct=c.opts.indexOf(correct)
 }
 function batch(r){
+   if(r.style==='eve'){
+    const first=shuffle(['deal','read','buzz'])
+    r.queue=[first.pop(),...shuffle(['rap','vote']),...shuffle([...first,'duel','secret','clock','steal','film'])]
+    return
+   }
    if(r.style==='rap'){r.queue=Array(10).fill('song');return}
    const popKind=()=>draw(r,'popKind',['song','film'])
    const mix=['deal','read','duel','vote','secret','steal',popKind(),...shuffle(['clock','memory','buzz','fact']).slice(0,2)]
@@ -222,7 +228,8 @@ function advance(r,t){
  r.server=people.find(i=>i>r.server)??people[0]
  const lead=ids[(r.n-1+r.offset)%ids.length]
  r.event=r.surprises[r.n]
- const c={kind,lead,stake:['secret','custom'].includes(kind)?0:draw(r,'stakes',[1,1,2,2,3]),event:events[r.event]||null,rule:r.event}
+ const festive=r.style==='eve'
+ const c={kind,lead,stake:['secret','vote'].includes(kind)?0:draw(r,'stakes',[1,1,2,2,3]),event:events[r.event]||null,rule:r.event}
  if(r.event==='comeback'){
   const low=Math.min(...ids.map(i=>r.p[i].score))
   c.event=['Remontada',ids.filter(i=>r.p[i].score===low).map(i=>r.p[i].name).join(', ')+' · +2 en cas de victoire.']
@@ -230,9 +237,9 @@ function advance(r,t){
  if(r.event==='speedy')r.until=t+25000
  if(kind==='rap')rapQuestion(r,c)
  if(kind==='film'||kind==='song')question(r,kind,c)
- if(kind==='secret')c.q=draw(r,'secret',secrets)
+ if(kind==='secret')c.q=festive?draw(r,'eveSecret',eve.talks):draw(r,'secret',secrets)
  if(kind==='buzz')c.delay=1200+randomInt(2801)
- if(kind==='deal'){
+ if(kind==='deal'&&festive){[c.q,c.catch]=draw(r,'eveDeal',eve.deals)}else if(kind==='deal'){
   const [,[who,pro,con]]=fresh(r,'deal',packs)
   c.q=who+' '+pro+'…';c.catch='Mais '+who.toLowerCase()+' '+con+'.'
  }
@@ -247,13 +254,13 @@ function advance(r,t){
   r.duellists=ids.filter(i=>!c.pair.includes(i))
   if(r.demo)c.pair=[1,2]
   if(r.demo){
-   const [q,...lines]=draw(r,'sketches',sketches)
+   const [q,...lines]=festive?draw(r,'eveSketch',eve.skits):draw(r,'sketches',sketches)
    c.q=q;c.lines=shuffle(lines)
-  }else c.q=draw(r,'duelMix',[true,false])?draw(r,'duels',duels):draw(r,'scenes',performances)
+  }else c.q=festive?draw(r,'eveDuel',eve.skits)[0]:draw(r,'duelMix',[true,false])?draw(r,'duels',duels):draw(r,'scenes',performances)
   r.until=t+90000
  }
- if(kind==='read'){const [topic,opts]=fresh(r,'read',pools);c.opts=shuffle(opts);c.topic=dilemmas[topic][0]}
- if(kind==='vote')[c.q,r.follow]=draw(r,'vote',allVotes)
+ if(kind==='read'&&festive){const [topic,...opts]=draw(r,'eveRead',eve.choices);c.topic=topic;c.opts=shuffle(opts)}else if(kind==='read'){const [topic,opts]=fresh(r,'read',pools);c.opts=shuffle(opts);c.topic=dilemmas[topic][0]}
+ if(kind==='vote')[c.q,r.follow]=festive?draw(r,'eveVote',eve.votes):draw(r,'vote',allVotes)
  if(kind==='clock')c.seconds=draw(r,'clock',[3,4,5,6,7])
  if(kind==='fact'){const math=draw(r,'factMix',[true,false,false,false]);[c.q,r.correct,r.reason]=math?draw(r,'calc',riddles):draw(r,'fact',facts)}
  if(kind==='memory'){
@@ -268,7 +275,24 @@ function advance(r,t){
  if(p.bot)p.answer=kind==='buzz'?245+randomInt(450):kind==='vote'?shuffle(ids.filter(j=>i!==j))[0]:kind==='clock'?c.seconds*1000+randomInt(1601)-800:kind==='memory'?randomInt(2,6):randomInt(c.opts?.length||2)
  }
 }
-function settle(r){
+function recipients(r,i){
+ return r.p.flatMap((p,j)=>j!==i&&!p.left&&(p.answer>=0&&p.answer!=null||r.card.kind==='custom'||r.card.pair?.includes(j))?[j]:[])
+}
+function distribute(r,i,to){
+ const z=r.result
+ need(z.pending.includes(i),'Ce choix est déjà clos.')
+ need(to===-1||recipients(r,i).includes(to),'Choisis un autre joueur.')
+ z.pending=z.pending.filter(j=>j!==i)
+ if(to===-1)return
+ r.p[i].given+=z.amount
+ r.p[to].taken+=z.amount
+ z.gifts.push({from:i,to,count:z.amount})
+}
+function expire(r,t){
+ const z=r.result
+ z.pending=z.pending.filter(i=>t<z.limit&&!r.p[i].left&&recipients(r,i).length)
+}
+function settle(r,t){
  const {kind,lead,opts,seconds}=r.card
  const ids=r.p.flatMap((p,i)=>Number.isInteger(p.answer)&&p.answer>=0&&!p.left?[i]:[])
  const val=i=>r.p[i].answer,names=a=>a.map(i=>r.p[i].name).join(' · ')
@@ -293,7 +317,8 @@ function settle(r){
  }else if(kind==='duel'){
  const votes=ids.filter(i=>val(i)===0).length
  const pair=r.card.pair
- if(pair.length!==2||votes*2===ids.length){title='Égalité';note='Personne ne perd de point.'}
+ if(pair.some(i=>r.p[i].left)){title='Duel annulé';note='Un joueur a quitté la table.'}
+ else if(pair.length!==2||votes*2===ids.length){title='Égalité';note='Personne ne perd de point.'}
  else{const win=votes*2>ids.length?0:1;winners=[pair[win]];risk=[pair[1-win]];title=names(winners)+' remporte le duel';note=r.p[pair[0]].name+' · '+votes+' voix / '+r.p[pair[1]].name+' · '+(ids.length-votes)+' voix'}
  }else if(ids.length<2){title='Tour annulé';note='Il faut deux réponses pour départager la table.'}
  else if(kind==='clock'||kind==='memory'){
@@ -340,29 +365,26 @@ function settle(r){
   r.p[i].score+=gains[i]
  }
  for(const g of r.teams)if(g.members.every(i=>winners.includes(i)))g.progress++
- const freshTargets=risk.filter(i=>!r.p[i].left&&i!==r.previousTarget)
- const targetId=shuffle(freshTargets.length?freshTargets:risk.filter(i=>!r.p[i].left))[0]??null
- const target=r.p[targetId]?.name
- r.previousTarget=targetId
- const give=kind==='vote'?null:shuffle(winners.filter(i=>i!==targetId&&!r.p[i].left))[0]??null
- const amount=target?r.card.stake:0
- if(amount){
-  r.p[targetId].taken+=amount
-  if(give!==null)r.p[give].given+=amount
- }
- r.result={amount,give:amount?give:null,targetId,gains,title,note,target,dare:target&&kind!=='vote'?draw(r,'dares',dares):null,points,winners,details:["duel","custom","deal","secret"].includes(kind)?[]:ids.map(i=>[i,kind==='buzz'?(val(i)===30000?'Faux départ':val(i)+' ms'):kind==='clock'?(val(i)/1000).toFixed(2)+' s':kind==='memory'?val(i)+'/5':kind==='vote'?ids.filter(j=>val(j)===i).length+' voix':kind==='steal'?['Partage','Vol'][val(i)]:kind==='fact'?['Faux','Vrai'][val(i)]:opts[val(i)]])}
+ const targetId=kind==='vote'?(shuffle(risk)[0]??null):null
+ const pending=winners.filter(i=>!r.p[i].left&&recipients(r,i).length)
+ const amount=pending.length?r.card.stake:0
+ const limit=Math.min(t+20000,r.endsAt||Infinity)
+ r.result={amount,pending,gifts:[],limit,targetId,gains,title,note,dare:amount?draw(r,'dares',dares):null,points,winners,details:["duel","custom","deal","secret"].includes(kind)?[]:ids.map(i=>[i,kind==='buzz'?(val(i)===30000?'Faux départ':val(i)+' ms'):kind==='clock'?(val(i)/1000).toFixed(2)+' s':kind==='memory'?val(i)+'/5':kind==='vote'?ids.filter(j=>val(j)===i).length+' voix':kind==='steal'?['Partage','Vol'][val(i)]:kind==='fact'?['Faux','Vrai'][val(i)]:opts[val(i)]])}
  r.phase='result';r.rev++;r.until=0
+ expire(r,t)
+ for(const i of r.result.pending.slice())if(r.p[i].bot)distribute(r,i,shuffle(recipients(r,i))[0])
 }
 function tick(r,t){
+ if(r.phase==='result')expire(r,t)
  if(r.endsAt&&t>=r.endsAt&&['play','result'].includes(r.phase)){
-  if(r.phase==='play')settle(r)
+  if(r.phase==='play')settle(r,t)
   r.rev++
   finish(r)
   return
  }
- if(r.phase==='play'&&(t>=r.until||r.p.every(x=>x.left||x.answer!==null)))settle(r)
+ if(r.phase==='play'&&(t>=r.until||r.p.every(x=>x.left||x.answer!==null)))settle(r,t)
 }
-export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
+export function mix({op,code,token,name,demo,rev,value,drink,edition},t=Date.now()){
  let r=rooms.get(code)
  if(op==='create'||op==='join'){
   need(typeof name==='string'&&/^[\p{L}\p{M}0-9 ._-]{1,14}$/u.test(name)&&name.trim(),'Choisis un pseudo de 1 à 14 caractères')
@@ -371,7 +393,7 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
   if(op==='create'){
    need(rooms.size<500,'Serveur complet')
    do{code=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('')}while(rooms.has(code))
-   r={demo:demo===true,p:[],host:0,rev:0,phase:'lobby',last:t,bags:{},recent:{},style:'mix'};rooms.set(code,r)
+   r={demo:demo===true,p:[],host:0,rev:0,phase:'lobby',last:t,bags:{},recent:{},style:edition==='31'?'eve':'mix'};rooms.set(code,r)
   }else need(r&&!r.demo&&r.phase==='lobby'&&r.p.length<12,'Code inconnu, table complète ou partie lancée')
   need(!r.p.some(p=>p.name.toLowerCase()===name.toLowerCase()),'Ce pseudo est déjà pris')
   token=randomUUID();r.p.push({token,name,drink,last:t,score:0})
@@ -388,12 +410,13 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
   if(r.spy?.id===me&&!r.spy.done)r.spy.done='pass'
   if(r.demo||r.p.filter(x=>!x.left).length===1)rooms.delete(code)
   else if(r.phase==='lobby'){r.p.splice(me,1);if(r.host>=me)r.host=Math.max(0,r.host-1)}
-  else p.left=true
+  else {p.left=true;tick(r,t)}
   return {left:true}
  }
  if(op!=='state'){
   need(rev===r.rev,'La manche a changé')
-  if(op==='duo'&&host&&!r.demo&&r.phase==='lobby'&&typeof value==='boolean')r.duo=value
+  if(op==='give'&&r.phase==='result'&&Number.isInteger(value))distribute(r,me,value)
+  else if(op==='duo'&&host&&!r.demo&&r.phase==='lobby'&&typeof value==='boolean')r.duo=value
   else if(op==='peek'&&r.phase==='result'&&r.card.kind==='vote'&&r.result.targetId===me&&!p.joker){
    need(Number.isInteger(value)&&value!==me&&Number.isInteger(r.p[value]?.answer)&&r.p[value].answer>=0,'Aucun bulletin à lire')
    p.joker=true;p.peek=r.p[value].name+' a voté pour '+r.p[r.p[value].answer].name+'.'
@@ -421,8 +444,8 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
    need(typeof value==='string'&&value.length<=110&&/^[^<>&\\\x00-\x1f]*$/u.test(value),'110 caractères max. Évite les symboles < > et &.')
    need(!value.trim()||value.trim().length>=5,'Écris au moins cinq caractères.')
    p.challenge=value.trim()
-  }else if(op==='close'&&host&&r.phase==='play'&&t>=r.until-(r.card.duration-(r.card.duration===90000?25000:15000)))settle(r)
-  else if(op==='style'&&host&&r.phase==='lobby'&&['mix','friends','arcade','pop','rap'].includes(value))r.style=value
+  }else if(op==='close'&&host&&r.phase==='play'&&t>=r.until-(r.card.duration-(r.card.duration===90000?25000:15000)))settle(r,t)
+  else if(op==='style'&&host&&r.phase==='lobby'&&['mix','friends','arcade','pop','rap','eve'].includes(value))r.style=value
   else if(op==='start'&&host&&['lobby','end'].includes(r.phase)){
    need(r.p.filter(x=>!x.left).length>=3,'Il faut 3 joueurs')
    r.p=r.p.filter(x=>!x.left);r.host=r.p.indexOf(p);r.n=0
@@ -448,6 +471,7 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
   }else if(op==='reset'&&host&&r.phase==='end'){
    r.p=r.p.filter(x=>!x.left);r.host=r.p.indexOf(p);r.phase='lobby';r.endsAt=0;r.rev++;r.result=null
   }else if(op==='next'&&host&&r.phase==='result'){
+   need(!r.result.pending.length,'La distribution est en cours.')
    if(!r.endsAt||r.endsAt-t>12000)advance(r,t)
   }
   else if(op==='answer'&&r.phase==='play'&&p.answer===null){
@@ -465,7 +489,7 @@ export function mix({op,code,token,name,demo,rev,value,drink},t=Date.now()){
  const peek=r.phase==='result'&&r.card.kind==='vote'&&r.result.targetId===seat?
   p.peek||(!p.joker?r.p.flatMap((x,i)=>i!==seat&&Number.isInteger(x.answer)&&x.answer>=0?[i]:[]):null):null
  const card=r.phase==='lobby'?null:r.card.kind==='custom'&&r.card.lead!==seat?{...r.card,q:null}:r.card
- return {spy,peek,duo:!!r.duo,server:r.server,transfers:r.phase==='end'?r.transfers:[],pact:pact(r,seat),teams:r.phase==='end'||r.duo&&r.phase!=='lobby'?r.teams:undefined,customCount:r.p.filter(x=>x.challenge).length,mine:p.challenge||'',code,rev:r.rev,me:r.p.indexOf(p),demo:r.demo,host,style:r.style,phase:r.phase,minutes:r.minutes||0,endsAt:r.endsAt||0,n:r.endsAt?r.round:r.n,total:r.endsAt?null:r.queue?.length,
+ return {targets:r.phase==='result'&&r.result.pending.includes(seat)?recipients(r,seat):[],spy,peek,duo:!!r.duo,server:r.server,transfers:r.phase==='end'?r.transfers:[],pact:pact(r,seat),teams:r.phase==='end'||r.duo&&r.phase!=='lobby'?r.teams:undefined,customCount:r.p.filter(x=>x.challenge).length,mine:p.challenge||'',code,rev:r.rev,me:r.p.indexOf(p),demo:r.demo,host,style:r.style,phase:r.phase,minutes:r.minutes||0,endsAt:r.endsAt||0,n:r.endsAt?r.round:r.n,total:r.endsAt?null:r.queue?.length,
  until:r.until,now:t,card,result:r.result,answer:p.answer,people:r.p.map(x=>({name:x.name,given:x.given||0,taken:x.taken||0,bank:x.bank||0,drink:x.drink,left:!!x.left,score:x.score,ready:x.answer!=null,online:x.bot||t-x.last<20000}))}
 }
 setInterval(()=>{for(const [k,r] of rooms)if(Date.now()-r.last>7200000)rooms.delete(k)},60000).unref()
